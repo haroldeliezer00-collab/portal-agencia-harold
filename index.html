@@ -3995,17 +3995,28 @@ async function abrirChatAdmin(chatId, forzarBajar = true) {
     let auditHtml = "";
     if (m.analisisPago) {
       const a = m.analisisPago;
-      const cls = a.duplicada || a.rechazadoDestino ? "bad" : (a.alertaFecha || !a.referencia ? "warn" : "ok");
-      const btnAprobar = (!a.aprobado && !a.duplicada)
-        ? `<button class="btn-approve-ocr" onclick="aprobarDesdeOcr(${m.id}, ${a.montoNumerico || 0}, '${a.referencia || ""}', '${(a.destino || "").replace(/'/g, "")}', '${(a.fecha || "").replace(/'/g, "")}')">✅ Aprobar ${a.montoNumerico > 0 ? a.montoNumerico.toFixed(2) + " Bs." : "Depósito"}</button>`
-        : (a.aprobado ? `<div style="color:#22c55e;font-weight:800;margin-top:4px;">✔ ACREDITADO</div>` : "");
+      const esDuplicada = Boolean(a.duplicada);
+      const bloquearBoton = Boolean(a.aprobado || esDuplicada || a.ocultarBotonAprobar || a.rechazadoDestino);
+      const cls = (esDuplicada || a.rechazadoDestino) ? "bad" : ((a.alertaFecha || !a.referencia) ? "warn" : "ok");
+
+      const btnAprobar = !bloquearBoton
+        ? `<button class="btn-approve-ocr" onclick="aprobarDesdeOcr(${m.id}, ${Number(a.montoNumerico || 0)}, '${String(a.referencia || "").replace(/'/g, "")}', '${String(a.destino || "").replace(/'/g, "")}', '${String(a.fecha || "").replace(/'/g, "")}')">✅ Aprobar ${Number(a.montoNumerico || 0) > 0 ? Number(a.montoNumerico).toFixed(2) + " Bs." : "Depósito"}</button>`
+        : (a.aprobado
+            ? `<div style="color:#22c55e;font-weight:800;margin-top:4px;">✔ ACREDITADO</div>`
+            : `<div style="color:#fca5a5;font-weight:800;margin-top:4px;">⛔ APROBACIÓN BLOQUEADA</div>`);
+
+      const detalleDup = esDuplicada
+        ? `<div style="color:#fca5a5;font-weight:800;margin-top:2px;">🚨 REF DUPLICADA${a.infoDuplicada ? `: ${a.infoDuplicada}` : ""}</div>`
+        : "";
+
       auditHtml = `
         <div class="audit-card ${cls}">
           <div class="audit-title">🛡️ Auditoría Automática</div>
-          <div><strong>Monto:</strong> ${a.monto}</div>
-          <div><strong>Ref:</strong> ${a.referencia || "No detectada"} ${a.duplicada ? `<span style="color:#fca5a5;">(🚨 DUPLICADA: ${a.infoDuplicada})</span>` : ""}</div>
-          <div><strong>Fecha:</strong> ${a.fecha} ${a.alertaFecha ? `<span style="color:#fbbf24;">(⚠️ ${a.alertaFecha})</span>` : ""}</div>
-          <div><strong>Destino:</strong> ${a.destino}</div>
+          <div><strong>Monto:</strong> ${a.monto || "No detectado"}</div>
+          <div><strong>Ref:</strong> ${a.referencia || "No detectada"}</div>
+          ${detalleDup}
+          <div><strong>Fecha:</strong> ${a.fecha || "No detectada"} ${a.alertaFecha ? `<span style="color:#fbbf24;">(⚠️ ${a.alertaFecha})</span>` : ""}</div>
+          <div><strong>Destino:</strong> ${a.destino || "No detectado"}</div>
           ${btnAprobar}
         </div>
       `;
