@@ -1237,7 +1237,8 @@
     cursor: pointer;
   }
   .msg-meta {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
     float: right;
     margin-left: 10px;
     margin-top: 3px;
@@ -1245,6 +1246,14 @@
     color: rgba(233, 237, 239, 0.62);
     line-height: 1;
   }
+  .msg-check {
+    font-size: 11px;
+    font-weight: 900;
+    margin-left: 4px;
+    letter-spacing: -1.5px;
+  }
+  .msg-check.sent { color: rgba(233, 237, 239, 0.55); }
+  .msg-check.read { color: #53bdeb; }
 
   .audit-card {
     clear: both;
@@ -1933,7 +1942,7 @@ let audioCtxGlobal = null;
 let swRegistration = null;
 
 // =========================================================================
-// MOTOR DE AUDIO + SERVICE WORKER FÍSICO (sw.js) + GLOBITO CON CONTADOR (BADGE)
+// MOTOR DE AUDIO + SERVICE WORKER (sw.js) + WEB PUSH VAPID + BADGE
 // =========================================================================
 function desbloquearAudio() {
   try {
@@ -1952,7 +1961,58 @@ document.addEventListener("keydown", desbloquearAudio, { passive: true });
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("sw.js").then(reg => {
     swRegistration = reg;
+    registrarSuscripcionWebPush();
   }).catch(() => {});
+}
+
+function urlBase64ToUint8Array(base64String) {
+  const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+  const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+  const rawData = atob(base64);
+  const outputArray = new Uint8Array(rawData.length);
+  for (let i = 0; i < rawData.length; ++i) {
+    outputArray[i] = rawData.charCodeAt(i);
+  }
+  return outputArray;
+}
+
+async function registrarSuscripcionWebPush() {
+  try {
+    if (!("serviceWorker" in navigator) || !("PushManager" in window)) return;
+    const ses = JSON.parse(localStorage.getItem("hj_session") || "null");
+    if (!ses) return;
+
+    if (Notification.permission === "default") {
+      const perm = await Notification.requestPermission();
+      if (perm !== "granted") return;
+    } else if (Notification.permission !== "granted") {
+      return;
+    }
+
+    const rKey = await fetch(`${API_BASE}/push/vapid-key`);
+    const dKey = await rKey.json();
+    if (!dKey || !dKey.ok || !dKey.publicKey) return;
+
+    const reg = swRegistration || await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) {
+      sub = await reg.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToUint8Array(dKey.publicKey)
+      });
+    }
+
+    await fetch(`${API_BASE}/push/subscribe`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        role: ses.role,
+        chatId: ses.role === "admin" ? "ADMIN_TAQUILLA" : ses.chatId,
+        telefono: ses.telefono || "04124489363",
+        subscription: sub.toJSON()
+      })
+    });
+  } catch (e) {}
 }
 
 function actualizarBadgeIconoApp(cantidad) {
@@ -1967,7 +2027,6 @@ function actualizarBadgeIconoApp(cantidad) {
     }
   }
 
-  // Actualiza el globito rojo numérico en el ícono de la aplicación instalada en Android/Desktop
   if ("setAppBadge" in navigator) {
     if (n > 0) {
       navigator.setAppBadge(n).catch(() => {});
@@ -2051,13 +2110,11 @@ function notificarMensajeChat(titulo, cuerpo, esParaAdmin = false, unreadCount =
   actualizarBadgeIconoApp(unreadCount);
 
   if (esParaAdmin) {
-    // Administrador: suena SIEMPRE (dentro y fuera de la app)
     reproducirTimbreAlerta();
     if (appEnSegundoPlano) {
       dispararNotificacionSistema(titulo, cuerpo, unreadCount);
     }
   } else {
-    // Cliente: NO suena si ya está usando la app; SÍ suena y lanza notificación push del sistema si salió/minimizó
     if (appEnSegundoPlano) {
       reproducirTimbreAlerta();
       dispararNotificacionSistema(titulo, cuerpo, unreadCount);
@@ -2079,7 +2136,9 @@ function notificarMensajeChat(titulo, cuerpo, esParaAdmin = false, unreadCount =
 function solicitarPermisoNotificaciones() {
   desbloquearAudio();
   if ("Notification" in window && Notification.permission === "default") {
-    Notification.requestPermission().catch(() => {});
+    Notification.requestPermission().then(() => registrarSuscripcionWebPush()).catch(() => {});
+  } else {
+    registrarSuscripcionWebPush();
   }
 }
 
@@ -3575,6 +3634,7 @@ async function finalizarRegistroWizard() {
       cedula: d.cedula
     }));
     cerrarAsistenteRegistro();
+    solicitarPermisoNotificaciones();
     iniciarSesionUI();
   } catch (e) {
     alert("No se pudo activar la cuenta.");
@@ -3669,6 +3729,8 @@ function iniciarSesionUI() {
   document.getElementById("btnLogout").style.display = "inline-block";
   document.getElementById("loginBox").style.display = "none";
 
+  registrarSuscripcionWebPush();
+
   const tabJugarActiva = document.getElementById("tab-jugar")?.classList.contains("active");
   actualizarModoPantallaChat(tabJugarActiva ? "jugar" : "");
 
@@ -3705,7 +3767,9 @@ async function cargarHistorialCliente(forzarBajar = false) {
   const ses = JSON.parse(localStorage.getItem("hj_session") || "null");
   if (!ses || ses.role !== "client") return;
   try {
-    const r = await fetch(`${API_BASE}/chat/history?chatId=${encodeURIComponent(ses.chatId)}&viewer=client`);
+    const enChatVisible = !document.hidden && document.getElementById("tab-jugar")?.classList.contains("active");
+    const url = `${API_BASE}/chat/history?chatId=${encodeURIComponent(ses.chatId)}&viewer=${enChatVisible ? "client" : "peek"}`;
+    const r = await fetch(url);
     const d = await r.json();
     if (!d.ok || !d.hilo) return;
 
@@ -3721,7 +3785,6 @@ async function cargarHistorialCliente(forzarBajar = false) {
     const msgs = d.hilo.mensajes || [];
     const hayNuevos = msgs.length !== ultimoConteoCliente;
 
-    // Cliente: cuenta exactamente cuántos mensajes nuevos envió el administrador mientras no estaba viendo el chat
     if (!forzarBajar && ultimoConteoCliente !== -1 && msgs.length > ultimoConteoCliente) {
       const nuevosMsgs = msgs.slice(ultimoConteoCliente);
       const nuevosAdmin = nuevosMsgs.filter(m => m.sender === "admin");
@@ -3742,13 +3805,18 @@ async function cargarHistorialCliente(forzarBajar = false) {
 
     const estabaAbajo = (box.scrollHeight - box.scrollTop - box.clientHeight) < 120;
 
-    box.innerHTML = msgs.map(m => `
-      <div class="msg ${m.sender}">
-        ${m.imagen ? `<img src="${m.imagen}" onclick="window.open(this.src)" />` : ""}
-        <span class="msg-txt">${formatearTextoChat(m.texto)}</span>
-        <span class="msg-meta">${m.hora}</span>
-      </div>
-    `).join("");
+    box.innerHTML = msgs.map(m => {
+      const checkHtml = m.sender === "client"
+        ? `<span class="msg-check ${m.leido ? "read" : "sent"}">${m.leido ? "✓✓" : "✓"}</span>`
+        : "";
+      return `
+        <div class="msg ${m.sender}">
+          ${m.imagen ? `<img src="${m.imagen}" onclick="window.open(this.src)" />` : ""}
+          <span class="msg-txt">${formatearTextoChat(m.texto)}</span>
+          <span class="msg-meta">${m.hora}${checkHtml}</span>
+        </div>
+      `;
+    }).join("");
 
     if (forzarBajar || hayNuevos || estabaAbajo) {
       bajarAlFinalChat(box);
@@ -3934,11 +4002,14 @@ async function abrirChatAdmin(chatId, forzarBajar = true) {
         </div>
       `;
     }
+    const checkHtml = m.sender === "admin"
+      ? `<span class="msg-check ${m.leido ? "read" : "sent"}">${m.leido ? "✓✓" : "✓"}</span>`
+      : "";
     return `
       <div class="msg ${m.sender}">
         ${m.imagen ? `<img src="${m.imagen}" onclick="window.open(this.src)" />` : ""}
         <span class="msg-txt">${formatearTextoChat(m.texto)}</span>
-        <span class="msg-meta">${m.hora}</span>
+        <span class="msg-meta">${m.hora}${checkHtml}</span>
         ${auditHtml}
       </div>
     `;
