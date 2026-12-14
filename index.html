@@ -24,7 +24,6 @@
   html, body { height: 100%; background: var(--bg); color: var(--text); }
   body { display: flex; flex-direction: column; overflow-x: hidden; }
 
-  /* HEADER COMPACTO TIPO APP / WHATSAPP */
   header {
     background: var(--panel2);
     border-bottom: 1px solid var(--border);
@@ -93,7 +92,6 @@
   .pill.wa-ch-btn { background: rgba(37, 211, 102, 0.16); border-color: #25d366; color: #4ade80; }
   .pill.play-btn { background: linear-gradient(90deg, #f59e0b, #eab308); border-color: #fde047; color: #0b141a; font-weight: 900; }
 
-  /* BARRA SECUNDARIA DE CANALES Y VISITAS */
   .sub-links-bar {
     background: #0e171d;
     border-bottom: 1px solid var(--border);
@@ -111,7 +109,6 @@
     display: none !important;
   }
 
-  /* CONTADOR DE VISITAS COMPACTO */
   .visitas-widget {
     display: inline-flex;
     align-items: center;
@@ -137,7 +134,6 @@
     50% { opacity: 0.4; }
   }
 
-  /* PESTAÑAS ESTILO WHATSAPP */
   nav.tabs {
     display: flex;
     background: var(--panel2);
@@ -187,7 +183,6 @@
     line-height: 1.2;
   }
 
-  /* TOAST DE ALERTA EN VIVO */
   .toast-alerta {
     position: fixed;
     top: 56px;
@@ -213,7 +208,6 @@
     to { opacity: 1; transform: translateY(0); }
   }
 
-  /* BANNER FLOTANTE DE SORTEO ACTIVO */
   .sorteo-float-banner {
     display: none;
     margin: 8px 12px 0;
@@ -272,7 +266,6 @@
   .view { display: none; flex: 1; min-height: 0; }
   .view.active { display: flex; flex-direction: column; }
 
-  /* CINTA EN VIVO DE ÚLTIMOS SORTEOS (100% VISIBLE EN MÓVIL) */
   .ticker-wrap {
     background: linear-gradient(90deg, #091318, #142630, #091318);
     border-bottom: 1px solid var(--border);
@@ -322,7 +315,6 @@
   .ticker-res { color: #25d366; font-weight: 900; }
   .ticker-hr { color: var(--muted); font-size: 10px; }
 
-  /* RESULTADOS */
   .toolbar {
     padding: 9px 12px;
     display: flex;
@@ -434,7 +426,6 @@
   .sorteo-ani { font-size: 10px; font-weight: 800; color: #fff; margin-top: 2px; line-height: 1.15; }
   .sorteo-ani.pendiente { color: var(--muted); font-weight: 500; }
 
-  /* SECCIÓN SORTEOS INTERACTIVOS */
   .sorteo-hero-card {
     background: linear-gradient(145deg, #111f28 0%, #162632 100%);
     border: 1.5px solid rgba(245, 185, 66, 0.45);
@@ -554,7 +545,6 @@
     border-radius: 999px;
   }
 
-  /* DATOS / GACETA OFICIAL */
   .section-pad { padding: 12px; max-width: 1040px; margin: 0 auto; width: 100%; }
   .info-card {
     background: var(--panel);
@@ -876,7 +866,6 @@
   .dato-num { font-size: 13px; font-weight: 900; color: #fff; }
   .dato-sub { font-size: 10.5px; color: var(--gold); font-weight: 700; }
 
-  /* PROMOS */
   .flyers-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
   .flyer-card { background: var(--panel2); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
   .flyer-card img { width: 100%; height: 220px; object-fit: cover; display: block; background: #0e181f; }
@@ -884,7 +873,6 @@
   .flyer-body h4 { font-size: 13px; color: var(--gold); }
   .flyer-body p { font-size: 11px; color: var(--muted); }
 
-  /* PORTAL DE ACCESO */
   .login-portal-card {
     max-width: 420px;
     margin: 18px auto;
@@ -1036,7 +1024,6 @@
     white-space: nowrap;
   }
 
-  /* MODAL ASISTENTE DE REGISTRO TIPO CHAT */
   .wizard-card {
     background: var(--panel);
     border: 1px solid var(--border);
@@ -1126,7 +1113,6 @@
     margin-top: 8px;
   }
 
-  /* CHAT TAQUILLA Y ADMIN ESTILO WHATSAPP COMPACTO */
   .chat-wrap {
     flex: 1;
     display: flex;
@@ -1334,7 +1320,6 @@
   }
   .icon-btn.send { background: #00a884; color: #041b15; font-weight: 900; }
 
-  /* PANEL ADMIN ESTILO WHATSAPP WEB */
   .admin-grid {
     display: grid;
     grid-template-columns: 280px 1fr;
@@ -1454,7 +1439,6 @@
   <button id="btnTabJugar" onclick="switchTab('jugar', this)">💬 JUGAR<span id="badgeChatUnreadTab" class="tab-badge-rojo" style="display:none;">0</span></button>
 </nav>
 
-<!-- BANNER FLOTANTE SUPERIOR CUANDO HAY UN SORTEO ACTIVO -->
 <div id="sorteoFloatBanner" class="sorteo-float-banner">
   <div class="sorteo-float-left">
     <div class="sorteo-float-icon">🎯</div>
@@ -1470,7 +1454,6 @@
 </div>
 
 <main>
-  <!-- RESULTADOS -->
   <section id="tab-resultados" class="view active">
     <div class="ticker-wrap" id="tickerBar">
       <div class="ticker-track" id="tickerTrack">
@@ -1501,7 +1484,6 @@
     <div id="gridLoterias" class="grid-loterias"></div>
   </section>
 
-  <!-- DATOS / GACETA OFICIAL -->
   <section id="tab-datos" class="view">
     <div class="section-pad">
       <div class="info-card">
@@ -1563,7 +1545,6 @@
     </div>
   </section>
 
-  <!-- SORTEOS ESPECIALES DE TAQUILLA -->
   <section id="tab-sorteos" class="view">
     <div class="section-pad">
       <div class="info-card" id="sorteoClienteContainer">
@@ -1576,7 +1557,6 @@
     </div>
   </section>
 
-  <!-- PROMOS -->
   <section id="tab-promos" class="view">
     <div class="section-pad">
       <div class="info-card">
@@ -1586,7 +1566,6 @@
     </div>
   </section>
 
-  <!-- JUGAR / PORTAL DE ACCESO + CHAT -->
   <section id="tab-jugar" class="view">
     <div id="loginBox" class="login-portal-card">
       <div class="portal-logo-wrap">
@@ -1650,7 +1629,6 @@
       </div>
     </div>
 
-    <!-- CHAT PRIVADO DEL CLIENTE ESTILO WHATSAPP -->
     <div id="clientChatBox" class="chat-wrap" style="display:none;">
       <div class="wa-chat-topbar">
         <div class="wa-user-info">
@@ -1678,7 +1656,6 @@
       </div>
     </div>
 
-    <!-- PANEL ADMINISTRADOR ESTILO WHATSAPP -->
     <div id="adminPanelBox" class="admin-grid" style="display:none;">
       <div class="admin-list">
         <div class="admin-list-head">
@@ -1726,14 +1703,12 @@
   </section>
 </main>
 
-<!-- TOAST VISUAL DE ALERTA -->
 <div id="toastAlerta" class="toast-alerta">
   <span style="font-size:19px;">🔔</span>
   <div id="toastAlertaTexto" style="flex:1;line-height:1.3;"></div>
   <button class="pill" style="padding:3px 7px;" onclick="document.getElementById('toastAlerta').style.display='none'">✕</button>
 </div>
 
-<!-- MODAL PARTICIPAR EN EL SORTEO (CLIENTE) -->
 <div id="modalParticiparSorteo" class="modal-bg" onclick="if(event.target===this) this.style.display='none'">
   <div class="modal-card" style="max-width:430px;">
     <div class="modal-head">
@@ -1772,7 +1747,6 @@
   </div>
 </div>
 
-<!-- MODAL CONFIGURAR SORTEO (ADMINISTRADOR) -->
 <div id="modalAdminSorteo" class="modal-bg" onclick="if(event.target===this) this.style.display='none'">
   <div class="modal-card" style="max-width:620px;">
     <div class="modal-head">
@@ -1844,7 +1818,6 @@
   </div>
 </div>
 
-<!-- MODAL ASISTENTE DE REGISTRO TIPO CHAT -->
 <div id="modalAsistente" class="modal-bg" onclick="if(event.target===this) cerrarAsistenteRegistro()">
   <div class="wizard-card">
     <div class="wizard-head">
@@ -1862,7 +1835,6 @@
   </div>
 </div>
 
-<!-- MODAL HISTORIAL DE PAGOS -->
 <div id="modalPagos" class="modal-bg" onclick="if(event.target===this) this.style.display='none'">
   <div class="modal-card">
     <div class="modal-head">
@@ -1941,9 +1913,43 @@ let toastTimer = null;
 let audioCtxGlobal = null;
 let swRegistration = null;
 
-// =========================================================================
-// MOTOR DE AUDIO + SERVICE WORKER (sw.js) + WEB PUSH VAPID + BADGE
-// =========================================================================
+function mostrarAvisoChat(titulo, cuerpo) {
+  const toast = document.getElementById("toastAlerta");
+  const txt = document.getElementById("toastAlertaTexto");
+  if (toast && txt) {
+    txt.innerHTML = `<div style="color:var(--gold);font-size:10.5px;text-transform:uppercase;font-weight:900;">${titulo}</div><div>${cuerpo}</div>`;
+    toast.style.display = "flex";
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { toast.style.display = "none"; }, 5000);
+  }
+}
+
+function getHoraActualVE() {
+  try {
+    return new Date().toLocaleTimeString("es-VE", {
+      timeZone: "America/Caracas",
+      hour: "2-digit",
+      minute: "2-digit"
+    });
+  } catch (e) {
+    return "";
+  }
+}
+
+function pintarMensajeLocal(containerId, sender, texto, imagen = "") {
+  const box = document.getElementById(containerId);
+  if (!box) return;
+  const div = document.createElement("div");
+  div.className = `msg ${sender}`;
+  div.innerHTML = `
+    ${imagen ? `<img src="${imagen}" onclick="window.open(this.src)" />` : ""}
+    <span class="msg-txt">${formatearTextoChat(texto)}</span>
+    <span class="msg-meta">${getHoraActualVE()}<span class="msg-check sent">✓</span></span>
+  `;
+  box.appendChild(div);
+  bajarAlFinalChat(box);
+}
+
 function desbloquearAudio() {
   try {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -2122,14 +2128,7 @@ function notificarMensajeChat(titulo, cuerpo, esParaAdmin = false, unreadCount =
   }
 
   if (!appEnSegundoPlano) {
-    const toast = document.getElementById("toastAlerta");
-    const txt = document.getElementById("toastAlertaTexto");
-    if (toast && txt) {
-      txt.innerHTML = `<div style="color:var(--gold);font-size:10.5px;text-transform:uppercase;font-weight:900;">${titulo}</div><div>${cuerpo}</div>`;
-      toast.style.display = "flex";
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => { toast.style.display = "none"; }, 4200);
-    }
+    mostrarAvisoChat(titulo, cuerpo);
   }
 }
 
@@ -2397,9 +2396,6 @@ function renderLoterias() {
   `).join("");
 }
 
-// =========================================================================
-// MÓDULO DE SORTEOS ESPECIALES DE TAQUILLA
-// =========================================================================
 function obtenerCatalogoActivoSorteo(s) {
   if (s && Array.isArray(s.catalogo) && s.catalogo.length > 0) {
     return s.catalogo.map(item => ({
@@ -2801,9 +2797,6 @@ async function acreditarGanadorSorteo(telefono, monto) {
   await cargarEstadoSorteo();
 }
 
-// =========================================================================
-// GACETA OFICIAL + GENERADOR DE AFICHE CON FONDOS TEMÁTICOS POR LOTERÍA
-// =========================================================================
 function moverBarraGaceta(dx) {
   const row = document.getElementById("gacetaChips");
   if (row) row.scrollBy({ left: dx, behavior: "smooth" });
@@ -3447,9 +3440,6 @@ async function descargarImagenGaceta() {
   }
 }
 
-// =========================================================================
-// PROMOS / FLYERS
-// =========================================================================
 async function cargarFlyers() {
   const grid = document.getElementById("flyersGrid");
   try {
@@ -3480,9 +3470,6 @@ function jugarDesdeFlyer(titulo) {
   setTimeout(() => insertarTexto(`Quiero jugar en: ${titulo} - `), 120);
 }
 
-// =========================================================================
-// PORTAL DE ACCESO + ASISTENTE DE REGISTRO TIPO CHAT
-// =========================================================================
 let wizState = { step: 0, nombre: "", telefono: "", cedula: "" };
 
 function abrirAsistenteRegistro() {
@@ -3830,25 +3817,39 @@ async function enviarMensajeCliente(textoOverride = null) {
   const inp = document.getElementById("txtClientMsg");
   const texto = textoOverride !== null ? textoOverride : inp.value.trim();
   if (!texto) return;
+
+  const textoRespaldo = texto;
   if (textoOverride === null) inp.value = "";
 
   mensajesNoLeidosCliente = 0;
   actualizarBadgeIconoApp(0);
+  pintarMensajeLocal("clientMessages", "client", texto);
 
-  await fetch(`${API_BASE}/chat/send`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "X-Device-Id": getDeviceId() },
-    body: JSON.stringify({
-      chatId: ses.chatId,
-      sender: "client",
-      nombre: ses.nombre,
-      telefono: ses.telefono,
-      cedula: ses.cedula || "",
-      deviceId: getDeviceId(),
-      texto
-    })
-  });
-  await cargarHistorialCliente(true);
+  try {
+    const r = await fetch(`${API_BASE}/chat/send`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Device-Id": getDeviceId() },
+      body: JSON.stringify({
+        chatId: ses.chatId,
+        sender: "client",
+        nombre: ses.nombre,
+        telefono: ses.telefono,
+        cedula: ses.cedula || "",
+        deviceId: getDeviceId(),
+        texto
+      })
+    });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || d.ok === false) {
+      if (textoOverride === null && !inp.value) inp.value = textoRespaldo;
+      mostrarAvisoChat("⚠️ Guardado pausado", d.error || "El servidor alcanzó el límite gratuito temporal o no pudo guardar el mensaje.");
+      return;
+    }
+    await cargarHistorialCliente(true);
+  } catch (e) {
+    if (textoOverride === null && !inp.value) inp.value = textoRespaldo;
+    mostrarAvisoChat("⚠️ Sin conexión al guardar", "No se pudo confirmar el envío con el servidor. Intenta de nuevo.");
+  }
 }
 
 function comprimirImagenBase64(file) {
@@ -3882,7 +3883,7 @@ async function subirCapture(ev) {
   btn.textContent = "⏳";
   try {
     const base64 = await comprimirImagenBase64(file);
-    await fetch(`${API_BASE}/chat/send`, {
+    const r = await fetch(`${API_BASE}/chat/send`, {
       method: "POST",
       headers: { "Content-Type": "application/json", "X-Device-Id": getDeviceId() },
       body: JSON.stringify({
@@ -3896,7 +3897,14 @@ async function subirCapture(ev) {
         imagen: base64
       })
     });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || d.ok === false) {
+      mostrarAvisoChat("⚠️ Error al subir capture", d.error || "No se pudo guardar el comprobante en este momento.");
+      return;
+    }
     await cargarHistorialCliente(true);
+  } catch (e) {
+    mostrarAvisoChat("⚠️ Sin conexión", "No se pudo enviar el comprobante. Intenta nuevamente.");
   } finally {
     btn.textContent = "📎";
     ev.target.value = "";
@@ -4026,14 +4034,28 @@ async function enviarMensajeAdmin() {
   const inp = document.getElementById("txtAdminMsg");
   const texto = inp.value.trim();
   if (!texto) return;
-  inp.value = "";
 
-  await fetch(`${API_BASE}/chat/send`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "X-Admin-Key": ses.adminKey },
-    body: JSON.stringify({ chatId: activeAdminChatId, sender: "admin", texto })
-  });
-  await abrirChatAdmin(activeAdminChatId, true);
+  const textoRespaldo = texto;
+  inp.value = "";
+  pintarMensajeLocal("adminMessages", "admin", texto);
+
+  try {
+    const r = await fetch(`${API_BASE}/chat/send`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Admin-Key": ses.adminKey },
+      body: JSON.stringify({ chatId: activeAdminChatId, sender: "admin", texto })
+    });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || d.ok === false) {
+      if (!inp.value) inp.value = textoRespaldo;
+      mostrarAvisoChat("⚠️ Guardado pausado", d.error || "No se pudo guardar el mensaje en el servidor.");
+      return;
+    }
+    await abrirChatAdmin(activeAdminChatId, true);
+  } catch (e) {
+    if (!inp.value) inp.value = textoRespaldo;
+    mostrarAvisoChat("⚠️ Sin conexión", "No se pudo enviar la respuesta al servidor.");
+  }
 }
 
 async function aprobarDesdeOcr(msgId, montoSugerido, ref, destino, fechaCapture) {
