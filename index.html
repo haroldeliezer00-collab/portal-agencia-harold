@@ -138,6 +138,31 @@
     color: var(--muted);
   }
 
+  /* TOAST DE ALERTA EN VIVO */
+  .toast-alerta {
+    position: fixed;
+    bottom: 18px;
+    right: 18px;
+    z-index: 999;
+    background: linear-gradient(135deg, #13222b 0%, #1d3544 100%);
+    border: 1.5px solid var(--gold);
+    border-radius: 14px;
+    padding: 11px 15px;
+    color: #fff;
+    font-size: 12.5px;
+    font-weight: 700;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.7);
+    display: none;
+    align-items: center;
+    gap: 10px;
+    max-width: 340px;
+    animation: slideUpToast .25s ease-out;
+  }
+  @keyframes slideUpToast {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
   nav.tabs {
     display: flex;
     background: var(--panel);
@@ -1262,7 +1287,7 @@
   <button onclick="switchTab('datos', this)">🍀 DATOS</button>
   <button id="btnTabSorteos" onclick="switchTab('sorteos', this)">🎁 SORTEOS<span id="dotSorteoLive" class="tab-dot-live" style="display:none;"></span></button>
   <button onclick="switchTab('promos', this)">📢 PROMOS</button>
-  <button id="btnTabJugar" onclick="switchTab('jugar', this)">💬 JUGAR</button>
+  <button id="btnTabJugar" onclick="switchTab('jugar', this)">💬 JUGAR<span id="dotChatLive" class="tab-dot-live" style="display:none;"></span></button>
 </nav>
 
 <!-- BANNER FLOTANTE SUPERIOR CUANDO HAY UN SORTEO ACTIVO -->
@@ -1307,7 +1332,7 @@
         <input type="date" id="inpFechaResultados" onchange="irAFecha()" />
         <button class="btn-ir" onclick="irAFecha()">IR</button>
       </div>
-      <button class="pill green" onclick="cargarResultados()">🔄 Actualizar</button>
+      <button class="pill green" onclick="cargarResultados(true)">🔄 Actualizar</button>
     </div>
     <div id="gridLoterias" class="grid-loterias"></div>
   </section>
@@ -1515,6 +1540,13 @@
   </section>
 </main>
 
+<!-- TOAST VISUAL DE ALERTA -->
+<div id="toastAlerta" class="toast-alerta">
+  <span style="font-size:20px;">🔔</span>
+  <div id="toastAlertaTexto" style="flex:1;line-height:1.35;"></div>
+  <button class="pill" style="padding:3px 7px;" onclick="document.getElementById('toastAlerta').style.display='none'">✕</button>
+</div>
+
 <!-- MODAL PARTICIPAR EN EL SORTEO (CLIENTE) -->
 <div id="modalParticiparSorteo" class="modal-bg" onclick="if(event.target===this) this.style.display='none'">
   <div class="modal-card" style="max-width:430px;">
@@ -1709,14 +1741,73 @@ let sorteoActivoData = null;
 let gacetaActualLoteria = "LOTTO ACTIVO";
 let gacetaActualData = null;
 let fechaSeleccionadaISO = "";
-let soundOn = true;
+let soundOn = localStorage.getItem("hj_sound_on") !== "0";
 let pollTimer = null;
 let toquesLogoAdmin = 0;
 let timerToquesAdmin = null;
 let historialPagosCache = [];
 let ultimoConteoCliente = -1;
 let ultimoConteoAdmin = -1;
+let ultimoTotalSalidosGlobal = -1;
+let ultimoTotalSinLeerAdmin = -1;
 let deferredInstallPrompt = null;
+let toastTimer = null;
+
+// =========================================================================
+// MOTOR DE ALERTAS EN TIEMPO REAL (SONIDO + TOAST + NOTIFICACIÓN WEB)
+// =========================================================================
+function reproducirTimbreAlerta(tipo = "mensaje") {
+  if (!soundOn) return;
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const now = ctx.currentTime;
+
+    const notas = tipo === "resultado"
+      ? [659.25, 880.00, 1046.50]   // Mi5 - La5 - Do6 (nuevo resultado)
+      : [783.99, 1046.50];          // Sol5 - Do6 (nuevo mensaje chat)
+
+    notas.forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, now + idx * 0.11);
+      gain.gain.setValueAtTime(0.001, now + idx * 0.11);
+      gain.gain.exponentialRampToValueAtTime(0.18, now + idx * 0.11 + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.11 + 0.28);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + idx * 0.11);
+      osc.stop(now + idx * 0.11 + 0.3);
+    });
+  } catch (e) {}
+}
+
+function mostrarAlertaEnVivo(titulo, cuerpo, tipo = "mensaje") {
+  reproducirTimbreAlerta(tipo);
+
+  const toast = document.getElementById("toastAlerta");
+  const txt = document.getElementById("toastAlertaTexto");
+  if (toast && txt) {
+    txt.innerHTML = `<div style="color:var(--gold);font-size:11px;text-transform:uppercase;">${titulo}</div><div>${cuerpo}</div>`;
+    toast.style.display = "flex";
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { toast.style.display = "none"; }, 5500);
+  }
+
+  if ("Notification" in window && Notification.permission === "granted" && document.hidden) {
+    try {
+      new Notification(titulo, { body: cuerpo, icon: "logo.png" });
+    } catch (e) {}
+  }
+}
+
+function solicitarPermisoNotificaciones() {
+  if ("Notification" in window && Notification.permission === "default") {
+    Notification.requestPermission().catch(() => {});
+  }
+}
 
 window.addEventListener("beforeinstallprompt", (e) => {
   e.preventDefault();
@@ -1822,7 +1913,12 @@ function bajarAlFinalChat(container) {
 
 function toggleSound() {
   soundOn = !soundOn;
+  localStorage.setItem("hj_sound_on", soundOn ? "1" : "0");
   document.getElementById("btnSound").textContent = soundOn ? "🔔 Sonido ON" : "🔕 Sonido OFF";
+  if (soundOn) {
+    solicitarPermisoNotificaciones();
+    reproducirTimbreAlerta("mensaje");
+  }
 }
 
 function switchTab(tab, btn) {
@@ -1834,6 +1930,8 @@ function switchTab(tab, btn) {
   if (tab === "datos") cargarGacetaWinbig(gacetaActualLoteria);
   if (tab === "sorteos") cargarEstadoSorteo();
   if (tab === "jugar") {
+    const dotChat = document.getElementById("dotChatLive");
+    if (dotChat) dotChat.style.display = "none";
     bajarAlFinalChat(document.getElementById("clientMessages"));
     bajarAlFinalChat(document.getElementById("adminMessages"));
   }
@@ -1843,13 +1941,37 @@ function irAFecha() {
   const inp = document.getElementById("inpFechaResultados");
   if (!inp || !inp.value) return;
   fechaSeleccionadaISO = inp.value;
-  cargarResultados();
+  ultimoTotalSalidosGlobal = -1;
+  cargarResultados(false);
   if (document.getElementById("tab-datos")?.classList.contains("active")) {
     cargarGacetaWinbig(gacetaActualLoteria);
   }
 }
 
-async function cargarResultados() {
+// Garantiza que Selva Plus muestre su tablero extendido hasta las 8:15 PM
+function normalizarHorariosLoterias(lista) {
+  const horasSelvaExt = ["07:15 PM", "08:15 PM"];
+  return (lista || []).map(lot => {
+    if (String(lot.nombre || "").toUpperCase() === "SELVA PLUS" && Array.isArray(lot.sorteos)) {
+      const existentes = new Set(lot.sorteos.map(s => String(s.hora || "").toUpperCase()));
+      const sorteosExt = [...lot.sorteos];
+      horasSelvaExt.forEach(hr => {
+        if (!existentes.has(hr)) {
+          sorteosExt.push({
+            hora: hr,
+            numero: "--",
+            animal: "PENDIENTE",
+            img: "logo.png"
+          });
+        }
+      });
+      return { ...lot, sorteos: sorteosExt };
+    }
+    return lot;
+  });
+}
+
+async function cargarResultados(manual = false) {
   const hoyISO = getHoyVenezuelaISO();
   const fechaUse = fechaSeleccionadaISO || hoyISO;
   try {
@@ -1859,9 +1981,28 @@ async function cargarResultados() {
     const r = await fetch(url);
     const d = await r.json();
     if (d.ok && Array.isArray(d.loterias)) {
-      loteriasData = d.loterias;
+      loteriasData = normalizarHorariosLoterias(d.loterias);
       const tagHist = d.desdeHistorial ? ` (${fechaUse})` : "";
       document.getElementById("badgeCount").textContent = `• ${loteriasData.length} LOTERÍAS${tagHist}`;
+
+      // Detectar nuevos resultados publicados hoy para emitir alerta sonora
+      if (fechaUse === hoyISO) {
+        let totalSalidos = 0;
+        let ultimoNuevo = null;
+        loteriasData.forEach(lot => {
+          (lot.sorteos || []).forEach(s => {
+            if (s.animal && s.animal !== "PENDIENTE" && s.numero !== "--") {
+              totalSalidos++;
+              ultimoNuevo = `${lot.nombre} (${s.hora}): ${s.numero} - ${s.animal}`;
+            }
+          });
+        });
+        if (!manual && ultimoTotalSalidosGlobal !== -1 && totalSalidos > ultimoTotalSalidosGlobal && ultimoNuevo) {
+          mostrarAlertaEnVivo("🏆 Nuevo Resultado Oficial", ultimoNuevo, "resultado");
+        }
+        ultimoTotalSalidosGlobal = totalSalidos;
+      }
+
       renderTicker();
       renderLoterias();
       if (sorteoActivoData) renderVistaSorteoCliente();
@@ -3174,6 +3315,7 @@ async function finalizarRegistroWizard() {
 }
 
 async function entrarDirectoChat() {
+  solicitarPermisoNotificaciones();
   let telefono = (document.getElementById("inpLoginTelefono")?.value || "").replace(/\D/g, "");
   if (telefono.startsWith("58") && telefono.length === 12) telefono = "0" + telefono.slice(2);
   const cedula = (document.getElementById("inpLoginCedula")?.value || "").replace(/\D/g, "");
@@ -3202,7 +3344,6 @@ async function entrarDirectoChat() {
       return alert(d.error || "No se pudo iniciar sesión.");
     }
 
-    // ACCESO DIRECTO AL PANEL ADMINISTRADOR (04124489363 + 18274410)
     if (d.role === "admin" || (telefono === "04124489363" && cedula === "18274410")) {
       localStorage.setItem("hj_session", JSON.stringify({
         role: "admin",
@@ -3227,6 +3368,7 @@ async function entrarDirectoChat() {
 }
 
 async function entrarAdmin() {
+  solicitarPermisoNotificaciones();
   const pass = document.getElementById("inpAdminPass").value.trim();
   const r = await fetch(`${API_BASE}/auth/admin`, {
     method: "POST",
@@ -3243,6 +3385,7 @@ function cerrarSesion() {
   clearInterval(pollTimer);
   ultimoConteoCliente = -1;
   ultimoConteoAdmin = -1;
+  ultimoTotalSinLeerAdmin = -1;
   document.getElementById("btnLogout").style.display = "none";
   document.getElementById("loginBox").style.display = "block";
   document.getElementById("clientChatBox").style.display = "none";
@@ -3302,6 +3445,18 @@ async function cargarHistorialCliente(forzarBajar = false) {
     const box = document.getElementById("clientMessages");
     const msgs = d.hilo.mensajes || [];
     const hayNuevos = msgs.length !== ultimoConteoCliente;
+
+    // Alerta sonora cuando la taquilla responde un mensaje nuevo
+    if (!forzarBajar && ultimoConteoCliente !== -1 && msgs.length > ultimoConteoCliente) {
+      const ult = msgs[msgs.length - 1];
+      if (ult && ult.sender === "admin") {
+        mostrarAlertaEnVivo("💬 Mensaje de Taquilla Harold José", (ult.texto || "Nueva respuesta").slice(0, 75), "mensaje");
+        if (!document.getElementById("tab-jugar")?.classList.contains("active")) {
+          const dotChat = document.getElementById("dotChatLive");
+          if (dotChat) dotChat.style.display = "inline-block";
+        }
+      }
+    }
     ultimoConteoCliente = msgs.length;
 
     const estabaAbajo = (box.scrollHeight - box.scrollTop - box.clientHeight) < 120;
@@ -3404,6 +3559,24 @@ async function cargarListaChatsAdmin() {
   const r = await fetch(`${API_BASE}/chat/list`, { headers: { "X-Admin-Key": ses.adminKey } });
   const d = await r.json();
   if (!d.ok) return;
+
+  // Alerta sonora para el administrador cuando entra un mensaje o comprobante de cliente
+  let totalSinLeer = 0;
+  let chatConNuevo = null;
+  (d.chats || []).forEach(c => {
+    if (c.sinLeer) {
+      totalSinLeer += Number(c.sinLeerCount || 1);
+      if (!chatConNuevo) chatConNuevo = c;
+    }
+  });
+  if (ultimoTotalSinLeerAdmin !== -1 && totalSinLeer > ultimoTotalSinLeerAdmin && chatConNuevo) {
+    mostrarAlertaEnVivo(`📩 ${chatConNuevo.nombre}`, (chatConNuevo.ultimoMsg || "Nuevo mensaje").slice(0, 75), "mensaje");
+    if (!document.getElementById("tab-jugar")?.classList.contains("active")) {
+      const dotChat = document.getElementById("dotChatLive");
+      if (dotChat) dotChat.style.display = "inline-block";
+    }
+  }
+  ultimoTotalSinLeerAdmin = totalSinLeer;
 
   const list = document.getElementById("adminChatList");
   list.innerHTML = d.chats.map(c => `
@@ -3627,12 +3800,15 @@ window.addEventListener("DOMContentLoaded", () => {
   const inpBusq = document.getElementById("searchLoteria");
   if (inpBusq) inpBusq.value = "";
 
+  const btnSound = document.getElementById("btnSound");
+  if (btnSound) btnSound.textContent = soundOn ? "🔔 Sonido ON" : "🔕 Sonido OFF";
+
   registrarYCargarVisitas(true);
   setInterval(() => registrarYCargarVisitas(false), 30000);
 
-  cargarResultados();
+  cargarResultados(false);
   cargarEstadoSorteo();
-  setInterval(cargarResultados, 45000);
+  setInterval(() => cargarResultados(false), 45000);
   setInterval(cargarEstadoSorteo, 25000);
   iniciarSesionUI();
 });
