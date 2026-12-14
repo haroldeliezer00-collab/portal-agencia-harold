@@ -3,6 +3,9 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="theme-color" content="#202c33" />
+<link rel="manifest" href="manifest.json" />
+<link rel="apple-touch-icon" href="logo.png" />
 <title>Centro de Apuestas Harold José</title>
 <style>
   :root {
@@ -30,15 +33,14 @@
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    position: sticky;
-    top: 0;
+    flex-shrink: 0;
     z-index: 60;
-    min-height: 52px;
+    min-height: 50px;
   }
   .brand { display: flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; min-width: 0; }
   .brand img {
-    width: 36px;
-    height: 36px;
+    width: 34px;
+    height: 34px;
     border-radius: 50%;
     border: 1.5px solid var(--gold);
     object-fit: cover;
@@ -47,7 +49,7 @@
   .brand:active img { transform: scale(0.92); }
   .brand-txt { min-width: 0; }
   .brand-txt h1 {
-    font-size: 13.5px;
+    font-size: 13px;
     font-weight: 800;
     color: var(--gold);
     line-height: 1.15;
@@ -56,7 +58,7 @@
     text-overflow: ellipsis;
   }
   .brand-txt p {
-    font-size: 10px;
+    font-size: 9.5px;
     color: var(--muted);
     white-space: nowrap;
     overflow: hidden;
@@ -72,9 +74,9 @@
     background: var(--panel);
     border: 1px solid var(--border);
     color: var(--text);
-    padding: 5px 9px;
+    padding: 5px 8px;
     border-radius: 999px;
-    font-size: 10.5px;
+    font-size: 10px;
     font-weight: 800;
     cursor: pointer;
     text-decoration: none;
@@ -91,7 +93,7 @@
   .pill.wa-ch-btn { background: rgba(37, 211, 102, 0.16); border-color: #25d366; color: #4ade80; }
   .pill.play-btn { background: linear-gradient(90deg, #f59e0b, #eab308); border-color: #fde047; color: #0b141a; font-weight: 900; }
 
-  /* BARRA SECUNDARIA DE CANALES Y VISITAS (SE OCULTA DENTRO DEL CHAT PARA DAR ESPACIO) */
+  /* BARRA SECUNDARIA DE CANALES Y VISITAS */
   .sub-links-bar {
     background: #0e171d;
     border-bottom: 1px solid var(--border);
@@ -101,6 +103,7 @@
     justify-content: space-between;
     gap: 6px;
     overflow-x: auto;
+    flex-shrink: 0;
   }
   .sub-links-bar::-webkit-scrollbar { display: none; }
   body.en-chat-activo .sub-links-bar,
@@ -140,6 +143,8 @@
     background: var(--panel2);
     border-bottom: 1px solid var(--border);
     overflow-x: auto;
+    flex-shrink: 0;
+    z-index: 50;
   }
   nav.tabs::-webkit-scrollbar { display: none; }
   nav.tabs button {
@@ -155,6 +160,10 @@
     border-bottom: 3px solid transparent;
     transition: .2s;
     white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
   }
   nav.tabs button.active {
     color: #00a884;
@@ -166,14 +175,22 @@
     height: 7px;
     border-radius: 50%;
     background: #22c55e;
-    margin-left: 4px;
     box-shadow: 0 0 8px #22c55e;
+  }
+  .tab-badge-rojo {
+    background: #ef4444;
+    color: #ffffff;
+    font-size: 9.5px;
+    font-weight: 900;
+    padding: 1px 5px;
+    border-radius: 999px;
+    line-height: 1.2;
   }
 
   /* TOAST DE ALERTA EN VIVO */
   .toast-alerta {
     position: fixed;
-    top: 58px;
+    top: 56px;
     right: 12px;
     left: 12px;
     margin: 0 auto;
@@ -207,6 +224,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 8px;
+    flex-shrink: 0;
     box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
   }
   .sorteo-float-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
@@ -254,21 +272,29 @@
   .view { display: none; flex: 1; min-height: 0; }
   .view.active { display: flex; flex-direction: column; }
 
-  /* CINTA EN VIVO DE ÚLTIMOS SORTEOS */
+  /* CINTA EN VIVO DE ÚLTIMOS SORTEOS (100% VISIBLE EN MÓVIL) */
   .ticker-wrap {
-    background: linear-gradient(90deg, #091318, #12222b, #091318);
+    background: linear-gradient(90deg, #091318, #142630, #091318);
     border-bottom: 1px solid var(--border);
     overflow: hidden;
     white-space: nowrap;
-    padding: 6px 0;
+    padding: 7px 0;
+    min-height: 40px;
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 10;
   }
   .ticker-track {
     display: inline-flex;
     align-items: center;
-    gap: 16px;
-    animation: tickerSlide 42s linear infinite;
+    gap: 12px;
+    padding-left: 12px;
+    animation: tickerSlide 38s linear infinite;
   }
-  .ticker-wrap:hover .ticker-track { animation-play-state: paused; }
+  .ticker-wrap:hover .ticker-track,
+  .ticker-wrap:active .ticker-track { animation-play-state: paused; }
   @keyframes tickerSlide {
     0% { transform: translateX(0); }
     100% { transform: translateX(-50%); }
@@ -277,11 +303,12 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    background: rgba(32, 44, 51, 0.85);
-    border: 1px solid rgba(245, 185, 66, 0.35);
+    background: rgba(32, 44, 51, 0.95);
+    border: 1px solid rgba(245, 185, 66, 0.45);
     border-radius: 999px;
-    padding: 3px 9px 3px 4px;
+    padding: 3px 10px 3px 4px;
     font-size: 11px;
+    flex-shrink: 0;
   }
   .ticker-item img {
     width: 22px;
@@ -304,6 +331,7 @@
     background: #0e181f;
     border-bottom: 1px solid var(--border);
     align-items: center;
+    flex-shrink: 0;
   }
   .toolbar input[type="search"] {
     flex: 1;
@@ -1103,7 +1131,7 @@
     flex: 1;
     display: flex;
     flex-direction: column;
-    height: calc(100dvh - 92px);
+    height: calc(100dvh - 90px);
     min-height: 0;
   }
   .wa-chat-topbar {
@@ -1176,7 +1204,6 @@
     background-image: radial-gradient(rgba(255,255,255,0.03) 1px, transparent 0);
     background-size: 18px 18px;
   }
-  /* BURBUJAS COMPACTAS SIN ESPACIOS VACÍOS */
   .msg {
     max-width: 82%;
     width: fit-content;
@@ -1201,9 +1228,7 @@
     color: #e9edef;
     border-top-left-radius: 2px;
   }
-  .msg-txt {
-    display: inline;
-  }
+  .msg-txt { display: inline; }
   .msg img {
     max-width: 230px;
     border-radius: 7px;
@@ -1305,7 +1330,7 @@
     display: grid;
     grid-template-columns: 280px 1fr;
     flex: 1;
-    height: calc(100dvh - 92px);
+    height: calc(100dvh - 90px);
     min-height: 0;
   }
   @media (max-width: 760px) {
@@ -1417,7 +1442,7 @@
   <button onclick="switchTab('datos', this)">🍀 DATOS</button>
   <button id="btnTabSorteos" onclick="switchTab('sorteos', this)">🎁 SORTEOS<span id="dotSorteoLive" class="tab-dot-live" style="display:none;"></span></button>
   <button onclick="switchTab('promos', this)">📢 PROMOS</button>
-  <button id="btnTabJugar" onclick="switchTab('jugar', this)">💬 JUGAR<span id="dotChatLive" class="tab-dot-live" style="display:none;"></span></button>
+  <button id="btnTabJugar" onclick="switchTab('jugar', this)">💬 JUGAR<span id="badgeChatUnreadTab" class="tab-badge-rojo" style="display:none;">0</span></button>
 </nav>
 
 <!-- BANNER FLOTANTE SUPERIOR CUANDO HAY UN SORTEO ACTIVO -->
@@ -1901,13 +1926,14 @@ let historialPagosCache = [];
 let ultimoConteoCliente = -1;
 let ultimoConteoAdmin = -1;
 let ultimoTotalSinLeerAdmin = -1;
+let mensajesNoLeidosCliente = 0;
 let deferredInstallPrompt = null;
 let toastTimer = null;
 let audioCtxGlobal = null;
 let swRegistration = null;
 
 // =========================================================================
-// MOTOR DE AUDIO PERSISTENTE + NOTIFICACIONES PUSH EN SEGUNDO PLANO
+// MOTOR DE AUDIO + SERVICE WORKER FÍSICO (sw.js) + GLOBITO CON CONTADOR (BADGE)
 // =========================================================================
 function desbloquearAudio() {
   try {
@@ -1923,28 +1949,47 @@ function desbloquearAudio() {
 document.addEventListener("pointerdown", desbloquearAudio, { passive: true });
 document.addEventListener("keydown", desbloquearAudio, { passive: true });
 
-// Registrar Service Worker ligero para habilitar notificaciones del sistema en Android/Chrome
 if ("serviceWorker" in navigator) {
-  const swCode = `
-    self.addEventListener('install', e => self.skipWaiting());
-    self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
-    self.addEventListener('notificationclick', e => {
-      e.notification.close();
-      e.waitUntil(
-        self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
-          for (const c of list) {
-            if ('focus' in c) return c.focus();
-          }
-          if (self.clients.openWindow) return self.clients.openWindow('./');
-        })
-      );
-    });
-  `;
-  try {
-    const swUrl = URL.createObjectURL(new Blob([swCode], { type: "application/javascript" }));
-    navigator.serviceWorker.register(swUrl).then(reg => { swRegistration = reg; }).catch(() => {});
-  } catch (e) {}
+  navigator.serviceWorker.register("sw.js").then(reg => {
+    swRegistration = reg;
+  }).catch(() => {});
 }
+
+function actualizarBadgeIconoApp(cantidad) {
+  const n = Math.max(0, Number(cantidad || 0));
+  const badgeTab = document.getElementById("badgeChatUnreadTab");
+  if (badgeTab) {
+    if (n > 0) {
+      badgeTab.textContent = String(n);
+      badgeTab.style.display = "inline-block";
+    } else {
+      badgeTab.style.display = "none";
+    }
+  }
+
+  // Actualiza el globito rojo numérico en el ícono de la aplicación instalada en Android/Desktop
+  if ("setAppBadge" in navigator) {
+    if (n > 0) {
+      navigator.setAppBadge(n).catch(() => {});
+    } else if ("clearAppBadge" in navigator) {
+      navigator.clearAppBadge().catch(() => {});
+    }
+  }
+  if (navigator.serviceWorker && navigator.serviceWorker.controller && n === 0) {
+    navigator.serviceWorker.controller.postMessage({ type: "LIMPIAR_BADGE" });
+  }
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) {
+    const ses = JSON.parse(localStorage.getItem("hj_session") || "null");
+    const enChat = document.getElementById("tab-jugar")?.classList.contains("active");
+    if (ses?.role === "client" && enChat) {
+      mensajesNoLeidosCliente = 0;
+      actualizarBadgeIconoApp(0);
+    }
+  }
+});
 
 function reproducirTimbreAlerta() {
   if (!soundOn) return;
@@ -1952,7 +1997,7 @@ function reproducirTimbreAlerta() {
     desbloquearAudio();
     if (!audioCtxGlobal) return;
     const now = audioCtxGlobal.currentTime;
-    const notas = [880.00, 1174.66]; // Timbre claro tipo WhatsApp (La5 - Re6)
+    const notas = [880.00, 1174.66];
 
     notas.forEach((freq, idx) => {
       const osc = audioCtxGlobal.createOscillator();
@@ -1960,7 +2005,7 @@ function reproducirTimbreAlerta() {
       osc.type = "sine";
       osc.frequency.setValueAtTime(freq, now + idx * 0.11);
       gain.gain.setValueAtTime(0.001, now + idx * 0.11);
-      gain.gain.exponentialRampToValueAtTime(0.26, now + idx * 0.11 + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.28, now + idx * 0.11 + 0.02);
       gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.11 + 0.30);
       osc.connect(gain);
       gain.connect(audioCtxGlobal.destination);
@@ -1970,15 +2015,26 @@ function reproducirTimbreAlerta() {
   } catch (e) {}
 }
 
-function dispararNotificacionSistema(titulo, cuerpo) {
+function dispararNotificacionSistema(titulo, cuerpo, unreadCount = 1) {
   if ("Notification" in window && Notification.permission === "granted") {
+    if (navigator.serviceWorker && navigator.serviceWorker.controller) {
+      navigator.serviceWorker.controller.postMessage({
+        type: "NUEVO_MENSAJE_CHAT",
+        titulo,
+        cuerpo,
+        unreadCount,
+        tag: "hj-chat-alert"
+      });
+      return;
+    }
     const opts = {
       body: cuerpo,
       icon: "logo.png",
       badge: "logo.png",
-      vibrate: [220, 100, 220],
+      vibrate: [260, 110, 260],
       tag: "hj-chat-alert",
-      renotify: true
+      renotify: true,
+      silent: false
     };
     if (swRegistration && swRegistration.showNotification) {
       swRegistration.showNotification(titulo, opts).catch(() => {
@@ -1990,30 +2046,24 @@ function dispararNotificacionSistema(titulo, cuerpo) {
   }
 }
 
-/**
- * Reglas exactas de sonido y notificación:
- * - Resultados: NUNCA suenan.
- * - Cliente: Si está dentro de la app activa (!document.hidden), NO suena. Si está fuera/minimizada (document.hidden), SÍ suena y manda notificación push.
- * - Administrador: SIEMPRE suena (tanto dentro de la app activa como fuera/minimizada) y manda notificación push si está minimizada.
- */
-function notificarMensajeChat(titulo, cuerpo, esParaAdmin = false) {
+function notificarMensajeChat(titulo, cuerpo, esParaAdmin = false, unreadCount = 1) {
   const appEnSegundoPlano = document.hidden || !document.hasFocus();
+  actualizarBadgeIconoApp(unreadCount);
 
   if (esParaAdmin) {
     // Administrador: suena SIEMPRE (dentro y fuera de la app)
     reproducirTimbreAlerta();
     if (appEnSegundoPlano) {
-      dispararNotificacionSistema(titulo, cuerpo);
+      dispararNotificacionSistema(titulo, cuerpo, unreadCount);
     }
   } else {
-    // Cliente: NO suena si ya está usando la app; SÍ suena y notifica si salió/minimizó
+    // Cliente: NO suena si ya está usando la app; SÍ suena y lanza notificación push del sistema si salió/minimizó
     if (appEnSegundoPlano) {
       reproducirTimbreAlerta();
-      dispararNotificacionSistema(titulo, cuerpo);
+      dispararNotificacionSistema(titulo, cuerpo, unreadCount);
     }
   }
 
-  // Aviso visual discreto si está dentro de la app
   if (!appEnSegundoPlano) {
     const toast = document.getElementById("toastAlerta");
     const txt = document.getElementById("toastAlertaTexto");
@@ -2043,7 +2093,7 @@ function instalarAccesoDirecto() {
     deferredInstallPrompt.prompt();
     deferredInstallPrompt = null;
   } else {
-    alert("Para instalar Centro de Apuestas Harold José en tu teléfono:\n\n1. Toca los 3 puntos (⋮) arriba a la derecha en Chrome.\n2. Selecciona 'Agregar a la pantalla principal' o 'Instalar aplicación'.");
+    alert("Para instalar Centro de Apuestas Harold José en tu teléfono:\n\n1. Toca los 3 puntos (⋮) arriba a la derecha en Chrome.\n2. Selecciona 'Instalar aplicación' o 'Agregar a la pantalla principal'.\n3. Permite las notificaciones para recibir alertas con sonido y contador en el ícono.");
   }
 }
 
@@ -2071,8 +2121,8 @@ function getHoyVenezuelaISO() {
     day: "2-digit"
   }).formatToParts(new Date());
   const y = parts.find(p => p.type === "year")?.value || "2026";
-  const m = parts.find(p => p.type === "month")?.value || "11";
-  const d = parts.find(p => p.type === "day")?.value || "25";
+  const m = parts.find(p => p.type === "month")?.value || "12";
+  const d = parts.find(p => p.type === "day")?.value || "14";
   return `${y}-${m}-${d}`;
 }
 
@@ -2165,8 +2215,11 @@ function switchTab(tab, btn) {
   if (tab === "datos") cargarGacetaWinbig(gacetaActualLoteria);
   if (tab === "sorteos") cargarEstadoSorteo();
   if (tab === "jugar") {
-    const dotChat = document.getElementById("dotChatLive");
-    if (dotChat) dotChat.style.display = "none";
+    const ses = JSON.parse(localStorage.getItem("hj_session") || "null");
+    if (ses?.role === "client") {
+      mensajesNoLeidosCliente = 0;
+      actualizarBadgeIconoApp(0);
+    }
     bajarAlFinalChat(document.getElementById("clientMessages"));
     bajarAlFinalChat(document.getElementById("adminMessages"));
   }
@@ -3600,6 +3653,8 @@ function cerrarSesion() {
   ultimoConteoCliente = -1;
   ultimoConteoAdmin = -1;
   ultimoTotalSinLeerAdmin = -1;
+  mensajesNoLeidosCliente = 0;
+  actualizarBadgeIconoApp(0);
   document.body.classList.remove("en-chat-activo");
   document.getElementById("btnLogout").style.display = "none";
   document.getElementById("loginBox").style.display = "block";
@@ -3629,7 +3684,6 @@ function iniciarSesionUI() {
   }
 }
 
-// Formatea el mensaje eliminando saltos vacíos sobrantes para burbujas compactas
 function formatearTextoChat(txt) {
   return String(txt || "")
     .trim()
@@ -3667,15 +3721,21 @@ async function cargarHistorialCliente(forzarBajar = false) {
     const msgs = d.hilo.mensajes || [];
     const hayNuevos = msgs.length !== ultimoConteoCliente;
 
-    // Cliente: solo suena/notifica si NO tiene la aplicación activa en pantalla
+    // Cliente: cuenta exactamente cuántos mensajes nuevos envió el administrador mientras no estaba viendo el chat
     if (!forzarBajar && ultimoConteoCliente !== -1 && msgs.length > ultimoConteoCliente) {
-      const ult = msgs[msgs.length - 1];
-      if (ult && ult.sender === "admin") {
-        notificarMensajeChat("💬 Taquilla Harold José", (ult.texto || "Nueva respuesta").slice(0, 80), false);
-        if (!document.getElementById("tab-jugar")?.classList.contains("active")) {
-          const dotChat = document.getElementById("dotChatLive");
-          if (dotChat) dotChat.style.display = "inline-block";
+      const nuevosMsgs = msgs.slice(ultimoConteoCliente);
+      const nuevosAdmin = nuevosMsgs.filter(m => m.sender === "admin");
+      if (nuevosAdmin.length > 0) {
+        const ult = nuevosAdmin[nuevosAdmin.length - 1];
+        const appEnSegundoPlano = document.hidden || !document.hasFocus();
+        const enChat = document.getElementById("tab-jugar")?.classList.contains("active");
+
+        if (appEnSegundoPlano || !enChat) {
+          mensajesNoLeidosCliente += nuevosAdmin.length;
+        } else {
+          mensajesNoLeidosCliente = 0;
         }
+        notificarMensajeChat("💬 Taquilla Harold José", (ult.texto || "Nueva respuesta").slice(0, 80), false, mensajesNoLeidosCliente);
       }
     }
     ultimoConteoCliente = msgs.length;
@@ -3703,6 +3763,9 @@ async function enviarMensajeCliente(textoOverride = null) {
   const texto = textoOverride !== null ? textoOverride : inp.value.trim();
   if (!texto) return;
   if (textoOverride === null) inp.value = "";
+
+  mensajesNoLeidosCliente = 0;
+  actualizarBadgeIconoApp(0);
 
   await fetch(`${API_BASE}/chat/send`, {
     method: "POST",
@@ -3786,7 +3849,6 @@ async function cargarListaChatsAdmin() {
   const d = await r.json();
   if (!d.ok) return;
 
-  // Administrador: suena SIEMPRE (dentro y fuera de la app) cuando escribe un cliente
   let totalSinLeer = 0;
   let chatConNuevo = null;
   (d.chats || []).forEach(c => {
@@ -3795,12 +3857,10 @@ async function cargarListaChatsAdmin() {
       if (!chatConNuevo) chatConNuevo = c;
     }
   });
+  actualizarBadgeIconoApp(totalSinLeer);
+
   if (ultimoTotalSinLeerAdmin !== -1 && totalSinLeer > ultimoTotalSinLeerAdmin && chatConNuevo) {
-    notificarMensajeChat(`📩 ${chatConNuevo.nombre}`, (chatConNuevo.ultimoMsg || "Nuevo mensaje").slice(0, 80), true);
-    if (!document.getElementById("tab-jugar")?.classList.contains("active")) {
-      const dotChat = document.getElementById("dotChatLive");
-      if (dotChat) dotChat.style.display = "inline-block";
-    }
+    notificarMensajeChat(`📩 ${chatConNuevo.nombre}`, (chatConNuevo.ultimoMsg || "Nuevo mensaje").slice(0, 80), true, totalSinLeer);
   }
   ultimoTotalSinLeerAdmin = totalSinLeer;
 
