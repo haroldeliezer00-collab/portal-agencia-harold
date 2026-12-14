@@ -1,24 +1,20 @@
 {
-  "name": "Agencia Harold José",
+  "name": "Centro de Apuestas Harold José",
   "short_name": "Harold José",
-  "description": "Resultados de loterías en vivo, promociones y atención directa en taquilla.",
-  "start_url": "/",
+  "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#0b141a",
-  "theme_color": "#00a884",
-  "orientation": "portrait",
+  "theme_color": "#202c33",
   "icons": [
     {
       "src": "logo.png",
       "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any maskable"
+      "type": "image/png"
     },
     {
       "src": "logo.png",
       "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
+      "type": "image/png"
     }
   ]
 }
