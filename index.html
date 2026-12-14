@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <title>Centro de Apuestas Harold José</title>
 <style>
   :root {
@@ -18,42 +18,63 @@
     --danger: #ef4444;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
-  body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+  html, body { height: 100%; background: var(--bg); color: var(--text); }
+  body { display: flex; flex-direction: column; overflow-x: hidden; }
 
+  /* HEADER COMPACTO TIPO APP / WHATSAPP */
   header {
-    background: var(--panel);
+    background: var(--panel2);
     border-bottom: 1px solid var(--border);
-    padding: 10px 14px;
+    padding: 7px 12px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
-    flex-wrap: wrap;
+    gap: 8px;
     position: sticky;
     top: 0;
-    z-index: 50;
+    z-index: 60;
+    min-height: 52px;
   }
-  .brand { display: flex; align-items: center; gap: 10px; cursor: pointer; user-select: none; }
+  .brand { display: flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; min-width: 0; }
   .brand img {
-    width: 44px;
-    height: 44px;
+    width: 36px;
+    height: 36px;
     border-radius: 50%;
-    border: 2px solid var(--gold);
+    border: 1.5px solid var(--gold);
     object-fit: cover;
-    box-shadow: 0 0 12px rgba(245, 185, 66, 0.35);
-    transition: transform .15s;
+    flex-shrink: 0;
   }
   .brand:active img { transform: scale(0.92); }
-  .brand-txt h1 { font-size: 14px; font-weight: 800; color: var(--gold); line-height: 1.15; }
-  .brand-txt p { font-size: 11px; color: var(--muted); }
-  .header-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .brand-txt { min-width: 0; }
+  .brand-txt h1 {
+    font-size: 13.5px;
+    font-weight: 800;
+    color: var(--gold);
+    line-height: 1.15;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .brand-txt p {
+    font-size: 10px;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+  }
   .pill {
-    background: var(--panel2);
+    background: var(--panel);
     border: 1px solid var(--border);
     color: var(--text);
-    padding: 6px 11px;
+    padding: 5px 9px;
     border-radius: 999px;
-    font-size: 11px;
+    font-size: 10.5px;
     font-weight: 800;
     cursor: pointer;
     text-decoration: none;
@@ -62,121 +83,73 @@
     gap: 4px;
     transition: transform .12s, opacity .12s;
   }
-  .pill:hover { opacity: 0.92; transform: translateY(-1px); }
+  .pill:hover { opacity: 0.92; }
   .pill.green { border-color: var(--green); color: #25d366; }
   .pill.red { border-color: var(--danger); color: #fca5a5; }
   .pill.gold { border-color: var(--gold); color: var(--gold); }
   .pill.tg-btn { background: rgba(0, 136, 204, 0.18); border-color: #38bdf8; color: #7dd3fc; }
   .pill.wa-ch-btn { background: rgba(37, 211, 102, 0.16); border-color: #25d366; color: #4ade80; }
-  .pill.play-btn { background: linear-gradient(90deg, #f59e0b, #eab308); border-color: #fde047; color: #0b141a; font-weight: 900; box-shadow: 0 2px 10px rgba(245, 158, 11, 0.35); }
+  .pill.play-btn { background: linear-gradient(90deg, #f59e0b, #eab308); border-color: #fde047; color: #0b141a; font-weight: 900; }
 
-  /* CONTADOR DE VISITAS EN VIVO ESTILO GACETA */
+  /* BARRA SECUNDARIA DE CANALES Y VISITAS (SE OCULTA DENTRO DEL CHAT PARA DAR ESPACIO) */
+  .sub-links-bar {
+    background: #0e171d;
+    border-bottom: 1px solid var(--border);
+    padding: 5px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    overflow-x: auto;
+  }
+  .sub-links-bar::-webkit-scrollbar { display: none; }
+  body.en-chat-activo .sub-links-bar,
+  body.en-chat-activo .sorteo-float-banner {
+    display: none !important;
+  }
+
+  /* CONTADOR DE VISITAS COMPACTO */
   .visitas-widget {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    background: linear-gradient(135deg, #16222a 0%, #1b2832 100%);
-    border: 1px solid rgba(245, 185, 66, 0.42);
-    border-radius: 12px;
-    padding: 4px 10px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
-    user-select: none;
-  }
-  .visitas-live-dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: #22c55e;
-    box-shadow: 0 0 8px #22c55e;
-    animation: pulseVisitas 1.8s infinite;
+    gap: 6px;
+    background: #16222a;
+    border: 1px solid rgba(245, 185, 66, 0.35);
+    border-radius: 999px;
+    padding: 3px 9px;
+    font-size: 10px;
+    white-space: nowrap;
     flex-shrink: 0;
   }
+  .visitas-live-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #22c55e;
+    box-shadow: 0 0 6px #22c55e;
+    animation: pulseVisitas 1.8s infinite;
+  }
   @keyframes pulseVisitas {
-    0%, 100% { opacity: 1; transform: scale(1); }
-    50% { opacity: 0.45; transform: scale(0.85); }
-  }
-  .visitas-eye {
-    font-size: 13px;
-    line-height: 1;
-  }
-  .visitas-col-hoy {
-    display: flex;
-    flex-direction: column;
-    line-height: 1.05;
-  }
-  .visitas-col-hoy strong {
-    font-size: 10.5px;
-    font-weight: 900;
-    color: var(--gold);
-    letter-spacing: 0.3px;
-  }
-  .visitas-col-hoy span {
-    font-size: 9px;
-    font-weight: 800;
-    color: var(--text);
-    letter-spacing: 0.4px;
-  }
-  .visitas-sep {
-    width: 1px;
-    height: 22px;
-    background: var(--border);
-  }
-  .visitas-col-total {
-    display: flex;
-    flex-direction: column;
-    line-height: 1.05;
-    text-align: left;
-  }
-  .visitas-col-total strong {
-    font-size: 10.5px;
-    font-weight: 900;
-    color: #4ade80;
-  }
-  .visitas-col-total span {
-    font-size: 9px;
-    font-weight: 700;
-    color: var(--muted);
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
   }
 
-  /* TOAST DE ALERTA EN VIVO */
-  .toast-alerta {
-    position: fixed;
-    bottom: 18px;
-    right: 18px;
-    z-index: 999;
-    background: linear-gradient(135deg, #13222b 0%, #1d3544 100%);
-    border: 1.5px solid var(--gold);
-    border-radius: 14px;
-    padding: 11px 15px;
-    color: #fff;
-    font-size: 12.5px;
-    font-weight: 700;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.7);
-    display: none;
-    align-items: center;
-    gap: 10px;
-    max-width: 340px;
-    animation: slideUpToast .25s ease-out;
-  }
-  @keyframes slideUpToast {
-    from { opacity: 0; transform: translateY(16px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
+  /* PESTAÑAS ESTILO WHATSAPP */
   nav.tabs {
     display: flex;
-    background: var(--panel);
+    background: var(--panel2);
     border-bottom: 1px solid var(--border);
     overflow-x: auto;
   }
+  nav.tabs::-webkit-scrollbar { display: none; }
   nav.tabs button {
     flex: 1;
-    min-width: 78px;
+    min-width: 72px;
     background: none;
     border: none;
     color: var(--muted);
-    padding: 12px 6px;
-    font-size: 11.5px;
+    padding: 9px 4px;
+    font-size: 11px;
     font-weight: 800;
     cursor: pointer;
     border-bottom: 3px solid transparent;
@@ -184,9 +157,8 @@
     white-space: nowrap;
   }
   nav.tabs button.active {
-    color: var(--green);
-    border-bottom-color: var(--green);
-    background: rgba(0, 168, 132, 0.08);
+    color: #00a884;
+    border-bottom-color: #00a884;
   }
   .tab-dot-live {
     display: inline-block;
@@ -198,52 +170,67 @@
     box-shadow: 0 0 8px #22c55e;
   }
 
+  /* TOAST DE ALERTA EN VIVO */
+  .toast-alerta {
+    position: fixed;
+    top: 58px;
+    right: 12px;
+    left: 12px;
+    margin: 0 auto;
+    z-index: 999;
+    background: #18262f;
+    border: 1.5px solid #00a884;
+    border-radius: 12px;
+    padding: 9px 12px;
+    color: #fff;
+    font-size: 12px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.75);
+    display: none;
+    align-items: center;
+    gap: 9px;
+    max-width: 400px;
+    animation: slideDownToast .2s ease-out;
+  }
+  @keyframes slideDownToast {
+    from { opacity: 0; transform: translateY(-12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
   /* BANNER FLOTANTE DE SORTEO ACTIVO */
   .sorteo-float-banner {
     display: none;
-    margin: 10px 14px 0;
+    margin: 8px 12px 0;
     background: linear-gradient(135deg, #16222c 0%, #1e293b 60%, #17202a 100%);
     border: 1.5px solid #fbbf24;
-    border-radius: 16px;
-    padding: 11px 14px;
+    border-radius: 14px;
+    padding: 9px 12px;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55), 0 0 14px rgba(251, 191, 36, 0.2);
-    position: relative;
-    overflow: hidden;
+    gap: 8px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
   }
-  .sorteo-float-banner::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    bottom: 0;
-    height: 3px;
-    width: 100%;
-    background: linear-gradient(90deg, #f59e0b, #22c55e, #fbbf24);
-  }
-  .sorteo-float-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .sorteo-float-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
   .sorteo-float-icon {
-    width: 42px;
-    height: 42px;
-    border-radius: 12px;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
     background: rgba(245, 158, 11, 0.16);
     border: 1px solid rgba(251, 191, 36, 0.5);
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 21px;
+    font-size: 18px;
     flex-shrink: 0;
   }
   .sorteo-float-title {
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 900;
     color: #fde047;
     text-transform: uppercase;
-    line-height: 1.2;
+    line-height: 1.15;
   }
   .sorteo-float-sub {
-    font-size: 11.5px;
+    font-size: 11px;
     color: #e2e8f0;
     font-weight: 700;
     margin-top: 2px;
@@ -256,16 +243,15 @@
     color: #0b141a;
     border: none;
     border-radius: 999px;
-    padding: 9px 15px;
-    font-size: 11.5px;
+    padding: 7px 13px;
+    font-size: 11px;
     font-weight: 900;
     cursor: pointer;
     white-space: nowrap;
-    box-shadow: 0 4px 12px rgba(245, 158, 11, 0.4);
   }
 
-  main { flex: 1; display: flex; flex-direction: column; }
-  .view { display: none; flex: 1; }
+  main { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+  .view { display: none; flex: 1; min-height: 0; }
   .view.active { display: flex; flex-direction: column; }
 
   /* CINTA EN VIVO DE ÚLTIMOS SORTEOS */
@@ -274,12 +260,12 @@
     border-bottom: 1px solid var(--border);
     overflow: hidden;
     white-space: nowrap;
-    padding: 7px 0;
+    padding: 6px 0;
   }
   .ticker-track {
     display: inline-flex;
     align-items: center;
-    gap: 18px;
+    gap: 16px;
     animation: tickerSlide 42s linear infinite;
   }
   .ticker-wrap:hover .ticker-track { animation-play-state: paused; }
@@ -290,16 +276,16 @@
   .ticker-item {
     display: inline-flex;
     align-items: center;
-    gap: 7px;
+    gap: 6px;
     background: rgba(32, 44, 51, 0.85);
     border: 1px solid rgba(245, 185, 66, 0.35);
     border-radius: 999px;
-    padding: 3px 10px 3px 4px;
-    font-size: 11.5px;
+    padding: 3px 9px 3px 4px;
+    font-size: 11px;
   }
   .ticker-item img {
-    width: 24px;
-    height: 24px;
+    width: 22px;
+    height: 22px;
     border-radius: 50%;
     object-fit: cover;
     border: 1px solid var(--gold);
@@ -311,7 +297,7 @@
 
   /* RESULTADOS */
   .toolbar {
-    padding: 10px 14px;
+    padding: 9px 12px;
     display: flex;
     gap: 8px;
     flex-wrap: wrap;
@@ -321,13 +307,13 @@
   }
   .toolbar input[type="search"] {
     flex: 1;
-    min-width: 190px;
+    min-width: 180px;
     background: var(--panel2);
     border: 1px solid var(--border);
     color: var(--text);
-    padding: 9px 12px;
+    padding: 8px 11px;
     border-radius: 10px;
-    font-size: 13px;
+    font-size: 12.5px;
   }
   .date-picker-pill {
     display: inline-flex;
@@ -342,7 +328,7 @@
     background: transparent;
     border: none;
     color: var(--text);
-    font-size: 12px;
+    font-size: 11.5px;
     font-weight: 700;
     outline: none;
     color-scheme: dark;
@@ -352,17 +338,17 @@
     color: #fff;
     border: none;
     border-radius: 999px;
-    padding: 5px 12px;
-    font-size: 11px;
+    padding: 4px 11px;
+    font-size: 10.5px;
     font-weight: 900;
     cursor: pointer;
   }
 
   .grid-loterias {
-    padding: 14px;
+    padding: 12px;
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-    gap: 14px;
+    grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+    gap: 12px;
   }
   .card-loteria {
     background: var(--panel);
@@ -372,7 +358,7 @@
   }
   .card-loteria-head {
     background: var(--panel2);
-    padding: 10px 12px;
+    padding: 9px 12px;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -383,8 +369,8 @@
   .sorteos-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 8px;
-    padding: 10px;
+    gap: 7px;
+    padding: 9px;
   }
   .sorteo-item {
     background: #0e181f;
@@ -408,8 +394,8 @@
     line-height: 1.1;
   }
   .sorteo-item img {
-    width: 44px;
-    height: 44px;
+    width: 42px;
+    height: 42px;
     border-radius: 50%;
     object-fit: cover;
     margin-bottom: 4px;
@@ -541,13 +527,13 @@
   }
 
   /* DATOS / GACETA OFICIAL */
-  .section-pad { padding: 14px; max-width: 1040px; margin: 0 auto; width: 100%; }
+  .section-pad { padding: 12px; max-width: 1040px; margin: 0 auto; width: 100%; }
   .info-card {
     background: var(--panel);
     border: 1px solid var(--border);
     border-radius: 14px;
-    padding: 14px;
-    margin-bottom: 14px;
+    padding: 13px;
+    margin-bottom: 12px;
   }
   .gaceta-top-header {
     display: flex;
@@ -873,53 +859,53 @@
   /* PORTAL DE ACCESO */
   .login-portal-card {
     max-width: 420px;
-    margin: 22px auto;
+    margin: 18px auto;
     background: linear-gradient(180deg, #131e26 0%, #0e171d 100%);
     border: 1px solid var(--border);
     border-radius: 22px;
-    padding: 22px 18px;
+    padding: 20px 18px;
     width: calc(100% - 28px);
     box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
   }
   .portal-logo-wrap { text-align: center; margin-bottom: 14px; }
   .portal-logo-wrap img {
-    width: 66px;
-    height: 66px;
+    width: 62px;
+    height: 62px;
     border-radius: 50%;
     border: 2.5px solid var(--gold);
     object-fit: cover;
     box-shadow: 0 0 18px rgba(245, 185, 66, 0.35);
     margin-bottom: 8px;
   }
-  .portal-logo-wrap h2 { font-size: 18px; font-weight: 900; color: #fff; }
+  .portal-logo-wrap h2 { font-size: 17px; font-weight: 900; color: #fff; }
   .register-cta-banner {
     background: linear-gradient(135deg, rgba(37,99,235,.22), rgba(59,130,246,.12));
     border: 1.5px solid rgba(96,165,250,.55);
     border-radius: 16px;
-    padding: 12px 14px;
+    padding: 11px 14px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
     cursor: pointer;
-    margin-bottom: 16px;
+    margin-bottom: 15px;
     transition: transform .15s, border-color .15s;
   }
   .register-cta-banner:hover { border-color: #60a5fa; transform: translateY(-1px); }
   .register-cta-icon {
-    width: 38px;
-    height: 38px;
+    width: 36px;
+    height: 36px;
     border-radius: 11px;
     background: rgba(59,130,246,.22);
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 19px;
+    font-size: 18px;
     flex-shrink: 0;
   }
   .register-cta-arrow {
-    width: 32px;
-    height: 32px;
+    width: 30px;
+    height: 30px;
     border-radius: 50%;
     background: #2563eb;
     color: #fff;
@@ -953,7 +939,7 @@
     background: transparent;
     border: none;
     color: var(--text);
-    padding: 12px 0;
+    padding: 11px 0;
     font-size: 14px;
     outline: none;
   }
@@ -962,10 +948,10 @@
     width: 100%;
     border: none;
     border-radius: 12px;
-    padding: 13px;
+    padding: 12px;
     background: linear-gradient(90deg, #1d4ed8, #2563eb);
     color: #fff;
-    font-size: 13.5px;
+    font-size: 13px;
     font-weight: 900;
     letter-spacing: .4px;
     cursor: pointer;
@@ -977,8 +963,8 @@
     justify-content: space-between;
     align-items: center;
     gap: 8px;
-    margin-top: 16px;
-    padding-top: 14px;
+    margin-top: 15px;
+    padding-top: 13px;
     border-top: 1px solid var(--border);
   }
   .btn-soporte-pill {
@@ -993,19 +979,19 @@
     white-space: nowrap;
   }
   .apk-promo-bar {
-    margin-top: 14px;
+    margin-top: 13px;
     background: #091015;
     border: 1px solid var(--border);
     border-radius: 14px;
-    padding: 10px 12px;
+    padding: 9px 12px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
   }
   .apk-promo-bar img {
-    width: 38px;
-    height: 38px;
+    width: 36px;
+    height: 36px;
     border-radius: 10px;
     border: 1.5px solid var(--gold);
     object-fit: cover;
@@ -1015,8 +1001,8 @@
     color: #fff;
     border: none;
     border-radius: 9px;
-    padding: 8px 12px;
-    font-size: 11px;
+    padding: 7px 11px;
+    font-size: 10.5px;
     font-weight: 900;
     cursor: pointer;
     white-space: nowrap;
@@ -1058,18 +1044,18 @@
     background: var(--panel2);
     border: 1px solid var(--border);
     color: var(--text);
-    padding: 11px 13px;
+    padding: 10px 13px;
     border-radius: 14px;
     border-bottom-left-radius: 4px;
     font-size: 13px;
-    line-height: 1.45;
+    line-height: 1.4;
   }
   .wiz-bubble-user {
     align-self: flex-end;
     max-width: 82%;
     background: #1d4ed8;
     color: #fff;
-    padding: 10px 13px;
+    padding: 9px 13px;
     border-radius: 14px;
     border-bottom-right-radius: 4px;
     font-size: 13px;
@@ -1112,66 +1098,152 @@
     margin-top: 8px;
   }
 
-  /* CHAT TAQUILLA Y ADMIN */
-  .chat-wrap { flex: 1; display: flex; flex-direction: column; height: calc(100vh - 105px); }
-  .chat-topbar {
-    background: var(--panel2);
-    padding: 9px 14px;
+  /* CHAT TAQUILLA Y ADMIN ESTILO WHATSAPP COMPACTO */
+  .chat-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    height: calc(100dvh - 92px);
+    min-height: 0;
+  }
+  .wa-chat-topbar {
+    background: #1f2c34;
+    padding: 7px 12px;
     border-bottom: 1px solid var(--border);
     display: flex;
     align-items: center;
     justify-content: space-between;
-    font-size: 13px;
-    font-weight: 700;
     gap: 8px;
-    flex-wrap: wrap;
+    min-height: 48px;
   }
-  .status-dot { width: 9px; height: 9px; border-radius: 50%; background: #22c55e; display: inline-block; margin-right: 6px; }
+  .wa-user-info {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+  }
+  .wa-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1.5px solid var(--gold);
+    object-fit: cover;
+    background: #0b141a;
+    flex-shrink: 0;
+  }
+  .wa-name-col {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .wa-name-col strong {
+    font-size: 13px;
+    font-weight: 800;
+    color: #fff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .wa-name-col small {
+    font-size: 10.5px;
+    color: #25d366;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .wa-saldo-pill {
+    background: rgba(11, 20, 26, 0.75);
+    border: 1px solid rgba(245, 185, 66, 0.45);
+    border-radius: 10px;
+    padding: 4px 9px;
+    font-size: 10.5px;
+    font-weight: 800;
+    color: var(--gold);
+    text-align: right;
+    line-height: 1.25;
+    flex-shrink: 0;
+  }
+
   .messages-area {
     flex: 1;
     overflow-y: auto;
-    padding: 14px;
+    padding: 10px 12px;
     display: flex;
     flex-direction: column;
-    gap: 10px;
-    background: #0b141a;
+    gap: 5px;
+    background-color: #0b141a;
+    background-image: radial-gradient(rgba(255,255,255,0.03) 1px, transparent 0);
+    background-size: 18px 18px;
   }
+  /* BURBUJAS COMPACTAS SIN ESPACIOS VACÍOS */
   .msg {
-    max-width: 85%;
-    padding: 9px 12px;
-    border-radius: 12px;
+    max-width: 82%;
+    width: fit-content;
+    padding: 6px 10px 5px;
+    border-radius: 10px;
     font-size: 13.5px;
-    line-height: 1.45;
-    word-wrap: break-word;
-    white-space: pre-wrap;
+    line-height: 1.32;
+    word-break: break-word;
+    white-space: normal;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.35);
+    position: relative;
   }
-  .msg.client { align-self: flex-end; background: var(--green-dark); color: #e9edef; border-bottom-right-radius: 3px; }
-  .msg.admin { align-self: flex-start; background: var(--panel2); color: #e9edef; border-bottom-left-radius: 3px; border: 1px solid var(--border); }
-  .msg img { max-width: 240px; border-radius: 8px; margin-bottom: 6px; display: block; cursor: pointer; }
-  .msg-meta { font-size: 10px; color: rgba(255,255,255,.65); text-align: right; margin-top: 4px; }
+  .msg.client {
+    align-self: flex-end;
+    background: #005c4b;
+    color: #e9edef;
+    border-top-right-radius: 2px;
+  }
+  .msg.admin {
+    align-self: flex-start;
+    background: #202c33;
+    color: #e9edef;
+    border-top-left-radius: 2px;
+  }
+  .msg-txt {
+    display: inline;
+  }
+  .msg img {
+    max-width: 230px;
+    border-radius: 7px;
+    margin-bottom: 4px;
+    display: block;
+    cursor: pointer;
+  }
+  .msg-meta {
+    display: inline-block;
+    float: right;
+    margin-left: 10px;
+    margin-top: 3px;
+    font-size: 9.5px;
+    color: rgba(233, 237, 239, 0.62);
+    line-height: 1;
+  }
 
   .audit-card {
-    margin-top: 8px;
+    clear: both;
+    margin-top: 6px;
     background: rgba(11,20,26,.94);
     border: 1.5px solid var(--border);
-    border-radius: 10px;
-    padding: 9px 10px;
-    font-size: 11.5px;
-    line-height: 1.45;
+    border-radius: 9px;
+    padding: 8px 9px;
+    font-size: 11px;
+    line-height: 1.35;
     white-space: normal;
   }
   .audit-card.ok { border-color: #22c55e; }
   .audit-card.warn { border-color: #f59e0b; }
   .audit-card.bad { border-color: #ef4444; background: rgba(127,29,29,.48); }
-  .audit-title { font-weight: 900; font-size: 11px; margin-bottom: 4px; text-transform: uppercase; }
+  .audit-title { font-weight: 900; font-size: 10.5px; margin-bottom: 3px; text-transform: uppercase; }
   .btn-approve-ocr {
-    margin-top: 7px;
+    margin-top: 6px;
     background: #22c55e;
     color: #041b15;
     border: none;
     border-radius: 7px;
-    padding: 7px 10px;
-    font-size: 11.5px;
+    padding: 6px 9px;
+    font-size: 11px;
     font-weight: 900;
     cursor: pointer;
     width: 100%;
@@ -1180,28 +1252,29 @@
   .quick-chips {
     display: flex;
     gap: 6px;
-    padding: 8px 10px;
+    padding: 6px 10px;
     overflow-x: auto;
     background: var(--panel);
     border-top: 1px solid var(--border);
   }
+  .quick-chips::-webkit-scrollbar { display: none; }
   .chip {
     background: var(--panel2);
     border: 1px solid var(--border);
     color: var(--text);
-    padding: 6px 11px;
+    padding: 5px 10px;
     border-radius: 999px;
-    font-size: 12px;
+    font-size: 11.5px;
     white-space: nowrap;
     cursor: pointer;
     flex-shrink: 0;
   }
   .chat-input-bar {
     background: var(--panel);
-    padding: 8px 10px;
+    padding: 6px 8px;
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 7px;
     border-top: 1px solid var(--border);
   }
   .chat-input-bar input[type="text"] {
@@ -1209,31 +1282,90 @@
     background: var(--panel2);
     border: 1px solid var(--border);
     color: var(--text);
-    padding: 11px 14px;
+    padding: 10px 14px;
     border-radius: 999px;
     font-size: 14px;
+    outline: none;
   }
   .icon-btn {
-    width: 40px;
-    height: 40px;
+    width: 39px;
+    height: 39px;
     border-radius: 50%;
     border: none;
     background: var(--panel2);
     color: var(--text);
-    font-size: 18px;
+    font-size: 17px;
     cursor: pointer;
     flex-shrink: 0;
   }
-  .icon-btn.send { background: var(--green); color: #041b15; font-weight: 900; }
+  .icon-btn.send { background: #00a884; color: #041b15; font-weight: 900; }
 
-  .admin-grid { display: grid; grid-template-columns: 280px 1fr; flex: 1; height: calc(100vh - 105px); }
-  @media (max-width: 760px) { .admin-grid { grid-template-columns: 1fr; } }
-  .admin-list { background: var(--panel); border-right: 1px solid var(--border); overflow-y: auto; }
-  .chat-row { padding: 12px; border-bottom: 1px solid var(--border); cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+  /* PANEL ADMIN ESTILO WHATSAPP WEB */
+  .admin-grid {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    flex: 1;
+    height: calc(100dvh - 92px);
+    min-height: 0;
+  }
+  @media (max-width: 760px) {
+    .admin-grid { grid-template-columns: 1fr; }
+    .admin-grid.chat-abierto .admin-list { display: none; }
+    .admin-grid:not(.chat-abierto) .chat-wrap { display: none; }
+  }
+  .admin-list {
+    background: var(--panel);
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+  }
+  .admin-list-head {
+    padding: 9px 12px;
+    background: #18232a;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+  }
+  .chat-row {
+    padding: 10px 12px;
+    border-bottom: 1px solid rgba(42, 57, 66, 0.55);
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
   .chat-row:hover, .chat-row.active { background: var(--panel2); }
-  .badge-unread { background: var(--green); color: #000; font-weight: 800; font-size: 11px; padding: 2px 7px; border-radius: 999px; }
-  .fin-bar { background: #16222a; padding: 8px 12px; border-bottom: 1px solid var(--border); display: flex; gap: 6px; flex-wrap: wrap; align-items: center; font-size: 11px; }
-  .fin-bar button { background: var(--panel2); border: 1px solid var(--border); color: var(--gold); padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer; }
+  .badge-unread {
+    background: #00a884;
+    color: #041b15;
+    font-weight: 900;
+    font-size: 10.5px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    flex-shrink: 0;
+  }
+  .fin-bar {
+    background: #142027;
+    padding: 6px 10px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+    align-items: center;
+    font-size: 11px;
+  }
+  .fin-bar button {
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    color: var(--gold);
+    padding: 4px 7px;
+    border-radius: 6px;
+    font-size: 10.5px;
+    font-weight: 800;
+    cursor: pointer;
+  }
   .fin-bar button.btn-bono-admin {
     background: linear-gradient(90deg, #f59e0b, #d97706);
     color: #0b141a;
@@ -1260,27 +1392,25 @@
     </div>
   </div>
   <div class="header-actions">
-    <div class="visitas-widget" title="Visitas reales registradas hoy y acumulado histórico">
-      <span class="visitas-live-dot"></span>
-      <span class="visitas-eye">👁️</span>
-      <div class="visitas-col-hoy">
-        <strong id="visitasHoyNum">...</strong>
-        <span>VISITAS HOY</span>
-      </div>
-      <div class="visitas-sep"></div>
-      <div class="visitas-col-total">
-        <strong id="visitasTotalNum">...</strong>
-        <span>Total</span>
-      </div>
-    </div>
-    <a href="https://t.me/resultadosagharoldjose" target="_blank" rel="noopener noreferrer" class="pill tg-btn">📢 Canal Telegram</a>
-    <a href="https://whatsapp.com/channel/0029Vaza7YIGzzKJq7as7s1T" target="_blank" rel="noopener noreferrer" class="pill wa-ch-btn">💬 Canal WhatsApp</a>
-    <a href="https://wa.me/584124489363?text=Hola%2C%20quiero%20jugar%20en%20Centro%20de%20Apuestas%20Harold%20Jos%C3%A9" target="_blank" rel="noopener noreferrer" class="pill play-btn">📲 Jugar 04124489363</a>
-    <button class="pill" id="btnSound" onclick="toggleSound()">🔔 Sonido ON</button>
-    <button class="pill red" id="btnLogout" style="display:none" onclick="cerrarSesion()">🔒 Salir</button>
-    <span class="pill green" id="badgeCount">• 39 LOTERÍAS</span>
+    <button class="pill" id="btnSound" onclick="toggleSound()">🔔 ON</button>
+    <button class="pill red" id="btnLogout" style="display:none" onclick="cerrarSesion()">Salir</button>
+    <span class="pill green" id="badgeCount">• 39 LOT</span>
   </div>
 </header>
+
+<div class="sub-links-bar" id="subLinksBar">
+  <div class="visitas-widget" title="Visitas reales hoy y total acumulado">
+    <span class="visitas-live-dot"></span>
+    <span>👁️ Hoy: <strong id="visitasHoyNum" style="color:var(--gold);">...</strong></span>
+    <span style="color:var(--border);">|</span>
+    <span>Total: <strong id="visitasTotalNum" style="color:#4ade80;">...</strong></span>
+  </div>
+  <div style="display:flex;align-items:center;gap:5px;">
+    <a href="https://t.me/resultadosagharoldjose" target="_blank" rel="noopener noreferrer" class="pill tg-btn">📢 Telegram</a>
+    <a href="https://whatsapp.com/channel/0029Vaza7YIGzzKJq7as7s1T" target="_blank" rel="noopener noreferrer" class="pill wa-ch-btn">💬 Canal WA</a>
+    <a href="https://wa.me/584124489363?text=Hola%2C%20quiero%20jugar%20en%20Centro%20de%20Apuestas%20Harold%20Jos%C3%A9" target="_blank" rel="noopener noreferrer" class="pill play-btn">📲 04124489363</a>
+  </div>
+</div>
 
 <nav class="tabs">
   <button class="active" onclick="switchTab('resultados', this)">🏆 RESULTADOS</button>
@@ -1332,7 +1462,7 @@
         <input type="date" id="inpFechaResultados" onchange="irAFecha()" />
         <button class="btn-ir" onclick="irAFecha()">IR</button>
       </div>
-      <button class="pill green" onclick="cargarResultados(true)">🔄 Actualizar</button>
+      <button class="pill green" onclick="cargarResultados()">🔄 Actualizar</button>
     </div>
     <div id="gridLoterias" class="grid-loterias"></div>
   </section>
@@ -1486,11 +1616,17 @@
       </div>
     </div>
 
-    <!-- CHAT PRIVADO DEL CLIENTE -->
+    <!-- CHAT PRIVADO DEL CLIENTE ESTILO WHATSAPP -->
     <div id="clientChatBox" class="chat-wrap" style="display:none;">
-      <div class="chat-topbar">
-        <div><span class="status-dot"></span><span id="lblClientHeader">Taquilla Harold José</span></div>
-        <span id="lblSaldoCliente" style="color:var(--gold);font-size:12px;">Saldo: 0,00 Bs.</span>
+      <div class="wa-chat-topbar">
+        <div class="wa-user-info">
+          <img src="logo.png" class="wa-avatar" alt="Taquilla" />
+          <div class="wa-name-col">
+            <strong id="lblClientHeader">Taquilla Harold José</strong>
+            <small><span style="width:7px;height:7px;border-radius:50%;background:#25d366;display:inline-block;"></span> en línea</small>
+          </div>
+        </div>
+        <div class="wa-saldo-pill" id="lblSaldoCliente">Saldo: 0,00 Bs.</div>
       </div>
       <div id="clientMessages" class="messages-area"></div>
       <div class="quick-chips">
@@ -1503,21 +1639,37 @@
       <div class="chat-input-bar">
         <input type="file" id="fileCapture" accept="image/*" style="display:none" onchange="subirCapture(event)" />
         <button class="icon-btn" id="btnAttachCapture" onclick="document.getElementById('fileCapture').click()" title="Adjuntar comprobante">📎</button>
-        <input type="text" id="txtClientMsg" placeholder="Escribe tu jugada o mensaje aquí..." autocomplete="off" onkeydown="if(event.key==='Enter') enviarMensajeCliente()" />
+        <input type="text" id="txtClientMsg" placeholder="Mensaje" autocomplete="off" onkeydown="if(event.key==='Enter') enviarMensajeCliente()" />
         <button class="icon-btn send" onclick="enviarMensajeCliente()">➤</button>
       </div>
     </div>
 
-    <!-- PANEL ADMINISTRADOR -->
+    <!-- PANEL ADMINISTRADOR ESTILO WHATSAPP -->
     <div id="adminPanelBox" class="admin-grid" style="display:none;">
-      <div class="admin-list" id="adminChatList"></div>
+      <div class="admin-list">
+        <div class="admin-list-head">
+          <span style="font-size:12px;font-weight:900;color:var(--gold);">💬 Chats Clientes</span>
+          <div style="display:flex;gap:5px;">
+            <button class="pill gold" onclick="abrirModalAdminSorteo()">🎁 Sorteo</button>
+            <button class="pill green" onclick="abrirHistorialPagos()">📒 Pagos</button>
+          </div>
+        </div>
+        <div id="adminChatList"></div>
+      </div>
       <div class="chat-wrap">
-        <div class="chat-topbar">
-          <span id="lblAdminActiveChat">Selecciona un cliente</span>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <button class="pill gold" onclick="abrirModalAdminSorteo()">🎁 Configurar Sorteo</button>
-            <button class="pill green" onclick="abrirHistorialPagos()">📒 Historial Pagos</button>
-            <button class="pill red" onclick="borrarChatActual()">🗑️ Limpiar Chat</button>
+        <div class="wa-chat-topbar">
+          <div class="wa-user-info">
+            <button class="pill" style="padding:4px 8px;" onclick="volverListaAdmin()" title="Volver a chats">←</button>
+            <img src="logo.png" class="wa-avatar" alt="Cliente" />
+            <div class="wa-name-col">
+              <strong id="lblAdminActiveChat">Selecciona un cliente</strong>
+              <small id="lblAdminSubChat">Taquilla Administrador</small>
+            </div>
+          </div>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;">
+            <button class="pill gold" onclick="abrirModalAdminSorteo()" title="Configurar Sorteo">🎁</button>
+            <button class="pill green" onclick="abrirHistorialPagos()" title="Historial Pagos">📒</button>
+            <button class="pill red" onclick="borrarChatActual()" title="Limpiar Chat">🗑️</button>
           </div>
         </div>
         <div class="fin-bar" id="adminFinBar" style="display:none;">
@@ -1532,7 +1684,7 @@
         </div>
         <div id="adminMessages" class="messages-area"></div>
         <div class="chat-input-bar">
-          <input type="text" id="txtAdminMsg" placeholder="Responder al cliente..." autocomplete="off" onkeydown="if(event.key==='Enter') enviarMensajeAdmin()" />
+          <input type="text" id="txtAdminMsg" placeholder="Escribe respuesta..." autocomplete="off" onkeydown="if(event.key==='Enter') enviarMensajeAdmin()" />
           <button class="icon-btn send" onclick="enviarMensajeAdmin()">➤</button>
         </div>
       </div>
@@ -1542,8 +1694,8 @@
 
 <!-- TOAST VISUAL DE ALERTA -->
 <div id="toastAlerta" class="toast-alerta">
-  <span style="font-size:20px;">🔔</span>
-  <div id="toastAlertaTexto" style="flex:1;line-height:1.35;"></div>
+  <span style="font-size:19px;">🔔</span>
+  <div id="toastAlertaTexto" style="flex:1;line-height:1.3;"></div>
   <button class="pill" style="padding:3px 7px;" onclick="document.getElementById('toastAlerta').style.display='none'">✕</button>
 </div>
 
@@ -1748,62 +1900,134 @@ let timerToquesAdmin = null;
 let historialPagosCache = [];
 let ultimoConteoCliente = -1;
 let ultimoConteoAdmin = -1;
-let ultimoTotalSalidosGlobal = -1;
 let ultimoTotalSinLeerAdmin = -1;
 let deferredInstallPrompt = null;
 let toastTimer = null;
+let audioCtxGlobal = null;
+let swRegistration = null;
 
 // =========================================================================
-// MOTOR DE ALERTAS EN TIEMPO REAL (SONIDO + TOAST + NOTIFICACIÓN WEB)
+// MOTOR DE AUDIO PERSISTENTE + NOTIFICACIONES PUSH EN SEGUNDO PLANO
 // =========================================================================
-function reproducirTimbreAlerta(tipo = "mensaje") {
-  if (!soundOn) return;
+function desbloquearAudio() {
   try {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     if (!AudioCtx) return;
-    const ctx = new AudioCtx();
-    const now = ctx.currentTime;
+    if (!audioCtxGlobal) audioCtxGlobal = new AudioCtx();
+    if (audioCtxGlobal.state === "suspended") {
+      audioCtxGlobal.resume().catch(() => {});
+    }
+  } catch (e) {}
+}
 
-    const notas = tipo === "resultado"
-      ? [659.25, 880.00, 1046.50]   // Mi5 - La5 - Do6 (nuevo resultado)
-      : [783.99, 1046.50];          // Sol5 - Do6 (nuevo mensaje chat)
+document.addEventListener("pointerdown", desbloquearAudio, { passive: true });
+document.addEventListener("keydown", desbloquearAudio, { passive: true });
+
+// Registrar Service Worker ligero para habilitar notificaciones del sistema en Android/Chrome
+if ("serviceWorker" in navigator) {
+  const swCode = `
+    self.addEventListener('install', e => self.skipWaiting());
+    self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+    self.addEventListener('notificationclick', e => {
+      e.notification.close();
+      e.waitUntil(
+        self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
+          for (const c of list) {
+            if ('focus' in c) return c.focus();
+          }
+          if (self.clients.openWindow) return self.clients.openWindow('./');
+        })
+      );
+    });
+  `;
+  try {
+    const swUrl = URL.createObjectURL(new Blob([swCode], { type: "application/javascript" }));
+    navigator.serviceWorker.register(swUrl).then(reg => { swRegistration = reg; }).catch(() => {});
+  } catch (e) {}
+}
+
+function reproducirTimbreAlerta() {
+  if (!soundOn) return;
+  try {
+    desbloquearAudio();
+    if (!audioCtxGlobal) return;
+    const now = audioCtxGlobal.currentTime;
+    const notas = [880.00, 1174.66]; // Timbre claro tipo WhatsApp (La5 - Re6)
 
     notas.forEach((freq, idx) => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
+      const osc = audioCtxGlobal.createOscillator();
+      const gain = audioCtxGlobal.createGain();
       osc.type = "sine";
       osc.frequency.setValueAtTime(freq, now + idx * 0.11);
       gain.gain.setValueAtTime(0.001, now + idx * 0.11);
-      gain.gain.exponentialRampToValueAtTime(0.18, now + idx * 0.11 + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.11 + 0.28);
+      gain.gain.exponentialRampToValueAtTime(0.26, now + idx * 0.11 + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.11 + 0.30);
       osc.connect(gain);
-      gain.connect(ctx.destination);
+      gain.connect(audioCtxGlobal.destination);
       osc.start(now + idx * 0.11);
-      osc.stop(now + idx * 0.11 + 0.3);
+      osc.stop(now + idx * 0.11 + 0.32);
     });
   } catch (e) {}
 }
 
-function mostrarAlertaEnVivo(titulo, cuerpo, tipo = "mensaje") {
-  reproducirTimbreAlerta(tipo);
+function dispararNotificacionSistema(titulo, cuerpo) {
+  if ("Notification" in window && Notification.permission === "granted") {
+    const opts = {
+      body: cuerpo,
+      icon: "logo.png",
+      badge: "logo.png",
+      vibrate: [220, 100, 220],
+      tag: "hj-chat-alert",
+      renotify: true
+    };
+    if (swRegistration && swRegistration.showNotification) {
+      swRegistration.showNotification(titulo, opts).catch(() => {
+        try { new Notification(titulo, opts); } catch (e) {}
+      });
+    } else {
+      try { new Notification(titulo, opts); } catch (e) {}
+    }
+  }
+}
 
-  const toast = document.getElementById("toastAlerta");
-  const txt = document.getElementById("toastAlertaTexto");
-  if (toast && txt) {
-    txt.innerHTML = `<div style="color:var(--gold);font-size:11px;text-transform:uppercase;">${titulo}</div><div>${cuerpo}</div>`;
-    toast.style.display = "flex";
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { toast.style.display = "none"; }, 5500);
+/**
+ * Reglas exactas de sonido y notificación:
+ * - Resultados: NUNCA suenan.
+ * - Cliente: Si está dentro de la app activa (!document.hidden), NO suena. Si está fuera/minimizada (document.hidden), SÍ suena y manda notificación push.
+ * - Administrador: SIEMPRE suena (tanto dentro de la app activa como fuera/minimizada) y manda notificación push si está minimizada.
+ */
+function notificarMensajeChat(titulo, cuerpo, esParaAdmin = false) {
+  const appEnSegundoPlano = document.hidden || !document.hasFocus();
+
+  if (esParaAdmin) {
+    // Administrador: suena SIEMPRE (dentro y fuera de la app)
+    reproducirTimbreAlerta();
+    if (appEnSegundoPlano) {
+      dispararNotificacionSistema(titulo, cuerpo);
+    }
+  } else {
+    // Cliente: NO suena si ya está usando la app; SÍ suena y notifica si salió/minimizó
+    if (appEnSegundoPlano) {
+      reproducirTimbreAlerta();
+      dispararNotificacionSistema(titulo, cuerpo);
+    }
   }
 
-  if ("Notification" in window && Notification.permission === "granted" && document.hidden) {
-    try {
-      new Notification(titulo, { body: cuerpo, icon: "logo.png" });
-    } catch (e) {}
+  // Aviso visual discreto si está dentro de la app
+  if (!appEnSegundoPlano) {
+    const toast = document.getElementById("toastAlerta");
+    const txt = document.getElementById("toastAlertaTexto");
+    if (toast && txt) {
+      txt.innerHTML = `<div style="color:var(--gold);font-size:10.5px;text-transform:uppercase;font-weight:900;">${titulo}</div><div>${cuerpo}</div>`;
+      toast.style.display = "flex";
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { toast.style.display = "none"; }, 4200);
+    }
   }
 }
 
 function solicitarPermisoNotificaciones() {
+  desbloquearAudio();
   if ("Notification" in window && Notification.permission === "default") {
     Notification.requestPermission().catch(() => {});
   }
@@ -1907,17 +2131,26 @@ function bajarAlFinalChat(container) {
   const mover = () => { container.scrollTop = container.scrollHeight; };
   mover();
   requestAnimationFrame(mover);
-  setTimeout(mover, 120);
-  setTimeout(mover, 380);
+  setTimeout(mover, 100);
+  setTimeout(mover, 300);
 }
 
 function toggleSound() {
   soundOn = !soundOn;
   localStorage.setItem("hj_sound_on", soundOn ? "1" : "0");
-  document.getElementById("btnSound").textContent = soundOn ? "🔔 Sonido ON" : "🔕 Sonido OFF";
+  document.getElementById("btnSound").textContent = soundOn ? "🔔 ON" : "🔕 OFF";
   if (soundOn) {
     solicitarPermisoNotificaciones();
-    reproducirTimbreAlerta("mensaje");
+    reproducirTimbreAlerta();
+  }
+}
+
+function actualizarModoPantallaChat(tabActual) {
+  const ses = JSON.parse(localStorage.getItem("hj_session") || "null");
+  if (tabActual === "jugar" && ses) {
+    document.body.classList.add("en-chat-activo");
+  } else {
+    document.body.classList.remove("en-chat-activo");
   }
 }
 
@@ -1926,6 +2159,8 @@ function switchTab(tab, btn) {
   if (btn) btn.classList.add("active");
   document.querySelectorAll("main .view").forEach(v => v.classList.remove("active"));
   document.getElementById("tab-" + tab).classList.add("active");
+  actualizarModoPantallaChat(tab);
+
   if (tab === "promos") cargarFlyers();
   if (tab === "datos") cargarGacetaWinbig(gacetaActualLoteria);
   if (tab === "sorteos") cargarEstadoSorteo();
@@ -1941,14 +2176,12 @@ function irAFecha() {
   const inp = document.getElementById("inpFechaResultados");
   if (!inp || !inp.value) return;
   fechaSeleccionadaISO = inp.value;
-  ultimoTotalSalidosGlobal = -1;
-  cargarResultados(false);
+  cargarResultados();
   if (document.getElementById("tab-datos")?.classList.contains("active")) {
     cargarGacetaWinbig(gacetaActualLoteria);
   }
 }
 
-// Garantiza que Selva Plus muestre su tablero extendido hasta las 8:15 PM
 function normalizarHorariosLoterias(lista) {
   const horasSelvaExt = ["07:15 PM", "08:15 PM"];
   return (lista || []).map(lot => {
@@ -1971,7 +2204,7 @@ function normalizarHorariosLoterias(lista) {
   });
 }
 
-async function cargarResultados(manual = false) {
+async function cargarResultados() {
   const hoyISO = getHoyVenezuelaISO();
   const fechaUse = fechaSeleccionadaISO || hoyISO;
   try {
@@ -1983,26 +2216,7 @@ async function cargarResultados(manual = false) {
     if (d.ok && Array.isArray(d.loterias)) {
       loteriasData = normalizarHorariosLoterias(d.loterias);
       const tagHist = d.desdeHistorial ? ` (${fechaUse})` : "";
-      document.getElementById("badgeCount").textContent = `• ${loteriasData.length} LOTERÍAS${tagHist}`;
-
-      // Detectar nuevos resultados publicados hoy para emitir alerta sonora
-      if (fechaUse === hoyISO) {
-        let totalSalidos = 0;
-        let ultimoNuevo = null;
-        loteriasData.forEach(lot => {
-          (lot.sorteos || []).forEach(s => {
-            if (s.animal && s.animal !== "PENDIENTE" && s.numero !== "--") {
-              totalSalidos++;
-              ultimoNuevo = `${lot.nombre} (${s.hora}): ${s.numero} - ${s.animal}`;
-            }
-          });
-        });
-        if (!manual && ultimoTotalSalidosGlobal !== -1 && totalSalidos > ultimoTotalSalidosGlobal && ultimoNuevo) {
-          mostrarAlertaEnVivo("🏆 Nuevo Resultado Oficial", ultimoNuevo, "resultado");
-        }
-        ultimoTotalSalidosGlobal = totalSalidos;
-      }
-
+      document.getElementById("badgeCount").textContent = `• ${loteriasData.length} LOT${tagHist}`;
       renderTicker();
       renderLoterias();
       if (sorteoActivoData) renderVistaSorteoCliente();
@@ -2072,7 +2286,7 @@ function renderLoterias() {
 }
 
 // =========================================================================
-// MÓDULO DE SORTEOS ESPECIALES DE TAQUILLA (RULETA COMPLETA 36/38/75/100)
+// MÓDULO DE SORTEOS ESPECIALES DE TAQUILLA
 // =========================================================================
 function obtenerCatalogoActivoSorteo(s) {
   if (s && Array.isArray(s.catalogo) && s.catalogo.length > 0) {
@@ -2126,7 +2340,7 @@ async function cargarEstadoSorteo() {
     if (dot) dot.style.display = "inline-block";
 
     const premioFmt = Number(sorteoActivoData.premioTotal || 0).toLocaleString("es-VE", { minimumFractionDigits: 2 });
-    if (banner && !sorteoActivoData.votosCerrados) {
+    if (banner && !sorteoActivoData.votosCerrados && !document.body.classList.contains("en-chat-activo")) {
       document.getElementById("floatSorteoTitulo").textContent = `¡${sorteoActivoData.titulo}!`;
       document.getElementById("floatSorteoSub").textContent = `${sorteoActivoData.loteria} (${sorteoActivoData.horaSorteoLabel}) • Bolsa Bs. ${premioFmt}`;
       banner.style.display = "flex";
@@ -3386,6 +3600,7 @@ function cerrarSesion() {
   ultimoConteoCliente = -1;
   ultimoConteoAdmin = -1;
   ultimoTotalSinLeerAdmin = -1;
+  document.body.classList.remove("en-chat-activo");
   document.getElementById("btnLogout").style.display = "none";
   document.getElementById("loginBox").style.display = "block";
   document.getElementById("clientChatBox").style.display = "none";
@@ -3399,25 +3614,31 @@ function iniciarSesionUI() {
   document.getElementById("btnLogout").style.display = "inline-block";
   document.getElementById("loginBox").style.display = "none";
 
+  const tabJugarActiva = document.getElementById("tab-jugar")?.classList.contains("active");
+  actualizarModoPantallaChat(tabJugarActiva ? "jugar" : "");
+
   if (ses.role === "admin") {
     document.getElementById("adminPanelBox").style.display = "grid";
     cargarListaChatsAdmin();
-    pollTimer = setInterval(cargarListaChatsAdmin, 4500);
+    pollTimer = setInterval(cargarListaChatsAdmin, 2500);
   } else {
     document.getElementById("clientChatBox").style.display = "flex";
     document.getElementById("lblClientHeader").textContent = `Taquilla • ${ses.nombre}`;
     cargarHistorialCliente(true);
-    pollTimer = setInterval(() => cargarHistorialCliente(false), 4500);
+    pollTimer = setInterval(() => cargarHistorialCliente(false), 2500);
   }
 }
 
+// Formatea el mensaje eliminando saltos vacíos sobrantes para burbujas compactas
 function formatearTextoChat(txt) {
   return String(txt || "")
+    .trim()
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/\*([^*]+)\*/g, "<strong>$1</strong>")
-    .replace(/`([^`]+)`/g, "<code style='background:#0b141a;padding:2px 5px;border-radius:4px;'>$1</code>");
+    .replace(/`([^`]+)`/g, "<code style='background:#0b141a;padding:1px 5px;border-radius:4px;'>$1</code>")
+    .replace(/\r?\n/g, "<br/>");
 }
 
 function insertarTexto(t) {
@@ -3439,18 +3660,18 @@ async function cargarHistorialCliente(forzarBajar = false) {
     const cashea = Number(fin.cashea || 0);
     const lblSaldo = document.getElementById("lblSaldoCliente");
     lblSaldo.innerHTML = disp < 0
-      ? `<span class="saldo-negativo-txt">Negativo: ${disp.toFixed(2)} Bs.</span> | Promo: ${cashea.toFixed(2)} Bs.`
-      : `Retirable: ${disp.toFixed(2)} Bs. | Promo: ${cashea.toFixed(2)} Bs.`;
+      ? `<span class="saldo-negativo-txt">Negativo: ${disp.toFixed(2)} Bs.</span><br/>Promo: ${cashea.toFixed(2)} Bs.`
+      : `Retirable: ${disp.toFixed(2)} Bs.<br/>Promo: ${cashea.toFixed(2)} Bs.`;
 
     const box = document.getElementById("clientMessages");
     const msgs = d.hilo.mensajes || [];
     const hayNuevos = msgs.length !== ultimoConteoCliente;
 
-    // Alerta sonora cuando la taquilla responde un mensaje nuevo
+    // Cliente: solo suena/notifica si NO tiene la aplicación activa en pantalla
     if (!forzarBajar && ultimoConteoCliente !== -1 && msgs.length > ultimoConteoCliente) {
       const ult = msgs[msgs.length - 1];
       if (ult && ult.sender === "admin") {
-        mostrarAlertaEnVivo("💬 Mensaje de Taquilla Harold José", (ult.texto || "Nueva respuesta").slice(0, 75), "mensaje");
+        notificarMensajeChat("💬 Taquilla Harold José", (ult.texto || "Nueva respuesta").slice(0, 80), false);
         if (!document.getElementById("tab-jugar")?.classList.contains("active")) {
           const dotChat = document.getElementById("dotChatLive");
           if (dotChat) dotChat.style.display = "inline-block";
@@ -3464,8 +3685,8 @@ async function cargarHistorialCliente(forzarBajar = false) {
     box.innerHTML = msgs.map(m => `
       <div class="msg ${m.sender}">
         ${m.imagen ? `<img src="${m.imagen}" onclick="window.open(this.src)" />` : ""}
-        <div>${formatearTextoChat(m.texto)}</div>
-        <div class="msg-meta">${m.hora}</div>
+        <span class="msg-txt">${formatearTextoChat(m.texto)}</span>
+        <span class="msg-meta">${m.hora}</span>
       </div>
     `).join("");
 
@@ -3553,6 +3774,11 @@ async function subirCapture(ev) {
 
 let activeAdminChatId = null;
 
+function volverListaAdmin() {
+  activeAdminChatId = null;
+  document.getElementById("adminPanelBox")?.classList.remove("chat-abierto");
+}
+
 async function cargarListaChatsAdmin() {
   const ses = JSON.parse(localStorage.getItem("hj_session") || "null");
   if (!ses || ses.role !== "admin") return;
@@ -3560,7 +3786,7 @@ async function cargarListaChatsAdmin() {
   const d = await r.json();
   if (!d.ok) return;
 
-  // Alerta sonora para el administrador cuando entra un mensaje o comprobante de cliente
+  // Administrador: suena SIEMPRE (dentro y fuera de la app) cuando escribe un cliente
   let totalSinLeer = 0;
   let chatConNuevo = null;
   (d.chats || []).forEach(c => {
@@ -3570,7 +3796,7 @@ async function cargarListaChatsAdmin() {
     }
   });
   if (ultimoTotalSinLeerAdmin !== -1 && totalSinLeer > ultimoTotalSinLeerAdmin && chatConNuevo) {
-    mostrarAlertaEnVivo(`📩 ${chatConNuevo.nombre}`, (chatConNuevo.ultimoMsg || "Nuevo mensaje").slice(0, 75), "mensaje");
+    notificarMensajeChat(`📩 ${chatConNuevo.nombre}`, (chatConNuevo.ultimoMsg || "Nuevo mensaje").slice(0, 80), true);
     if (!document.getElementById("tab-jugar")?.classList.contains("active")) {
       const dotChat = document.getElementById("dotChatLive");
       if (dotChat) dotChat.style.display = "inline-block";
@@ -3580,12 +3806,12 @@ async function cargarListaChatsAdmin() {
 
   const list = document.getElementById("adminChatList");
   list.innerHTML = d.chats.map(c => `
-    <div class="chat-row ${c.chatId === activeAdminChatId ? "active" : ""}" onclick="abrirChatAdmin('${c.chatId}', false)">
-      <div>
-        <div style="font-weight:800;font-size:13px;">${c.nombre} ${c.elegibleBono ? "🎁" : ""}</div>
-        <div style="font-size:11px;color:var(--muted);">${c.ultimoMsg}</div>
+    <div class="chat-row ${c.chatId === activeAdminChatId ? "active" : ""}" onclick="abrirChatAdmin('${c.chatId}', true)">
+      <div style="min-width:0;flex:1;">
+        <div style="font-weight:800;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${c.nombre} ${c.elegibleBono ? "🎁" : ""}</div>
+        <div style="font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${c.ultimoMsg}</div>
       </div>
-      ${c.sinLeer ? `<span class="badge-unread">${c.sinLeerCount}</span>` : `<span style="font-size:10px;color:var(--muted);">${c.hora}</span>`}
+      ${c.sinLeer ? `<span class="badge-unread">${c.sinLeerCount}</span>` : `<span style="font-size:10px;color:var(--muted);flex-shrink:0;">${c.hora}</span>`}
     </div>
   `).join("");
 
@@ -3597,6 +3823,7 @@ async function abrirChatAdmin(chatId, forzarBajar = true) {
   if (!ses || ses.role !== "admin") return;
   const cambioDeChat = activeAdminChatId !== chatId;
   activeAdminChatId = chatId;
+  document.getElementById("adminPanelBox")?.classList.add("chat-abierto");
 
   const r = await fetch(`${API_BASE}/chat/history?chatId=${encodeURIComponent(chatId)}&viewer=admin`, {
     headers: { "X-Admin-Key": ses.adminKey }
@@ -3604,7 +3831,9 @@ async function abrirChatAdmin(chatId, forzarBajar = true) {
   const d = await r.json();
   if (!d.ok || !d.hilo) return;
 
-  document.getElementById("lblAdminActiveChat").textContent = `${d.hilo.nombre} (${d.hilo.telefono})`;
+  document.getElementById("lblAdminActiveChat").textContent = d.hilo.nombre;
+  document.getElementById("lblAdminSubChat").textContent = d.hilo.telefono;
+
   const finBar = document.getElementById("adminFinBar");
   finBar.style.display = "flex";
   const fin = d.hilo.finanzas || {};
@@ -3612,8 +3841,8 @@ async function abrirChatAdmin(chatId, forzarBajar = true) {
   const cashea = Number(fin.cashea || 0);
 
   document.getElementById("lblAdminFinStats").innerHTML = disp < 0
-    ? `<span class="saldo-negativo-txt">🔴 Negativo: ${disp.toFixed(2)} Bs.</span> | Promo: ${cashea.toFixed(2)} Bs.`
-    : `Retirable: ${disp.toFixed(2)} Bs. | Promo: ${cashea.toFixed(2)} Bs.`;
+    ? `<span class="saldo-negativo-txt">🔴 Neg: ${disp.toFixed(2)} Bs.</span> | Promo: ${cashea.toFixed(2)} Bs.`
+    : `Ret: ${disp.toFixed(2)} Bs. | Promo: ${cashea.toFixed(2)} Bs.`;
 
   const btnBono = document.getElementById("btnAdminBono1000");
   if (btnBono) {
@@ -3648,9 +3877,9 @@ async function abrirChatAdmin(chatId, forzarBajar = true) {
     return `
       <div class="msg ${m.sender}">
         ${m.imagen ? `<img src="${m.imagen}" onclick="window.open(this.src)" />` : ""}
-        <div>${formatearTextoChat(m.texto)}</div>
+        <span class="msg-txt">${formatearTextoChat(m.texto)}</span>
+        <span class="msg-meta">${m.hora}</span>
         ${auditHtml}
-        <div class="msg-meta">${m.hora}</div>
       </div>
     `;
   }).join("");
@@ -3747,7 +3976,7 @@ async function borrarChatActual() {
     headers: { "Content-Type": "application/json", "X-Admin-Key": ses.adminKey },
     body: JSON.stringify({ chatId: activeAdminChatId })
   });
-  activeAdminChatId = null;
+  volverListaAdmin();
   document.getElementById("adminFinBar").style.display = "none";
   document.getElementById("adminMessages").innerHTML = "";
   cargarListaChatsAdmin();
@@ -3801,14 +4030,14 @@ window.addEventListener("DOMContentLoaded", () => {
   if (inpBusq) inpBusq.value = "";
 
   const btnSound = document.getElementById("btnSound");
-  if (btnSound) btnSound.textContent = soundOn ? "🔔 Sonido ON" : "🔕 Sonido OFF";
+  if (btnSound) btnSound.textContent = soundOn ? "🔔 ON" : "🔕 OFF";
 
   registrarYCargarVisitas(true);
   setInterval(() => registrarYCargarVisitas(false), 30000);
 
-  cargarResultados(false);
+  cargarResultados();
   cargarEstadoSorteo();
-  setInterval(() => cargarResultados(false), 45000);
+  setInterval(cargarResultados, 45000);
   setInterval(cargarEstadoSorteo, 25000);
   iniciarSesionUI();
 });
