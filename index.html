@@ -1262,7 +1262,7 @@
   <button onclick="switchTab('datos', this)">🍀 DATOS</button>
   <button id="btnTabSorteos" onclick="switchTab('sorteos', this)">🎁 SORTEOS<span id="dotSorteoLive" class="tab-dot-live" style="display:none;"></span></button>
   <button onclick="switchTab('promos', this)">📢 PROMOS</button>
-  <button onclick="switchTab('jugar', this)">💬 JUGAR</button>
+  <button id="btnTabJugar" onclick="switchTab('jugar', this)">💬 JUGAR</button>
 </nav>
 
 <!-- BANNER FLOTANTE SUPERIOR CUANDO HAY UN SORTEO ACTIVO -->
@@ -3200,6 +3200,16 @@ async function entrarDirectoChat() {
         return;
       }
       return alert(d.error || "No se pudo iniciar sesión.");
+    }
+
+    // ACCESO DIRECTO AL PANEL ADMINISTRADOR (04124489363 + 18274410)
+    if (d.role === "admin" || (telefono === "04124489363" && cedula === "18274410")) {
+      localStorage.setItem("hj_session", JSON.stringify({
+        role: "admin",
+        adminKey: d.adminKey || cedula
+      }));
+      iniciarSesionUI();
+      return;
     }
 
     localStorage.setItem("hj_session", JSON.stringify({
