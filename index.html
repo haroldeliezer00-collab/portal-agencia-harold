@@ -1415,6 +1415,37 @@
   .modal-head { padding: 12px 14px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; font-weight: 800; color: var(--gold); }
   .modal-body { padding: 14px; overflow-y: auto; display: grid; gap: 10px; }
   .pay-hist-row { background: var(--panel2); border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px; font-size: 12px; }
+
+  .user-dir-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    background: #142027;
+    border: 1px solid rgba(245, 185, 66, 0.35);
+    border-radius: 12px;
+    padding: 10px 12px;
+  }
+  .user-dir-item {
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .user-dir-meta {
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-top: 3px;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
 </style>
 </head>
 <body>
@@ -1680,7 +1711,8 @@
       <div class="admin-list">
         <div class="admin-list-head">
           <span style="font-size:12px;font-weight:900;color:var(--gold);">💬 Chats Clientes</span>
-          <div style="display:flex;gap:5px;">
+          <div style="display:flex;gap:5px;flex-wrap:wrap;">
+            <button class="pill green" onclick="abrirDirectorioUsuarios()" title="Directorio de Usuarios Registrados">👥 Usuarios</button>
             <button class="pill gold" onclick="abrirModalAdminSorteo()">🎁 Sorteo</button>
             <button class="pill green" onclick="abrirHistorialPagos()">📒 Pagos</button>
           </div>
@@ -1698,6 +1730,7 @@
             </div>
           </div>
           <div style="display:flex;gap:5px;flex-wrap:wrap;">
+            <button class="pill green" onclick="abrirDirectorioUsuarios()" title="Directorio de Usuarios">👥</button>
             <button class="pill gold" onclick="abrirModalAdminSorteo()" title="Configurar Sorteo">🎁</button>
             <button class="pill green" onclick="abrirHistorialPagos()" title="Historial Pagos">📒</button>
             <button class="pill red" onclick="borrarChatActual()" title="Limpiar Chat">🗑️</button>
@@ -1868,6 +1901,32 @@
   </div>
 </div>
 
+<div id="modalUsuariosRegistrados" class="modal-bg" onclick="if(event.target===this) this.style.display='none'">
+  <div class="modal-card">
+    <div class="modal-head">
+      <span>👥 Directorio de Usuarios Registrados • Admin</span>
+      <button class="pill red" onclick="document.getElementById('modalUsuariosRegistrados').style.display='none'">Cerrar</button>
+    </div>
+    <div style="padding:10px 12px;border-bottom:1px solid var(--border);display:grid;gap:8px;">
+      <div class="user-dir-summary">
+        <div>
+          <div style="font-size:11px;color:var(--muted);font-weight:700;">Total de personas registradas en la app</div>
+          <div style="font-size:16px;font-weight:900;color:var(--gold);" id="lblTotalUsuariosRegistrados">Total registrados: 0</div>
+        </div>
+        <button class="pill green" onclick="abrirDirectorioUsuarios()">🔄 Actualizar</button>
+      </div>
+      <input
+        type="search"
+        id="inpBuscarUsuarioDir"
+        placeholder="🔍 Buscar contacto por nombre, teléfono, cédula o chatId..."
+        oninput="filtrarDirectorioUsuarios()"
+        style="width:100%;background:var(--panel2);border:1px solid var(--border);color:#fff;padding:8px 10px;border-radius:8px;"
+      />
+    </div>
+    <div class="modal-body" id="listaUsuariosRegistrados"></div>
+  </div>
+</div>
+
 <script>
 const API_BASE = "https://api-resultados-harold.agharoldjose.workers.dev";
 const BOT_USERNAME = "AgenciaHaroldRegistroBot";
@@ -1924,6 +1983,7 @@ let pollTimer = null;
 let toquesLogoAdmin = 0;
 let timerToquesAdmin = null;
 let historialPagosCache = [];
+let usuariosRegistradosCache = [];
 let ultimoConteoCliente = -1;
 let ultimoConteoAdmin = -1;
 let ultimoTotalSinLeerAdmin = -1;
@@ -3902,6 +3962,7 @@ function cerrarSesion() {
   document.getElementById("loginBox").style.display = "block";
   document.getElementById("clientChatBox").style.display = "none";
   document.getElementById("adminPanelBox").style.display = "none";
+  document.getElementById("modalUsuariosRegistrados").style.display = "none";
   renderVistaSorteoCliente();
 }
 
@@ -4389,6 +4450,123 @@ function filtrarHistorialPagos() {
         </div>
       `).join("")
     : `<div style="color:var(--muted);font-size:13px;">No hay comprobantes registrados aún.</div>`;
+}
+
+function normalizarListaUsuariosAdmin(rawUsers, chatsFallback = []) {
+  const mapa = new Map();
+
+  (rawUsers || []).forEach(u => {
+    const tel = String(u.telefono || u.phone || "").trim();
+    const ced = String(u.cedula || u.ci || "").trim();
+    const chatId = String(u.chatId || (tel ? `cli_${tel}` : "") || u.id || "").trim();
+    const key = tel || chatId || ced;
+    if (!key) return;
+    mapa.set(key, {
+      nombre: String(u.nombre || u.name || "Usuario").trim(),
+      telefono: tel || "No indicado",
+      cedula: ced ? (ced.toUpperCase().startsWith("V-") ? ced.toUpperCase() : `V-${ced}`) : "No indicada",
+      chatId: chatId || "",
+      fechaRegistro: String(u.fechaRegistro || u.createdAt || u.fecha || "").trim()
+    });
+  });
+
+  (chatsFallback || []).forEach(c => {
+    const tel = String(c.telefono || "").replace(/\D/g, "");
+    const chatId = String(c.chatId || "").trim();
+    const key = tel || chatId;
+    if (!key) return;
+    if (!mapa.has(key)) {
+      mapa.set(key, {
+        nombre: String(c.nombre || "Cliente").trim(),
+        telefono: tel || "No indicado",
+        cedula: "No indicada",
+        chatId,
+        fechaRegistro: String(c.fechaRegistro || c.hora || "").trim()
+      });
+    } else if (!mapa.get(key).chatId && chatId) {
+      mapa.get(key).chatId = chatId;
+    }
+  });
+
+  return Array.from(mapa.values());
+}
+
+async function abrirDirectorioUsuarios() {
+  const ses = JSON.parse(localStorage.getItem("hj_session") || "null");
+  if (!ses || ses.role !== "admin") return;
+
+  document.getElementById("modalUsuariosRegistrados").style.display = "flex";
+  document.getElementById("listaUsuariosRegistrados").innerHTML = `<div style="color:var(--muted);font-size:12.5px;">Cargando directorio de usuarios...</div>`;
+
+  let usersApi = [];
+  let chatsApi = [];
+
+  try {
+    const [rUsers, rChats] = await Promise.allSettled([
+      fetch(`${API_BASE}/auth/users`, { headers: { "X-Admin-Key": ses.adminKey } }),
+      fetch(`${API_BASE}/chat/list`, { headers: { "X-Admin-Key": ses.adminKey } })
+    ]);
+
+    if (rUsers.status === "fulfilled" && rUsers.value.ok) {
+      const dU = await rUsers.value.json().catch(() => ({}));
+      if (dU && Array.isArray(dU.usuarios)) usersApi = dU.usuarios;
+      else if (dU && Array.isArray(dU.users)) usersApi = dU.users;
+    }
+
+    if (rChats.status === "fulfilled" && rChats.value.ok) {
+      const dC = await rChats.value.json().catch(() => ({}));
+      if (dC && Array.isArray(dC.chats)) chatsApi = dC.chats;
+    }
+  } catch (e) {}
+
+  usuariosRegistradosCache = normalizarListaUsuariosAdmin(usersApi, chatsApi);
+  document.getElementById("lblTotalUsuariosRegistrados").textContent = `Total registrados: ${usuariosRegistradosCache.length}`;
+  filtrarDirectorioUsuarios();
+}
+
+function seleccionarUsuarioDesdeDirectorio(chatId, telefono) {
+  const targetChatId = chatId || (telefono ? `cli_${telefono}` : "");
+  document.getElementById("modalUsuariosRegistrados").style.display = "none";
+  if (targetChatId) {
+    abrirChatAdmin(targetChatId, true);
+  }
+}
+
+function filtrarDirectorioUsuarios() {
+  const q = (document.getElementById("inpBuscarUsuarioDir")?.value || "").toLowerCase().trim();
+  const filtrados = q
+    ? usuariosRegistradosCache.filter(u =>
+        String(u.nombre).toLowerCase().includes(q) ||
+        String(u.telefono).toLowerCase().includes(q) ||
+        String(u.cedula).toLowerCase().includes(q) ||
+        String(u.chatId).toLowerCase().includes(q)
+      )
+    : usuariosRegistradosCache;
+
+  const cont = document.getElementById("listaUsuariosRegistrados");
+  if (!cont) return;
+
+  if (!filtrados.length) {
+    cont.innerHTML = `<div style="color:var(--muted);font-size:13px;">No se encontraron usuarios con ese criterio de búsqueda.</div>`;
+    return;
+  }
+
+  cont.innerHTML = filtrados.map((u, idx) => `
+    <div class="user-dir-item">
+      <div style="min-width:0;flex:1;">
+        <div style="font-weight:900;font-size:13px;color:#fff;">#${idx + 1} • ${u.nombre}</div>
+        <div class="user-dir-meta">
+          <span>📱 <strong>${u.telefono}</strong></span>
+          <span>🪪 <strong>${u.cedula}</strong></span>
+          ${u.fechaRegistro ? `<span>📅 ${u.fechaRegistro}</span>` : ""}
+        </div>
+      </div>
+      ${(u.chatId || (u.telefono && u.telefono !== "No indicado"))
+        ? `<button class="pill green" onclick="seleccionarUsuarioDesdeDirectorio('${String(u.chatId || "").replace(/'/g, "")}', '${String(u.telefono || "").replace(/\D/g, "")}')">💬 Abrir Chat</button>`
+        : ""
+      }
+    </div>
+  `).join("");
 }
 
 window.addEventListener("DOMContentLoaded", () => {
