@@ -537,7 +537,7 @@
     top: 5px;
     right: 5px;
     background: rgba(245, 158, 11, 0.2);
-    border: 1px solid rgba(245, 158, 11, 0.55);
+    border: 1px solid rgba(245, 185, 66, 0.55);
     color: #fde047;
     font-size: 9px;
     font-weight: 900;
@@ -1218,10 +1218,10 @@
   .msg.msg-ticket {
     max-width: 94%;
     background: #14222b;
-    border: 1px solid rgba(245, 185, 66, 0.28);
+    border: 1px solid rgba(245, 185, 66, 0.34);
     padding: 10px 12px 8px;
     font-size: 12.5px;
-    line-height: 1.42;
+    line-height: 1.45;
   }
   .msg-txt { display: block; }
   .msg-link {
@@ -2050,19 +2050,90 @@ function parsearComprobanteTexto(textoRaw) {
   };
 }
 
+function agruparJugadasEnLineas(jugadasRaw, porLinea = 2) {
+  let t = String(jugadasRaw || "")
+    .replace(/[|;]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (!t) return "";
+
+  const tokensConMonto = t.match(/(?:[A-ZÁÉÍÓÚÑ0-9#-]+\s+){0,3}(?:00|[0-3]?\d)\s*(?:x|@|\$|bs\.?|a\s+|de\s+|por\s+|con\s+)?\s*[\d.,]+/gi);
+  if (tokensConMonto && tokensConMonto.length >= 2) {
+    const cleanTokens = tokensConMonto.map(x => x.trim().replace(/^[,.\-\s]+|[,.\-\s]+$/g, "")).filter(Boolean);
+    const lines = [];
+    for (let i = 0; i < cleanTokens.length; i += porLinea) {
+      lines.push("  " + cleanTokens.slice(i, i + porLinea).join("  |  "));
+    }
+    return lines.join("\n");
+  }
+
+  const piezas = t.split(/\s*,\s*/).map(p => p.trim()).filter(Boolean);
+  if (piezas.length >= 2) {
+    const lines = [];
+    for (let i = 0; i < piezas.length; i += porLinea) {
+      lines.push("  " + piezas.slice(i, i + porLinea).join("  |  "));
+    }
+    return lines.join("\n");
+  }
+
+  return "  " + t;
+}
+
+function formatearJugadaLibreEntendible(raw) {
+  let s = String(raw || "").trim();
+  if (!s) return "";
+
+  // Separa encabezados comunes de jugada cuando vienen pegados en una sola línea
+  s = s
+    .replace(/\s+(?=(?:LOTTO\s+ACTIVO|LA\s+GRANJITA|GUACA\s+ACTIVA|MEGA\s+GUACA|GUACHARO\s+ACTIVO|GUÁCHARO\s+ACTIVO|EL\s+GUACHARITO|RULETA\s+ROYAL|SELVA\s+PLUS|GRANJA\s+MILLONARIA|CONDOR\s+GANA|CENTENA\s+ANIMAL|CENTENA\s+PLUS|RULETA\s+ACTIVA|LOTTO\s+CHAIMA|CAZALOTON|CHANCE\s+ANIMAL|LA\s+RICACHONA|TROPIGANA|FRUITAGANA|GRANJITA\s+PLUS|GRANJAZO|PANDA\s+PLUS|MEGA\s+ANIMAL|MONJE\s+MILLONARIO|LOTTO\s+GATO|GATAZO|ZOOLOGICO\s+ACTIVO|LOTOANIMALITO|LOTTO\s+PANTERA|LOTTO\s+REAL|LOTTO\s+LA\s+QUINTA|RULETON|LOTTOMAX|CALAMAR|TRIPLETA|DUPLETA|POLLA|BINGO|JUGADA|SORTEO|HORA|MONTO|TOTAL)\b)/gi, "\n")
+    .replace(/([A-ZÁÉÍÓÚÑ]{3,}(?:\s+[A-ZÁÉÍÓÚÑ]{2,}){0,2})\s*:\s*/gi, "\n*$1:*\n");
+
+  const lineas = s.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  const salida = [];
+
+  for (const line of lineas) {
+    if (/^\*[^*]+\*:$/.test(line)) {
+      salida.push(line);
+      continue;
+    }
+    const tieneMultiples = (line.match(/(?:00|[0-3]?\d|\d{2,4})\s*(?:x|@|\$|bs\.?|a\s+|por\s+|con\s+)?\s*[\d.,]+/gi) || []).length >= 2 ||
+      (line.match(/,/g) || []).length >= 2;
+
+    if (tieneMultiples) {
+      salida.push(agruparJugadasEnLineas(line, 2));
+    } else {
+      salida.push(line);
+    }
+  }
+
+  return salida.join("\n").replace(/\n{3,}/g, "\n\n").trim();
+}
+
 function esMensajeJugadaOTicket(texto, imagen = "") {
   if (imagen) return false;
-  const t = String(texto || "");
+  const t = String(texto || "").trim();
+  if (!t) return false;
   if (parsearComprobanteTexto(t)) return false;
+
+  // Ignora consultas cortas de saldo o cuentas
+  if (/^(saldo|mi\s+saldo|cuentas|cuentas\s+pago|hola|ok|gracias|listo)$/i.test(t)) {
+    return false;
+  }
+
   return (
     /TICKET\s+POLLA|SUPER\s+POLLA/i.test(t) ||
     />>>\s*MAXPLAY\s*<<</i.test(t) ||
     /\bTCK#\s*\d+/i.test(t) ||
     /\bSER#\s*\d+/i.test(t) ||
-    /\bTN#\s*#?\d+/i.test(t) ||
+    /\bTN\s*:\s*#?\d+/i.test(t) ||
+    /\bSN\s*:\s*\d+/i.test(t) ||
+    /\bSERIAL\s*:/i.test(t) ||
+    /\bPIN\s*:/i.test(t) ||
     /\bLottoInternacional\b/i.test(t) ||
     /\bCADUCA\b/i.test(t) ||
-    /#\d{6,}\s*:/i.test(t)
+    /#\d{5,}\s*:/i.test(t) ||
+    /\b(?:LOTTO\s+ACTIVO|LA\s+GRANJITA|GUACA|GUACHARO|GUÁCHARO|SELVA\s+PLUS|RULETA|TRIPLETA|DUPLETA|POLLA|BINGO|GRANJITA|CONDOR|CENTENA|CHAIMA|CAZALOTON|CHANCE|RICACHONA|TROPIGANA|FRUITAGANA|GRANJAZO|PANDA|MONJE|GATO|GATAZO|ZOOLOGICO|PANTERA|REAL|QUINTA|CALAMAR)\b/i.test(t) ||
+    /\b(?:00|[0-3]?\d)\s*(?:x|@|\$|bs\.?|a\s+|por\s+|con\s+)\s*[\d.,]+/i.test(t)
   );
 }
 
@@ -2071,34 +2142,70 @@ function ordenarTextoTicket(raw) {
   if (!s) return "";
 
   if (/TICKET\s+POLLA|SUPER\s+POLLA/i.test(s)) {
-    s = s.replace(/\s+(?=#\d{6,}\s*:)/g, "\n");
+    s = s.replace(/\s+(?=#\d{5,}\s*:)/g, "\n");
     s = s.replace(/\s+(?=Monto:\s*Bs\.?S?\b)/gi, "\n");
     s = s.replace(/\s+(?=Cliente:\s*)/gi, "\n");
     s = s.replace(/\s+(?=OPERADORAS\s+VALIDAS:)/gi, "\n");
-    s = s.replace(/\s+(?=-\s*(?:LOTTO|RULETA|LA GRANJITA|GUACHARO|SELVA)\b)/gi, "\n");
+    s = s.replace(/\s+(?=-\s*(?:LOTTO|RULETA|LA GRANJITA|GUACHARO|GUÁCHARO|SELVA)\b)/gi, "\n");
     s = s.replace(/\s+(?=Monitorea\s+tu\s+progreso\s+en:)/gi, "\n");
     s = s.replace(/(AG\s+HAROLD\s+JOSE\s+\d{2}\/\d{2}\/\d{4},\s*\d{1,2}:\d{2}(?::\d{2})?\s*(?:a\.\s*m\.|p\.\s*m\.|AM|PM)?)\s+(?=TICKET\s+POLLA)/gi, "$1\n");
     s = s.replace(/(TICKET\s+POLLA\s+[^\n]+?)\s+(?=Sorteo:)/gi, "$1\n");
-    s = s.replace(/(Sorteo:\s*\d{2}\/\d{2}\/\d{4})\s+(?=#\d{6,})/gi, "$1\n");
-  } else if (/>>>\s*MAXPLAY\s*<<</i.test(s)) {
+    s = s.replace(/(Sorteo:\s*\d{2}\/\d{2}\/\d{4})\s+(?=#\d{5,})/gi, "$1\n");
+    return s.replace(/\n{3,}/g, "\n\n").trim();
+  }
+
+  if (/>>>\s*MAXPLAY\s*<<</i.test(s)) {
     s = s.replace(/\s*(>>>\s*MAXPLAY\s*<<<)\s*/gi, "$1\n");
     s = s.replace(/\s+(AG\s+HAROLD\s+JOSE\s+\d+\s+TCK#\s*\d+)/gi, "\n$1");
-    s = s.replace(/(SER#\s*\d+)\s+(\d{2}\/\d{2}\/\d{4}\s+\d{2}:\d{2}(?::\d{2})?)/gi, "$1\n$2");
+    s = s.replace(/(SER#\s*\d+)\s+(\d{2}\/\d{2}\/\d{4}\s+\d{1,2}:\d{2}(?::\d{2})?(?:\s*[ap]\.\s*m\.)?)/gi, "$1\n$2");
     s = s.replace(/\s+(-{3,})\s*/g, "\n$1\n");
     s = s.replace(/\s+(MON:\s*[^\n]+?)\s+(?=CADUCA\b)/gi, "\n$1\n");
     s = s.replace(/\s+(CADUCA\b)/gi, "\n$1");
-  } else if (/\bLottoInternacional\b/i.test(s) || /\bCADUCA\b/i.test(s)) {
-    s = s.replace(/\s+(Fecha:\s*\d{2}\/\d{2}\/\d{4})/gi, "\n$1");
-    s = s.replace(/\s+(SN:\s*\d+)/gi, "\n$1");
-    s = s.replace(/\s+(-{4,})\s*/g, "\n$1\n");
-    s = s.replace(/\s+(Total:\s*Bs\.?\s*[\d.,]+)/gi, "\n$1\n");
-    s = s.replace(/\s+(TrioActivo[^\n]*)/gi, "\n$1");
-    s = s.replace(/\s+(Triple\s+x\d+[^\n]*)/gi, "\n$1");
-    s = s.replace(/\s+(3\s+MIN\s+PARA\s+VERIFICAR[^\n]*)/gi, "\n$1");
-    s = s.replace(/\s+(CADUCA\s+\d+\s+DIAS[^\n]*)/gi, "\n$1");
+    return s.replace(/\n{3,}/g, "\n\n").trim();
   }
 
-  return s.replace(/\n{3,}/g, "\n\n").trim();
+  if (/\bSN\s*:\s*\d+/i.test(s) && /\bTN\s*:\s*#?\d+/i.test(s)) {
+    s = s
+      .replace(/\*+/g, "")
+      .replace(/(AG\s+HAROLD\s+JOSE\s+\d+)\s+(AG\s+HAROLD\s+JOSE\s+\d+)/i, "$1\n$2")
+      .replace(/(AG\s+HAROLD\s+JOSE\s+\d+)\s+(Fecha\s*:)/i, "$1\n$2")
+      .replace(/(Fecha\s*:[^\n]+?Hora\s*:[^\s]+)\s+(SN\s*:)/i, "$1\n$2")
+      .replace(/(SN\s*:[^\n]+?NJ\s*:\s*\d+)\s*={3,}\s*([A-Za-zÁÉÍÓÚÑ\s]+?\s+\d{1,2}(?::\d{2})?\s*(?:Am|Pm|AM|PM)?)\s+(.+?)\s*={3,}/i, (_, cab, lotHora, jugadas) => {
+        const jugLimpias = agruparJugadasEnLineas(jugadas, 2);
+        return `${cab}\n====================================\n  ${lotHora.trim()}\n${jugLimpias}\n====================================`;
+      })
+      .replace(/={3,}\s*(Total\s*:\s*Bs\.?\s*[\d.,]+)\s*={3,}/i, "====================================\n  $1\n====================================")
+      .replace(/(Total\s*:\s*Bs\.?\s*[\d.,]+)\s+(TrioActivo[^\n]*)/i, "$1\n====================================\n$2");
+    return s.replace(/\n{3,}/g, "\n\n").trim();
+  }
+
+  if (/\bSERIAL\s*:/i.test(s) && /\bPIN\s*:/i.test(s)) {
+    s = s
+      .replace(/[`“”"]+/g, "")
+      .replace(/^(AG\s+HAROLD)\s+(\d{2}\/\d{2}\/\d{2,4},\s*\d{1,2}:\d{2}(?::\d{2})?\s*(?:a\.\s*m\.|p\.\s*m\.|AM|PM)?)\s+/i, "$1\n$2\n")
+      .replace(/\s+(SERIAL\s*:)/i, "\n$1")
+      .replace(/\s+(PIN\s*:)/i, "\n$1")
+      .replace(/\s+(JUGADAS\s*:)/i, "\n$1")
+      .replace(/(JUGADAS\s*:\s*\d+)\s+(TICKET\s*-\s*CADUCA\s+\d+\s+DIAS)/i, "$1\n$2")
+      .replace(/(TICKET\s*-\s*CADUCA\s+\d+\s+DIAS)\s+/i, "$1\n")
+      .replace(/\s+(TOTAL\s*:\s*[\d.,]+\s*Bs\.?)/i, "\n$1\n");
+    return s.replace(/\n{3,}/g, "\n\n").trim();
+  }
+
+  if (/\bLottoInternacional\b/i.test(s) || /\bCADUCA\b/i.test(s)) {
+    s = s
+      .replace(/\s+(Fecha:\s*\d{2}\/\d{2}\/\d{4})/gi, "\n$1")
+      .replace(/\s+(SN:\s*\d+)/gi, "\n$1")
+      .replace(/\s+(-{4,})\s*/g, "\n$1\n")
+      .replace(/\s+(Total:\s*Bs\.?\s*[\d.,]+)/gi, "\n$1\n")
+      .replace(/\s+(TrioActivo[^\n]*)/gi, "\n$1")
+      .replace(/\s+(Triple\s+x\d+[^\n]*)/gi, "\n$1")
+      .replace(/\s+(3\s+MIN\s+PARA\s+VERIFICAR[^\n]*)/gi, "\n$1")
+      .replace(/\s+(CADUCA\s+\d+\s+DIAS[^\n]*)/gi, "\n$1");
+    return s.replace(/\n{3,}/g, "\n\n").trim();
+  }
+
+  return formatearJugadaLibreEntendible(s);
 }
 
 function enlazarUrlsSeguras(htmlEscapado) {
