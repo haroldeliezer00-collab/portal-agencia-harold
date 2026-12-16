@@ -1223,6 +1223,10 @@
     font-size: 12.5px;
     line-height: 1.45;
   }
+  .msg.msg-error {
+    border: 1.5px solid #ef4444;
+    opacity: 0.92;
+  }
   .msg-txt { display: block; }
   .msg-link {
     color: #38bdf8;
@@ -1257,6 +1261,7 @@
   }
   .msg-check.sent { color: rgba(233, 237, 239, 0.55); }
   .msg-check.read { color: #53bdeb; }
+  .msg-check.err { color: #fca5a5; letter-spacing: 0; }
 
   .audit-card {
     clear: both;
@@ -1993,6 +1998,10 @@ let toastTimer = null;
 let audioCtxGlobal = null;
 let swRegistration = null;
 
+// Cola de mensajes locales optimistas para evitar que el polling/historial los borre antes de confirmarse
+let mensajesPendientesCliente = [];
+let mensajesPendientesAdmin = {};
+
 function resolverImgFicha(item, loteriaNombre = "") {
   if (item && item.img && item.img !== "logo.png") return item.img;
   const num = String(item?.numero || "").trim();
@@ -2083,7 +2092,6 @@ function formatearJugadaLibreEntendible(raw) {
   let s = String(raw || "").trim();
   if (!s) return "";
 
-  // Separa encabezados comunes de jugada cuando vienen pegados en una sola línea
   s = s
     .replace(/\s+(?=(?:LOTTO\s+ACTIVO|LA\s+GRANJITA|GUACA\s+ACTIVA|MEGA\s+GUACA|GUACHARO\s+ACTIVO|GUÁCHARO\s+ACTIVO|EL\s+GUACHARITO|RULETA\s+ROYAL|SELVA\s+PLUS|GRANJA\s+MILLONARIA|CONDOR\s+GANA|CENTENA\s+ANIMAL|CENTENA\s+PLUS|RULETA\s+ACTIVA|LOTTO\s+CHAIMA|CAZALOTON|CHANCE\s+ANIMAL|LA\s+RICACHONA|TROPIGANA|FRUITAGANA|GRANJITA\s+PLUS|GRANJAZO|PANDA\s+PLUS|MEGA\s+ANIMAL|MONJE\s+MILLONARIO|LOTTO\s+GATO|GATAZO|ZOOLOGICO\s+ACTIVO|LOTOANIMALITO|LOTTO\s+PANTERA|LOTTO\s+REAL|LOTTO\s+LA\s+QUINTA|RULETON|LOTTOMAX|CALAMAR|TRIPLETA|DUPLETA|POLLA|BINGO|JUGADA|SORTEO|HORA|MONTO|TOTAL)\b)/gi, "\n")
     .replace(/([A-ZÁÉÍÓÚÑ]{3,}(?:\s+[A-ZÁÉÍÓÚÑ]{2,}){0,2})\s*:\s*/gi, "\n*$1:*\n");
@@ -2115,7 +2123,6 @@ function esMensajeJugadaOTicket(texto, imagen = "") {
   if (!t) return false;
   if (parsearComprobanteTexto(t)) return false;
 
-  // Ignora consultas cortas de saldo o cuentas
   if (/^(saldo|mi\s+saldo|cuentas|cuentas\s+pago|hola|ok|gracias|listo)$/i.test(t)) {
     return false;
   }
@@ -2270,16 +2277,130 @@ function getHoraActualVE() {
   }
 }
 
-function pintarMensajeLocal(containerId, sender, texto, imagen = "") {
+function crearPendienteLocal(sender, texto, imagen = "") {
+  return {
+    _tempId: "tmp_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 7),
+    id: Date.now(),
+    sender,
+    texto,
+    imagen,
+    hora: getHoraActualVE(),
+    ts: Date.now(),
+    _estadoLocal: "pending"
+  };
+}
+
+function fusionarMensajesConPendientes(msgsServidor, pendientes) {
+  const servidor = Array.isArray(msgsServidor) ? msgsServidor : [];
+  const listaPend = Array.isArray(pendientes) ? pendientes : [];
+  if (!listaPend.length) return servidor;
+
+  const ahora = Date.now();
+  const restantes = [];
+
+  for (const p of listaPend) {
+    if (p._estadoLocal === "error") {
+      restantes.push(p);
+      continue;
+    }
+    if (ahora - Number(p.ts || 0) > 60000) {
+      continue;
+    }
+
+    const yaEstaEnServidor = servidor.some(m => {
+      if (String(m.sender || "") !== String(p.sender || "")) return false;
+      const mismoTexto = String(m.texto || "").trim() === String(p.texto || "").trim();
+      const tieneImg = Boolean(p.imagen);
+      if (tieneImg) {
+        return Boolean(m.imagen) && mismoTexto;
+      }
+      return mismoTexto;
+    });
+
+    if (!yaEstaEnServidor) {
+      restantes.push(p);
+    }
+  }
+
+  return [...servidor, ...restantes];
+}
+
+function renderizarBurbujaMensaje(m, incluirAuditoriaAdmin = false) {
+  const esTicket = esMensajeJugadaOTicket(m.texto, m.imagen);
+  let auditHtml = "";
+  if (incluirAuditoriaAdmin) {
+    const a = resolverAnalisisPagoMensaje(m, esTicket);
+    if (a) {
+      const esDuplicada = Boolean(a.duplicada);
+      const bloquearBoton = Boolean(a.aprobado || esDuplicada || a.ocultarBotonAprobar || a.rechazadoDestino);
+      const cls = (esDuplicada || a.rechazadoDestino) ? "bad" : ((a.alertaFecha || !a.referencia || !a.montoNumerico) ? "warn" : "ok");
+      const tituloAudit = a.esComprobanteTexto ? "📋 Auditoría de Texto Bancario" : "🛡️ Auditoría Automática";
+
+      const btnAprobar = !bloquearBoton
+        ? `<button class="btn-approve-ocr" onclick="aprobarDesdeOcr(${m.id}, ${Number(a.montoNumerico || 0)}, '${String(a.referencia || "").replace(/'/g, "")}', '${String(a.destino || "").replace(/'/g, "")}', '${String(a.fecha || "").replace(/'/g, "")}')">✅ Aprobar ${Number(a.montoNumerico || 0) > 0 ? Number(a.montoNumerico).toFixed(2) + " Bs." : "Depósito"}</button>`
+        : (a.aprobado
+            ? `<div style="color:#22c55e;font-weight:800;margin-top:4px;">✔ ACREDITADO</div>`
+            : `<div style="color:#fca5a5;font-weight:800;margin-top:4px;">⛔ APROBACIÓN BLOQUEADA</div>`);
+
+      const detalleDup = esDuplicada
+        ? `<div style="color:#fca5a5;font-weight:800;margin-top:2px;">🚨 REF DUPLICADA${a.infoDuplicada ? `: ${a.infoDuplicada}` : ""}</div>`
+        : "";
+
+      auditHtml = `
+        <div class="audit-card ${cls}">
+          <div class="audit-title">${tituloAudit}</div>
+          <div><strong>Monto:</strong> ${a.monto || "No detectado"}</div>
+          <div><strong>Ref:</strong> ${a.referencia || "No detectada"}</div>
+          ${detalleDup}
+          <div><strong>Fecha:</strong> ${a.fecha || "No detectada"} ${a.alertaFecha ? `<span style="color:#fbbf24;">(⚠️ ${a.alertaFecha})</span>` : ""}</div>
+          <div><strong>Destino:</strong> ${a.destino || "No detectado"}</div>
+          ${btnAprobar}
+        </div>
+      `;
+    }
+  }
+
+  let checkHtml = "";
+  if (m.sender === "client" && !incluirAuditoriaAdmin) {
+    if (m._estadoLocal === "error") {
+      checkHtml = `<span class="msg-check err">!</span>`;
+    } else if (m._estadoLocal === "pending") {
+      checkHtml = `<span class="msg-check sent">🕒</span>`;
+    } else {
+      checkHtml = `<span class="msg-check ${m.leido ? "read" : "sent"}">${m.leido ? "✓✓" : "✓"}</span>`;
+    }
+  } else if (m.sender === "admin" && incluirAuditoriaAdmin) {
+    if (m._estadoLocal === "error") {
+      checkHtml = `<span class="msg-check err">!</span>`;
+    } else if (m._estadoLocal === "pending") {
+      checkHtml = `<span class="msg-check sent">🕒</span>`;
+    } else {
+      checkHtml = `<span class="msg-check ${m.leido ? "read" : "sent"}">${m.leido ? "✓✓" : "✓"}</span>`;
+    }
+  }
+
+  const errClass = m._estadoLocal === "error" ? " msg-error" : "";
+  return `
+    <div class="msg ${m.sender}${esTicket ? " msg-ticket" : ""}${errClass}">
+      ${m.imagen ? `<img src="${m.imagen}" onclick="window.open(this.src)" />` : ""}
+      <span class="msg-txt">${formatearTextoChat(m.texto, esTicket)}</span>
+      <span class="msg-meta">${m.hora || ""}${checkHtml}</span>
+      ${auditHtml}
+    </div>
+  `;
+}
+
+function pintarMensajeLocal(containerId, sender, texto, imagen = "", tempId = "") {
   const box = document.getElementById(containerId);
   if (!box) return;
   const esTicket = esMensajeJugadaOTicket(texto, imagen);
   const div = document.createElement("div");
   div.className = `msg ${sender}${esTicket ? " msg-ticket" : ""}`;
+  if (tempId) div.dataset.tempId = tempId;
   div.innerHTML = `
     ${imagen ? `<img src="${imagen}" onclick="window.open(this.src)" />` : ""}
     <span class="msg-txt">${formatearTextoChat(texto, esTicket)}</span>
-    <span class="msg-meta">${getHoraActualVE()}<span class="msg-check sent">✓</span></span>
+    <span class="msg-meta">${getHoraActualVE()}<span class="msg-check sent">🕒</span></span>
   `;
   box.appendChild(div);
   bajarAlFinalChat(box);
@@ -4063,6 +4184,8 @@ function cerrarSesion() {
   ultimoConteoAdmin = -1;
   ultimoTotalSinLeerAdmin = -1;
   mensajesNoLeidosCliente = 0;
+  mensajesPendientesCliente = [];
+  mensajesPendientesAdmin = {};
   actualizarBadgeIconoApp(0);
   document.body.classList.remove("en-chat-activo");
   document.getElementById("btnLogout").style.display = "none";
@@ -4121,11 +4244,26 @@ async function cargarHistorialCliente(forzarBajar = false) {
       : `Retirable: ${disp.toFixed(2)} Bs.<br/>Promo: ${cashea.toFixed(2)} Bs.`;
 
     const box = document.getElementById("clientMessages");
-    const msgs = d.hilo.mensajes || [];
+    const msgsServidor = Array.isArray(d.hilo.mensajes) ? d.hilo.mensajes : [];
+
+    // Limpiar pendientes que ya llegaron al servidor
+    const ahora = Date.now();
+    mensajesPendientesCliente = mensajesPendientesCliente.filter(p => {
+      if (p._estadoLocal === "error") return true;
+      if (ahora - Number(p.ts || 0) > 60000) return false;
+      const confirmado = msgsServidor.some(m =>
+        m.sender === "client" &&
+        String(m.texto || "").trim() === String(p.texto || "").trim() &&
+        (!p.imagen || Boolean(m.imagen))
+      );
+      return !confirmado;
+    });
+
+    const msgs = fusionarMensajesConPendientes(msgsServidor, mensajesPendientesCliente);
     const hayNuevos = msgs.length !== ultimoConteoCliente;
 
-    if (!forzarBajar && ultimoConteoCliente !== -1 && msgs.length > ultimoConteoCliente) {
-      const nuevosMsgs = msgs.slice(ultimoConteoCliente);
+    if (!forzarBajar && ultimoConteoCliente !== -1 && msgsServidor.length > ultimoConteoCliente) {
+      const nuevosMsgs = msgsServidor.slice(ultimoConteoCliente);
       const nuevosAdmin = nuevosMsgs.filter(m => m.sender === "admin");
       if (nuevosAdmin.length > 0) {
         const ult = nuevosAdmin[nuevosAdmin.length - 1];
@@ -4140,23 +4278,11 @@ async function cargarHistorialCliente(forzarBajar = false) {
         notificarMensajeChat("💬 Taquilla Harold José", (ult.texto || "Nueva respuesta").slice(0, 80), false, mensajesNoLeidosCliente);
       }
     }
-    ultimoConteoCliente = msgs.length;
+    ultimoConteoCliente = msgsServidor.length;
 
     const estabaAbajo = (box.scrollHeight - box.scrollTop - box.clientHeight) < 120;
 
-    box.innerHTML = msgs.map(m => {
-      const esTicket = esMensajeJugadaOTicket(m.texto, m.imagen);
-      const checkHtml = m.sender === "client"
-        ? `<span class="msg-check ${m.leido ? "read" : "sent"}">${m.leido ? "✓✓" : "✓"}</span>`
-        : "";
-      return `
-        <div class="msg ${m.sender}${esTicket ? " msg-ticket" : ""}">
-          ${m.imagen ? `<img src="${m.imagen}" onclick="window.open(this.src)" />` : ""}
-          <span class="msg-txt">${formatearTextoChat(m.texto, esTicket)}</span>
-          <span class="msg-meta">${m.hora}${checkHtml}</span>
-        </div>
-      `;
-    }).join("");
+    box.innerHTML = msgs.map(m => renderizarBurbujaMensaje(m, false)).join("");
 
     if (forzarBajar || hayNuevos || estabaAbajo) {
       bajarAlFinalChat(box);
@@ -4176,7 +4302,10 @@ async function enviarMensajeCliente(textoOverride = null) {
 
   mensajesNoLeidosCliente = 0;
   actualizarBadgeIconoApp(0);
-  pintarMensajeLocal("clientMessages", "client", texto);
+
+  const pendiente = crearPendienteLocal("client", texto, "");
+  mensajesPendientesCliente.push(pendiente);
+  pintarMensajeLocal("clientMessages", "client", texto, "", pendiente._tempId);
 
   const compTexto = parsearComprobanteTexto(texto);
 
@@ -4198,14 +4327,18 @@ async function enviarMensajeCliente(textoOverride = null) {
     });
     const d = await r.json().catch(() => ({}));
     if (!r.ok || d.ok === false) {
+      pendiente._estadoLocal = "error";
       if (textoOverride === null && !inp.value) inp.value = textoRespaldo;
       mostrarAvisoChat("⚠️ Guardado pausado", d.error || "El servidor alcanzó el límite gratuito temporal o no pudo guardar el mensaje.");
+      await cargarHistorialCliente(true);
       return;
     }
     await cargarHistorialCliente(true);
   } catch (e) {
+    pendiente._estadoLocal = "error";
     if (textoOverride === null && !inp.value) inp.value = textoRespaldo;
     mostrarAvisoChat("⚠️ Sin conexión al guardar", "No se pudo confirmar el envío con el servidor. Intenta de nuevo.");
+    await cargarHistorialCliente(true);
   }
 }
 
@@ -4240,6 +4373,10 @@ async function subirCapture(ev) {
   btn.textContent = "⏳";
   try {
     const base64 = await comprimirImagenBase64(file);
+    const pendiente = crearPendienteLocal("client", "📷 Comprobante adjunto", base64);
+    mensajesPendientesCliente.push(pendiente);
+    pintarMensajeLocal("clientMessages", "client", "📷 Comprobante adjunto", base64, pendiente._tempId);
+
     const r = await fetch(`${API_BASE}/chat/send`, {
       method: "POST",
       headers: { "Content-Type": "application/json", "X-Device-Id": getDeviceId() },
@@ -4256,7 +4393,9 @@ async function subirCapture(ev) {
     });
     const d = await r.json().catch(() => ({}));
     if (!r.ok || d.ok === false) {
+      pendiente._estadoLocal = "error";
       mostrarAvisoChat("⚠️ Error al subir capture", d.error || "No se pudo guardar el comprobante en este momento.");
+      await cargarHistorialCliente(true);
       return;
     }
     await cargarHistorialCliente(true);
@@ -4361,55 +4500,26 @@ async function abrirChatAdmin(chatId, forzarBajar = true) {
   }
 
   const box = document.getElementById("adminMessages");
-  const msgs = d.hilo.mensajes || [];
+  const msgsServidor = Array.isArray(d.hilo.mensajes) ? d.hilo.mensajes : [];
+
+  const ahora = Date.now();
+  const pendActuales = (mensajesPendientesAdmin[chatId] || []).filter(p => {
+    if (p._estadoLocal === "error") return true;
+    if (ahora - Number(p.ts || 0) > 60000) return false;
+    const confirmado = msgsServidor.some(m =>
+      m.sender === "admin" &&
+      String(m.texto || "").trim() === String(p.texto || "").trim()
+    );
+    return !confirmado;
+  });
+  mensajesPendientesAdmin[chatId] = pendActuales;
+
+  const msgs = fusionarMensajesConPendientes(msgsServidor, pendActuales);
   const hayNuevos = msgs.length !== ultimoConteoAdmin;
-  ultimoConteoAdmin = msgs.length;
+  ultimoConteoAdmin = msgsServidor.length;
   const estabaAbajo = (box.scrollHeight - box.scrollTop - box.clientHeight) < 120;
 
-  box.innerHTML = msgs.map(m => {
-    const esTicket = esMensajeJugadaOTicket(m.texto, m.imagen);
-    let auditHtml = "";
-    const a = resolverAnalisisPagoMensaje(m, esTicket);
-    if (a) {
-      const esDuplicada = Boolean(a.duplicada);
-      const bloquearBoton = Boolean(a.aprobado || esDuplicada || a.ocultarBotonAprobar || a.rechazadoDestino);
-      const cls = (esDuplicada || a.rechazadoDestino) ? "bad" : ((a.alertaFecha || !a.referencia || !a.montoNumerico) ? "warn" : "ok");
-      const tituloAudit = a.esComprobanteTexto ? "📋 Auditoría de Texto Bancario" : "🛡️ Auditoría Automática";
-
-      const btnAprobar = !bloquearBoton
-        ? `<button class="btn-approve-ocr" onclick="aprobarDesdeOcr(${m.id}, ${Number(a.montoNumerico || 0)}, '${String(a.referencia || "").replace(/'/g, "")}', '${String(a.destino || "").replace(/'/g, "")}', '${String(a.fecha || "").replace(/'/g, "")}')">✅ Aprobar ${Number(a.montoNumerico || 0) > 0 ? Number(a.montoNumerico).toFixed(2) + " Bs." : "Depósito"}</button>`
-        : (a.aprobado
-            ? `<div style="color:#22c55e;font-weight:800;margin-top:4px;">✔ ACREDITADO</div>`
-            : `<div style="color:#fca5a5;font-weight:800;margin-top:4px;">⛔ APROBACIÓN BLOQUEADA</div>`);
-
-      const detalleDup = esDuplicada
-        ? `<div style="color:#fca5a5;font-weight:800;margin-top:2px;">🚨 REF DUPLICADA${a.infoDuplicada ? `: ${a.infoDuplicada}` : ""}</div>`
-        : "";
-
-      auditHtml = `
-        <div class="audit-card ${cls}">
-          <div class="audit-title">${tituloAudit}</div>
-          <div><strong>Monto:</strong> ${a.monto || "No detectado"}</div>
-          <div><strong>Ref:</strong> ${a.referencia || "No detectada"}</div>
-          ${detalleDup}
-          <div><strong>Fecha:</strong> ${a.fecha || "No detectada"} ${a.alertaFecha ? `<span style="color:#fbbf24;">(⚠️ ${a.alertaFecha})</span>` : ""}</div>
-          <div><strong>Destino:</strong> ${a.destino || "No detectado"}</div>
-          ${btnAprobar}
-        </div>
-      `;
-    }
-    const checkHtml = m.sender === "admin"
-      ? `<span class="msg-check ${m.leido ? "read" : "sent"}">${m.leido ? "✓✓" : "✓"}</span>`
-      : "";
-    return `
-      <div class="msg ${m.sender}${esTicket ? " msg-ticket" : ""}">
-        ${m.imagen ? `<img src="${m.imagen}" onclick="window.open(this.src)" />` : ""}
-        <span class="msg-txt">${formatearTextoChat(m.texto, esTicket)}</span>
-        <span class="msg-meta">${m.hora}${checkHtml}</span>
-        ${auditHtml}
-      </div>
-    `;
-  }).join("");
+  box.innerHTML = msgs.map(m => renderizarBurbujaMensaje(m, true)).join("");
 
   if (forzarBajar || cambioDeChat || hayNuevos || estabaAbajo) {
     bajarAlFinalChat(box);
@@ -4423,26 +4533,35 @@ async function enviarMensajeAdmin() {
   const texto = inp.value.trim();
   if (!texto) return;
 
+  const chatTarget = activeAdminChatId;
   const textoRespaldo = texto;
   inp.value = "";
-  pintarMensajeLocal("adminMessages", "admin", texto);
+
+  const pendiente = crearPendienteLocal("admin", texto, "");
+  if (!mensajesPendientesAdmin[chatTarget]) mensajesPendientesAdmin[chatTarget] = [];
+  mensajesPendientesAdmin[chatTarget].push(pendiente);
+  pintarMensajeLocal("adminMessages", "admin", texto, "", pendiente._tempId);
 
   try {
     const r = await fetch(`${API_BASE}/chat/send`, {
       method: "POST",
       headers: { "Content-Type": "application/json", "X-Admin-Key": ses.adminKey },
-      body: JSON.stringify({ chatId: activeAdminChatId, sender: "admin", texto })
+      body: JSON.stringify({ chatId: chatTarget, sender: "admin", texto })
     });
     const d = await r.json().catch(() => ({}));
     if (!r.ok || d.ok === false) {
+      pendiente._estadoLocal = "error";
       if (!inp.value) inp.value = textoRespaldo;
       mostrarAvisoChat("⚠️ Guardado pausado", d.error || "No se pudo guardar el mensaje en el servidor.");
+      await abrirChatAdmin(chatTarget, true);
       return;
     }
-    await abrirChatAdmin(activeAdminChatId, true);
+    await abrirChatAdmin(chatTarget, true);
   } catch (e) {
+    pendiente._estadoLocal = "error";
     if (!inp.value) inp.value = textoRespaldo;
     mostrarAvisoChat("⚠️ Sin conexión", "No se pudo enviar la respuesta al servidor.");
+    await abrirChatAdmin(chatTarget, true);
   }
 }
 
@@ -4512,10 +4631,12 @@ async function borrarChatActual() {
   const ses = JSON.parse(localStorage.getItem("hj_session") || "null");
   if (!ses || ses.role !== "admin" || !activeAdminChatId) return;
   if (!confirm("¿Limpiar historial visible de este chat en tu panel? (El saldo y datos de seguridad del cliente se conservan).")) return;
+  const chatTarget = activeAdminChatId;
+  delete mensajesPendientesAdmin[chatTarget];
   await fetch(`${API_BASE}/chat/delete`, {
     method: "POST",
     headers: { "Content-Type": "application/json", "X-Admin-Key": ses.adminKey },
-    body: JSON.stringify({ chatId: activeAdminChatId })
+    body: JSON.stringify({ chatId: chatTarget })
   });
   volverListaAdmin();
   document.getElementById("adminFinBar").style.display = "none";
