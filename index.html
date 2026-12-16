@@ -1577,7 +1577,10 @@
   <section id="tab-promos" class="view">
     <div class="section-pad">
       <div class="info-card">
-        <h2 style="font-size:15px;color:var(--gold);margin-bottom:10px;">📢 Pollas Millonarias, Dupletas y Promociones</h2>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+          <h2 style="font-size:15px;color:var(--gold);">📢 Pollas Millonarias, Dupletas y Promociones</h2>
+          <button class="pill gold" onclick="switchTab('jugar', document.getElementById('btnTabJugar'))">💬 Jugar en Taquilla</button>
+        </div>
         <div id="flyersGrid" class="flyers-grid"></div>
       </div>
     </div>
@@ -1929,6 +1932,14 @@ let deferredInstallPrompt = null;
 let toastTimer = null;
 let audioCtxGlobal = null;
 let swRegistration = null;
+
+function resolverImgFicha(item, loteriaNombre = "") {
+  if (item && item.img && item.img !== "logo.png") return item.img;
+  const num = String(item?.numero || "").trim();
+  if (!num) return "logo.png";
+  const cat = ANIMALITOS_CATALOGO_FALLBACK.find(a => a.numero === num);
+  return obtenerImagenFallbackLocal(loteriaNombre || gacetaActualLoteria, num, cat?.slug || "");
+}
 
 function parsearComprobanteTexto(textoRaw) {
   const texto = String(textoRaw || "").replace(/\s+/g, " ").trim();
@@ -2337,7 +2348,7 @@ function getHoyVenezuelaISO() {
   }).formatToParts(new Date());
   const y = parts.find(p => p.type === "year")?.value || "2026";
   const m = parts.find(p => p.type === "month")?.value || "12";
-  const d = parts.find(p => p.type === "day")?.value || "14";
+  const d = parts.find(p => p.type === "day")?.value || "16";
   return `${y}-${m}-${d}`;
 }
 
@@ -2505,7 +2516,7 @@ function renderTicker() {
         numero: ultimo.numero,
         animal: ultimo.animal,
         hora: ultimo.hora,
-        img: ultimo.img
+        img: resolverImgFicha(ultimo, lot.nombre)
       });
     }
   }
@@ -2539,10 +2550,11 @@ function renderLoterias() {
       <div class="sorteos-grid">
         ${lot.sorteos.map(s => {
           const pend = s.animal === "PENDIENTE" || s.numero === "--";
+          const imgSrc = pend ? (s.img || "logo.png") : resolverImgFicha(s, lot.nombre);
           return `
             <div class="sorteo-item">
               ${!pend ? `<span class="sorteo-num-badge">${s.numero}</span>` : ""}
-              <img src="${s.img}" crossorigin="anonymous" onerror="this.onerror=null;this.src='logo.png';" alt="${s.animal}" />
+              <img src="${imgSrc}" crossorigin="anonymous" onerror="this.onerror=null;this.src='logo.png';" alt="${s.animal}" />
               <div class="sorteo-hora">${s.hora}</div>
               <div class="sorteo-ani ${pend ? "pendiente" : ""}">${pend ? "POR SALIR" : `${s.numero} - ${s.animal}`}</div>
             </div>
@@ -2558,7 +2570,7 @@ function obtenerCatalogoActivoSorteo(s) {
     return s.catalogo.map(item => ({
       numero: String(item.numero).trim(),
       animal: String(item.animal || "").trim().toUpperCase(),
-      img: item.img || "logo.png"
+      img: resolverImgFicha(item, s.loteria)
     }));
   }
   return ANIMALITOS_CATALOGO_FALLBACK.map(a => ({
@@ -2973,11 +2985,12 @@ function renderCruzNodo(item, esCentro = false) {
   if (!item) return `<div></div>`;
   const salioCls = item.salio ? "ficha-acertada" : "";
   const selloHtml = item.salio ? `<div class="sello-salio">${item.salioLabel || "¡SALIÓ!"}</div>` : "";
+  const imgSrc = resolverImgFicha(item, gacetaActualLoteria);
   return `
     <div class="cruz-nodo ${esCentro ? "centro" : ""} ${salioCls}">
       ${esCentro ? `<div class="cruz-rey-tag">★ REY ★</div>` : ""}
       ${selloHtml}
-      <img src="${item.img}" crossorigin="anonymous" onerror="this.onerror=null;this.src='logo.png';" alt="${item.animal}" />
+      <img src="${imgSrc}" crossorigin="anonymous" onerror="this.onerror=null;this.src='logo.png';" alt="${item.animal}" />
       <div class="cruz-val">${item.numero} - ${item.animal}</div>
     </div>
   `;
@@ -2993,11 +3006,12 @@ async function cargarGacetaWinbig(loteria) {
     gacetaActualData = d;
 
     const u = d.ultimoSorteo || {};
+    const uImg = resolverImgFicha(u, loteria);
     const heroHtml = `
       <div class="hero-gaceta-bar">
         <div class="hero-ultimo">
           <div class="hero-ultimo-avatar">
-            <img src="${u.img || "logo.png"}" crossorigin="anonymous" onerror="this.onerror=null;this.src='logo.png';" alt="${u.animal || ""}" />
+            <img src="${uImg}" crossorigin="anonymous" onerror="this.onerror=null;this.src='logo.png';" alt="${u.animal || ""}" />
             <span class="hero-ultimo-num">${u.numero || "--"}</span>
           </div>
           <div>
@@ -3010,14 +3024,17 @@ async function cargarGacetaWinbig(loteria) {
         <div class="hero-jala-wrap">
           <div class="hero-jala-label">🧲 RADAR DE ATRACCIÓN<br/>JALA AHORA</div>
           <div class="hero-jala-cards">
-            ${(d.radar || []).map(it => `
-              <div class="mini-ficha ${it.salio ? "ficha-acertada" : ""}" style="flex-direction:column;text-align:center;padding:7px 4px;gap:4px;">
-                ${it.salio ? `<span class="sello-salio">${it.salioLabel || "¡SALIÓ!"}</span>` : ""}
-                <img src="${it.img}" crossorigin="anonymous" onerror="this.onerror=null;this.src='logo.png';" alt="${it.animal}" />
-                <div class="dato-num" style="font-size:12px;">${it.numero}</div>
-                <div class="dato-ani" style="font-size:9.5px;max-width:100%;">${it.animal}</div>
-              </div>
-            `).join("")}
+            ${(d.radar || []).map(it => {
+              const rImg = resolverImgFicha(it, loteria);
+              return `
+                <div class="mini-ficha ${it.salio ? "ficha-acertada" : ""}" style="flex-direction:column;text-align:center;padding:7px 4px;gap:4px;">
+                  ${it.salio ? `<span class="sello-salio">${it.salioLabel || "¡SALIÓ!"}</span>` : ""}
+                  <img src="${rImg}" crossorigin="anonymous" onerror="this.onerror=null;this.src='logo.png';" alt="${it.animal}" />
+                  <div class="dato-num" style="font-size:12px;">${it.numero}</div>
+                  <div class="dato-ani" style="font-size:9.5px;max-width:100%;">${it.animal}</div>
+                </div>
+              `;
+            }).join("")}
           </div>
         </div>
       </div>
@@ -3028,16 +3045,19 @@ async function cargarGacetaWinbig(loteria) {
       return `<div class="piramide-row">${fila.map(dig => `<div class="piramide-cell ${esPunta ? "punta" : ""}">${dig}</div>`).join("")}</div>`;
     }).join("");
 
-    const fichasPirHtml = (d.piramideFichas || []).map(it => `
-      <div class="dato-item ${it.salio ? "ficha-acertada" : ""}">
-        <img src="${it.img}" crossorigin="anonymous" onerror="this.onerror=null;this.src='logo.png';" alt="${it.animal}" />
-        <div style="min-width:0;">
-          ${it.salio ? `<span class="sello-salio">${it.salioLabel || "¡SALIÓ!"}</span>` : ""}
-          <div class="dato-num">${it.numero} - ${it.animal}</div>
-          <div class="dato-sub">Gaceta Oficial</div>
+    const fichasPirHtml = (d.piramideFichas || []).map(it => {
+      const pImg = resolverImgFicha(it, loteria);
+      return `
+        <div class="dato-item ${it.salio ? "ficha-acertada" : ""}">
+          <img src="${pImg}" crossorigin="anonymous" onerror="this.onerror=null;this.src='logo.png';" alt="${it.animal}" />
+          <div style="min-width:0;">
+            ${it.salio ? `<span class="sello-salio">${it.salioLabel || "¡SALIÓ!"}</span>` : ""}
+            <div class="dato-num">${it.numero} - ${it.animal}</div>
+            <div class="dato-sub">Gaceta Oficial</div>
+          </div>
         </div>
-      </div>
-    `).join("");
+      `;
+    }).join("");
 
     const cruzObj = d.cruz || {};
     const cruzHtml = `
@@ -3056,9 +3076,10 @@ async function cargarGacetaWinbig(loteria) {
       </div>
     `;
 
+    const candadoImg = d.candado ? resolverImgFicha(d.candado, loteria) : "logo.png";
     const candadoHtml = d.candado ? `
       <div class="dato-item ${d.candado.salio ? "ficha-acertada" : ""}" style="margin-top:10px;border-color:rgba(245,158,11,.45);">
-        <img src="${d.candado.img}" crossorigin="anonymous" onerror="this.onerror=null;this.src='logo.png';" alt="${d.candado.animal}" />
+        <img src="${candadoImg}" crossorigin="anonymous" onerror="this.onerror=null;this.src='logo.png';" alt="${d.candado.animal}" />
         <div style="min-width:0;">
           ${d.candado.salio ? `<span class="sello-salio">${d.candado.salioLabel || "¡SALIÓ!"}</span>` : ""}
           <div class="dato-sub">🔒 CANDADO DE LA JAULA</div>
@@ -3069,38 +3090,47 @@ async function cargarGacetaWinbig(loteria) {
     ` : "";
 
     const listaTripleta = Array.isArray(d.tripleta) ? d.tripleta : [];
-    const tripletaHtml = listaTripleta.map(it => `
-      <div class="mini-ficha ${it.salio ? "ficha-acertada" : ""}">
-        <img src="${it.img}" crossorigin="anonymous" onerror="this.onerror=null;this.src='logo.png';" alt="${it.animal}" />
-        <div>
-          ${it.salio ? `<span class="sello-salio">${it.salioLabel || "¡SALIÓ!"}</span>` : ""}
-          <div class="dato-num">${it.numero}</div>
-          <div class="dato-ani">${it.animal}</div>
+    const tripletaHtml = listaTripleta.map(it => {
+      const tImg = resolverImgFicha(it, loteria);
+      return `
+        <div class="mini-ficha ${it.salio ? "ficha-acertada" : ""}">
+          <img src="${tImg}" crossorigin="anonymous" onerror="this.onerror=null;this.src='logo.png';" alt="${it.animal}" />
+          <div>
+            ${it.salio ? `<span class="sello-salio">${it.salioLabel || "¡SALIÓ!"}</span>` : ""}
+            <div class="dato-num">${it.numero}</div>
+            <div class="dato-ani">${it.animal}</div>
+          </div>
         </div>
-      </div>
-    `).join("");
+      `;
+    }).join("");
 
-    const rachaHtml = (d.racha || []).map(it => `
-      <div class="dato-item ${it.salio ? "ficha-acertada" : ""}">
-        <img src="${it.img}" crossorigin="anonymous" onerror="this.onerror=null;this.src='logo.png';" alt="${it.animal}" />
-        <div style="min-width:0;">
-          ${it.salio ? `<span class="sello-salio">${it.salioLabel || "¡SALIÓ!"}</span>` : ""}
-          <div class="dato-num">${it.numero} - ${it.animal}</div>
-          <div class="dato-sub">${it.extra || "Gaceta Oficial"}</div>
+    const rachaHtml = (d.racha || []).map(it => {
+      const raImg = resolverImgFicha(it, loteria);
+      return `
+        <div class="dato-item ${it.salio ? "ficha-acertada" : ""}">
+          <img src="${raImg}" crossorigin="anonymous" onerror="this.onerror=null;this.src='logo.png';" alt="${it.animal}" />
+          <div style="min-width:0;">
+            ${it.salio ? `<span class="sello-salio">${it.salioLabel || "¡SALIÓ!"}</span>` : ""}
+            <div class="dato-num">${it.numero} - ${it.animal}</div>
+            <div class="dato-sub">${it.extra || "Gaceta Oficial"}</div>
+          </div>
         </div>
-      </div>
-    `).join("");
+      `;
+    }).join("");
 
-    const elemHtml = (d.elementos || []).map(it => `
-      <div class="dato-item ${it.salio ? "ficha-acertada" : ""}">
-        <img src="${it.img}" crossorigin="anonymous" onerror="this.onerror=null;this.src='logo.png';" alt="${it.animal}" />
-        <div style="min-width:0;">
-          ${it.salio ? `<span class="sello-salio">${it.salioLabel || "¡SALIÓ!"}</span>` : ""}
-          <div class="dato-sub">${it.elemento || "ELEMENTO"}</div>
-          <div class="dato-num">${it.numero} - ${it.animal}</div>
+    const elemHtml = (d.elementos || []).map(it => {
+      const elImg = resolverImgFicha(it, loteria);
+      return `
+        <div class="dato-item ${it.salio ? "ficha-acertada" : ""}">
+          <img src="${elImg}" crossorigin="anonymous" onerror="this.onerror=null;this.src='logo.png';" alt="${it.animal}" />
+          <div style="min-width:0;">
+            ${it.salio ? `<span class="sello-salio">${it.salioLabel || "¡SALIÓ!"}</span>` : ""}
+            <div class="dato-sub">${it.elemento || "ELEMENTO"}</div>
+            <div class="dato-num">${it.numero} - ${it.animal}</div>
+          </div>
         </div>
-      </div>
-    `).join("");
+      `;
+    }).join("");
 
     cont.innerHTML = `
       <div class="gaceta-sheet" id="hojaGacetaExport">
@@ -3338,16 +3368,16 @@ async function descargarImagenGaceta() {
     const tema = obtenerTemaVisualLoteria(gacetaActualLoteria);
 
     const urls = new Set(["logo.png"]);
-    if (d.ultimoSorteo?.img) urls.add(d.ultimoSorteo.img);
-    (d.radar || []).forEach(it => it?.img && urls.add(it.img));
-    (d.piramideFichas || []).forEach(it => it?.img && urls.add(it.img));
+    if (d.ultimoSorteo) urls.add(resolverImgFicha(d.ultimoSorteo, gacetaActualLoteria));
+    (d.radar || []).forEach(it => it && urls.add(resolverImgFicha(it, gacetaActualLoteria)));
+    (d.piramideFichas || []).forEach(it => it && urls.add(resolverImgFicha(it, gacetaActualLoteria)));
     if (d.cruz) {
-      [d.cruz.norte, d.cruz.sur, d.cruz.este, d.cruz.oeste, d.cruz.centro].forEach(it => it?.img && urls.add(it.img));
+      [d.cruz.norte, d.cruz.sur, d.cruz.este, d.cruz.oeste, d.cruz.centro].forEach(it => it && urls.add(resolverImgFicha(it, gacetaActualLoteria)));
     }
-    if (d.candado?.img) urls.add(d.candado.img);
-    (d.tripleta || []).forEach(it => it?.img && urls.add(it.img));
-    (d.racha || []).forEach(it => it?.img && urls.add(it.img));
-    (d.elementos || []).forEach(it => it?.img && urls.add(it.img));
+    if (d.candado) urls.add(resolverImgFicha(d.candado, gacetaActualLoteria));
+    (d.tripleta || []).forEach(it => it && urls.add(resolverImgFicha(it, gacetaActualLoteria)));
+    (d.racha || []).forEach(it => it && urls.add(resolverImgFicha(it, gacetaActualLoteria)));
+    (d.elementos || []).forEach(it => it && urls.add(resolverImgFicha(it, gacetaActualLoteria)));
 
     const mapaImgs = {};
     await Promise.all(Array.from(urls).map(async (u) => {
@@ -3399,7 +3429,8 @@ async function descargarImagenGaceta() {
 
     dibujarMarcoDorado(ctx, 30, 232, W - 60, 152, 22, tema.cardBg);
     const u = d.ultimoSorteo || {};
-    dibujarAvatarFicha(ctx, mapaImgs[u.img] || mapaImgs["logo.png"], 108, 308, 48, "#fbbf24");
+    const uImgUrl = resolverImgFicha(u, gacetaActualLoteria);
+    dibujarAvatarFicha(ctx, mapaImgs[uImgUrl] || mapaImgs["logo.png"], 108, 308, 48, "#fbbf24");
 
     roundRectCanvas(ctx, 172, 250, 250, 26, 13, "rgba(251,191,36,0.2)", "#fbbf24", 1.5);
     ctx.fillStyle = "#fde047";
@@ -3423,7 +3454,8 @@ async function descargarImagenGaceta() {
 
     (d.radar || []).slice(0, 3).forEach((it, idx) => {
       const cx = 735 + idx * 125;
-      dibujarAvatarFicha(ctx, mapaImgs[it.img], cx, 294, 42, it.salio ? "#ef4444" : "#fbbf24");
+      const rUrl = resolverImgFicha(it, gacetaActualLoteria);
+      dibujarAvatarFicha(ctx, mapaImgs[rUrl], cx, 294, 42, it.salio ? "#ef4444" : "#fbbf24");
       roundRectCanvas(ctx, cx - 24, 322, 48, 22, 8, "#000000", "#fbbf24", 1.5);
       ctx.fillStyle = "#fde047";
       ctx.font = "900 15px system-ui, sans-serif";
@@ -3466,8 +3498,9 @@ async function descargarImagenGaceta() {
     (d.piramideFichas || []).slice(0, 4).forEach((it, idx) => {
       const fx = 48 + idx * 121;
       const fy = 808;
+      const pUrl = resolverImgFicha(it, gacetaActualLoteria);
       roundRectCanvas(ctx, fx, fy, 113, 104, 14, "#fffbeb", it.salio ? "#ef4444" : "#f59e0b", 2.5);
-      dibujarAvatarFicha(ctx, mapaImgs[it.img], fx + 56, fy + 34, 26, "#f59e0b");
+      dibujarAvatarFicha(ctx, mapaImgs[pUrl], fx + 56, fy + 34, 26, "#f59e0b");
       ctx.fillStyle = "#111827";
       ctx.font = "900 20px system-ui, sans-serif";
       ctx.textAlign = "center";
@@ -3497,7 +3530,8 @@ async function descargarImagenGaceta() {
 
     nodosCruz.forEach(n => {
       if (!n.item) return;
-      dibujarAvatarFicha(ctx, mapaImgs[n.item.img], n.cx, n.cy, n.r, n.rey ? "#ef4444" : "#fbbf24");
+      const cUrl = resolverImgFicha(n.item, gacetaActualLoteria);
+      dibujarAvatarFicha(ctx, mapaImgs[cUrl], n.cx, n.cy, n.r, n.rey ? "#ef4444" : "#fbbf24");
       roundRectCanvas(ctx, n.cx - 48, n.cy + n.r - 12, 96, 22, 8, n.rey ? "#b91c1c" : "#111827", "#fbbf24", 1.5);
       ctx.fillStyle = "#ffffff";
       ctx.font = "900 11.5px system-ui, sans-serif";
@@ -3513,8 +3547,9 @@ async function descargarImagenGaceta() {
     ctx.textAlign = "left";
 
     if (d.candado) {
+      const caUrl = resolverImgFicha(d.candado, gacetaActualLoteria);
       roundRectCanvas(ctx, 588, 795, 438, 114, 16, "#78350f", "#fbbf24", 2.5);
-      dibujarAvatarFicha(ctx, mapaImgs[d.candado.img], 646, 852, 42, "#fbbf24");
+      dibujarAvatarFicha(ctx, mapaImgs[caUrl], 646, 852, 42, "#fbbf24");
       ctx.fillStyle = "#fde047";
       ctx.font = "900 14px system-ui, sans-serif";
       ctx.fillText("🔒 CANDADO DE LA JAULA", 704, 824);
@@ -3536,8 +3571,9 @@ async function descargarImagenGaceta() {
     (d.tripleta || []).slice(0, 3).forEach((it, idx) => {
       const tx = 310 + idx * 242;
       const ty = 972;
+      const tUrl = resolverImgFicha(it, gacetaActualLoteria);
       roundRectCanvas(ctx, tx, ty, 226, 108, 16, "#fffbeb", "#fbbf24", 2.5);
-      dibujarAvatarFicha(ctx, mapaImgs[it.img], tx + 52, ty + 54, 38, "#f59e0b");
+      dibujarAvatarFicha(ctx, mapaImgs[tUrl], tx + 52, ty + 54, 38, "#f59e0b");
       ctx.fillStyle = "#111827";
       ctx.font = "900 32px system-ui, sans-serif";
       ctx.fillText(String(it.numero || ""), tx + 102, ty + 52);
@@ -3550,8 +3586,9 @@ async function descargarImagenGaceta() {
     (d.racha || []).slice(0, 3).forEach((it, idx) => {
       const rx = 50 + idx * 332;
       const ry = 1152;
+      const raUrl = resolverImgFicha(it, gacetaActualLoteria);
       roundRectCanvas(ctx, rx, ry, 316, 102, 16, "#fffbeb", "#f59e0b", 2.5);
-      dibujarAvatarFicha(ctx, mapaImgs[it.img], rx + 50, ry + 51, 36, "#dc2626");
+      dibujarAvatarFicha(ctx, mapaImgs[raUrl], rx + 50, ry + 51, 36, "#dc2626");
       ctx.fillStyle = "#111827";
       ctx.font = "900 22px system-ui, sans-serif";
       ctx.fillText(`${it.numero} - ${String(it.animal || "").slice(0, 9)}`, rx + 98, ry + 48);
@@ -3565,6 +3602,7 @@ async function descargarImagenGaceta() {
     (d.elementos || []).slice(0, 4).forEach((it, idx) => {
       const ex = 48 + idx * 248;
       const ey = 1326;
+      const elUrl = resolverImgFicha(it, gacetaActualLoteria);
       roundRectCanvas(ctx, ex, ey, 234, 104, 16, "#fffbeb", "#fbbf24", 2.5);
       roundRectCanvas(ctx, ex + 82, ey + 8, 140, 22, 8, coloresElem[idx % 4], null, 0);
       ctx.fillStyle = "#ffffff";
@@ -3573,7 +3611,7 @@ async function descargarImagenGaceta() {
       ctx.fillText(String(it.elemento || "ELEMENTO").toUpperCase(), ex + 152, ey + 23);
       ctx.textAlign = "left";
 
-      dibujarAvatarFicha(ctx, mapaImgs[it.img], ex + 42, ey + 54, 32, coloresElem[idx % 4]);
+      dibujarAvatarFicha(ctx, mapaImgs[elUrl], ex + 42, ey + 54, 32, coloresElem[idx % 4]);
       ctx.fillStyle = "#111827";
       ctx.font = "900 21px system-ui, sans-serif";
       ctx.fillText(`${it.numero} - ${String(it.animal || "").slice(0, 8)}`, ex + 82, ey + 64);
