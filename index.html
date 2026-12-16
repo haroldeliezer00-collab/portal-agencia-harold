@@ -1339,7 +1339,7 @@
 
   .admin-grid {
     display: grid;
-    grid-template-columns: 280px 1fr;
+    grid-template-columns: 340px 1fr;
     flex: 1;
     height: calc(100dvh - 90px);
     min-height: 0;
@@ -1348,11 +1348,14 @@
     .admin-grid { grid-template-columns: 1fr; }
     .admin-grid.chat-abierto .admin-list { display: none; }
     .admin-grid:not(.chat-abierto) .chat-wrap { display: none; }
+    .admin-grid:not(.chat-abierto) .pc-empty-chat { display: none; }
   }
   .admin-list {
     background: var(--panel);
     border-right: 1px solid var(--border);
-    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
   }
   .admin-list-head {
     padding: 9px 12px;
@@ -1362,17 +1365,153 @@
     justify-content: space-between;
     align-items: center;
     gap: 6px;
+    flex-shrink: 0;
+  }
+  .admin-search-box {
+    padding: 8px 10px;
+    background: var(--panel);
+    border-bottom: 1px solid rgba(42, 57, 66, 0.55);
+    flex-shrink: 0;
+  }
+  .admin-search-input {
+    width: 100%;
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px 12px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    outline: none;
+  }
+  .admin-search-input:focus {
+    border-color: var(--green);
+  }
+  .admin-filter-pills {
+    display: flex;
+    gap: 6px;
+    padding: 6px 10px 8px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+    overflow-x: auto;
+  }
+  .admin-filter-pills::-webkit-scrollbar { display: none; }
+  .filter-pill-btn {
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .filter-pill-btn.active {
+    background: rgba(0, 168, 132, 0.18);
+    border-color: var(--green);
+    color: #25d366;
+  }
+  #adminChatList {
+    flex: 1;
+    overflow-y: auto;
+    min-height: 0;
   }
   .chat-row {
     padding: 10px 12px;
-    border-bottom: 1px solid rgba(42, 57, 66, 0.55);
+    border-bottom: 1px solid rgba(42, 57, 66, 0.45);
     cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: background .12s;
+  }
+  .chat-row:hover, .chat-row.active { background: var(--panel2); }
+  .contact-avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(245, 185, 66, 0.55);
+    object-fit: cover;
+    background: #0b141a;
+    flex-shrink: 0;
+  }
+  .contact-main {
+    min-width: 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .contact-top-line {
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 8px;
   }
-  .chat-row:hover, .chat-row.active { background: var(--panel2); }
+  .contact-name {
+    font-weight: 800;
+    font-size: 13px;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .contact-time {
+    font-size: 10px;
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+  .contact-time.unread {
+    color: #25d366;
+    font-weight: 800;
+  }
+  .contact-bottom-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+  }
+  .contact-preview {
+    font-size: 11.5px;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    flex: 1;
+  }
+  .contact-saldo-mini {
+    font-size: 10px;
+    font-weight: 800;
+    color: var(--gold);
+    background: rgba(245, 185, 66, 0.1);
+    border: 1px solid rgba(245, 185, 66, 0.3);
+    border-radius: 999px;
+    padding: 1px 6px;
+    flex-shrink: 0;
+  }
+  .pc-empty-chat {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    text-align: center;
+    background: #0b141a;
+    color: var(--muted);
+    gap: 8px;
+  }
+  .pc-empty-chat h3 {
+    color: var(--text);
+    font-size: 16px;
+    font-weight: 800;
+  }
+  .pc-empty-chat p {
+    font-size: 12.5px;
+    max-width: 340px;
+    line-height: 1.45;
+  }
   .badge-unread {
     background: #00a884;
     color: #041b15;
@@ -1676,21 +1815,36 @@
     <div id="adminPanelBox" class="admin-grid" style="display:none;">
       <div class="admin-list">
         <div class="admin-list-head">
-          <span style="font-size:12px;font-weight:900;color:var(--gold);">💬 Chats Clientes</span>
+          <span style="font-size:13px;font-weight:900;color:var(--gold);">👥 Contactos</span>
           <div style="display:flex;gap:5px;">
             <button class="pill gold" onclick="abrirModalAdminSorteo()">🎁 Sorteo</button>
             <button class="pill green" onclick="abrirHistorialPagos()">📒 Pagos</button>
           </div>
+        </div>
+        <div class="admin-search-box">
+          <input
+            type="search"
+            id="inpBuscarContactoAdmin"
+            class="admin-search-input"
+            placeholder="🔍 Buscar contacto, teléfono o cédula..."
+            autocomplete="off"
+            oninput="renderListaContactosAdmin()"
+          />
+        </div>
+        <div class="admin-filter-pills">
+          <button class="filter-pill-btn active" onclick="setFiltroContactosAdmin('todos', this)">Todos</button>
+          <button class="filter-pill-btn" onclick="setFiltroContactosAdmin('noleidos', this)">No leídos</button>
+          <button class="filter-pill-btn" onclick="setFiltroContactosAdmin('saldo', this)">Con saldo</button>
         </div>
         <div id="adminChatList"></div>
       </div>
       <div class="chat-wrap">
         <div class="wa-chat-topbar">
           <div class="wa-user-info">
-            <button class="pill" style="padding:4px 8px;" onclick="volverListaAdmin()" title="Volver a chats">←</button>
+            <button class="pill" style="padding:4px 8px;" onclick="volverListaAdmin()" title="Volver a contactos">←</button>
             <img src="logo.png" class="wa-avatar" alt="Cliente" />
             <div class="wa-name-col">
-              <strong id="lblAdminActiveChat">Selecciona un cliente</strong>
+              <strong id="lblAdminActiveChat">Selecciona un contacto</strong>
               <small id="lblAdminSubChat">Taquilla Administrador</small>
             </div>
           </div>
@@ -1710,7 +1864,13 @@
           <button onclick="accionFinanciera('cashea_sumar')">+ Promo</button>
           <button onclick="accionFinanciera('enviar_estado')">📊 Estado</button>
         </div>
-        <div id="adminMessages" class="messages-area"></div>
+        <div id="adminMessages" class="messages-area">
+          <div class="pc-empty-chat">
+            <div style="font-size:44px;">💬</div>
+            <h3>Centro de Apuestas Harold José</h3>
+            <p>Selecciona un contacto en la columna izquierda para ver su chat, saldo y comprobantes.</p>
+          </div>
+        </div>
         <div class="chat-input-bar">
           <input type="text" id="txtAdminMsg" placeholder="Escribe respuesta..." autocomplete="off" onkeydown="if(event.key==='Enter') enviarMensajeAdmin()" />
           <button class="icon-btn send" onclick="enviarMensajeAdmin()">➤</button>
@@ -1929,6 +2089,9 @@ let deferredInstallPrompt = null;
 let toastTimer = null;
 let audioCtxGlobal = null;
 let swRegistration = null;
+
+let contactosAdminCache = [];
+let filtroContactosAdminActual = "todos";
 
 function parsearComprobanteTexto(textoRaw) {
   const texto = String(textoRaw || "").replace(/\s+/g, " ").trim();
@@ -3854,6 +4017,8 @@ async function entrarAdmin() {
 function cerrarSesion() {
   localStorage.removeItem("hj_session");
   clearInterval(pollTimer);
+  activeAdminChatId = null;
+  contactosAdminCache = [];
   ultimoConteoCliente = -1;
   ultimoConteoAdmin = -1;
   ultimoTotalSinLeerAdmin = -1;
@@ -4067,42 +4232,98 @@ let activeAdminChatId = null;
 function volverListaAdmin() {
   activeAdminChatId = null;
   document.getElementById("adminPanelBox")?.classList.remove("chat-abierto");
+  renderListaContactosAdmin();
+}
+
+function setFiltroContactosAdmin(filtro, btn) {
+  filtroContactosAdminActual = filtro;
+  document.querySelectorAll(".admin-filter-pills .filter-pill-btn").forEach(b => b.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+  renderListaContactosAdmin();
+}
+
+function renderListaContactosAdmin() {
+  const list = document.getElementById("adminChatList");
+  if (!list) return;
+
+  const q = (document.getElementById("inpBuscarContactoAdmin")?.value || "").toLowerCase().trim();
+
+  const filtrados = (contactosAdminCache || []).filter(c => {
+    const sinLeer = Number(c.sinLeerCount || (c.sinLeer ? 1 : 0)) > 0;
+    const saldoDisp = Number(c.disponible ?? c.finanzas?.disponible ?? 0);
+    const saldoPromo = Number(c.cashea ?? c.finanzas?.cashea ?? 0);
+
+    if (filtroContactosAdminActual === "noleidos" && !sinLeer) return false;
+    if (filtroContactosAdminActual === "saldo" && (saldoDisp <= 0 && saldoPromo <= 0)) return false;
+
+    if (!q) return true;
+    const hay = `${c.nombre || ""} ${c.telefono || ""} ${c.cedula || ""} ${c.ultimoMsg || ""}`.toLowerCase();
+    return hay.includes(q);
+  });
+
+  if (filtrados.length === 0) {
+    list.innerHTML = `
+      <div style="padding:24px 14px;text-align:center;color:var(--muted);font-size:12.5px;">
+        No se encontraron contactos con ese filtro.
+      </div>
+    `;
+    return;
+  }
+
+  list.innerHTML = filtrados.map(c => {
+    const unreadNum = Number(c.sinLeerCount || (c.sinLeer ? 1 : 0));
+    const saldoDisp = Number(c.disponible ?? c.finanzas?.disponible ?? 0);
+    const saldoTag = saldoDisp !== 0
+      ? `<span class="contact-saldo-mini ${saldoDisp < 0 ? "saldo-negativo-txt" : ""}">${saldoDisp.toFixed(0)} Bs</span>`
+      : "";
+
+    return `
+      <div class="chat-row ${c.chatId === activeAdminChatId ? "active" : ""}" onclick="abrirChatAdmin('${c.chatId}', true)">
+        <img src="logo.png" class="contact-avatar" alt="${c.nombre || "Cliente"}" />
+        <div class="contact-main">
+          <div class="contact-top-line">
+            <span class="contact-name">${c.nombre || c.telefono || "Cliente"} ${c.elegibleBono ? "🎁" : ""}</span>
+            <span class="contact-time ${unreadNum > 0 ? "unread" : ""}">${c.hora || ""}</span>
+          </div>
+          <div class="contact-bottom-line">
+            <span class="contact-preview">${c.ultimoMsg || c.telefono || ""}</span>
+            ${saldoTag}
+            ${unreadNum > 0 ? `<span class="badge-unread">${unreadNum}</span>` : ""}
+          </div>
+        </div>
+      </div>
+    `;
+  }).join("");
 }
 
 async function cargarListaChatsAdmin() {
   const ses = JSON.parse(localStorage.getItem("hj_session") || "null");
   if (!ses || ses.role !== "admin") return;
-  const r = await fetch(`${API_BASE}/chat/list`, { headers: { "X-Admin-Key": ses.adminKey } });
-  const d = await r.json();
-  if (!d.ok) return;
+  try {
+    const r = await fetch(`${API_BASE}/chat/list`, { headers: { "X-Admin-Key": ses.adminKey } });
+    const d = await r.json();
+    if (!d.ok) return;
 
-  let totalSinLeer = 0;
-  let chatConNuevo = null;
-  (d.chats || []).forEach(c => {
-    if (c.sinLeer) {
-      totalSinLeer += Number(c.sinLeerCount || 1);
-      if (!chatConNuevo) chatConNuevo = c;
+    let totalSinLeer = 0;
+    let chatConNuevo = null;
+    (d.chats || []).forEach(c => {
+      if (c.sinLeer) {
+        totalSinLeer += Number(c.sinLeerCount || 1);
+        if (!chatConNuevo) chatConNuevo = c;
+      }
+    });
+    actualizarBadgeIconoApp(totalSinLeer);
+
+    if (ultimoTotalSinLeerAdmin !== -1 && totalSinLeer > ultimoTotalSinLeerAdmin && chatConNuevo) {
+      notificarMensajeChat(`📩 ${chatConNuevo.nombre}`, (chatConNuevo.ultimoMsg || "Nuevo mensaje").slice(0, 80), true, totalSinLeer);
     }
-  });
-  actualizarBadgeIconoApp(totalSinLeer);
+    ultimoTotalSinLeerAdmin = totalSinLeer;
 
-  if (ultimoTotalSinLeerAdmin !== -1 && totalSinLeer > ultimoTotalSinLeerAdmin && chatConNuevo) {
-    notificarMensajeChat(`📩 ${chatConNuevo.nombre}`, (chatConNuevo.ultimoMsg || "Nuevo mensaje").slice(0, 80), true, totalSinLeer);
-  }
-  ultimoTotalSinLeerAdmin = totalSinLeer;
+    contactosAdminCache = Array.isArray(d.chats) ? d.chats : [];
+    renderListaContactosAdmin();
 
-  const list = document.getElementById("adminChatList");
-  list.innerHTML = d.chats.map(c => `
-    <div class="chat-row ${c.chatId === activeAdminChatId ? "active" : ""}" onclick="abrirChatAdmin('${c.chatId}', true)">
-      <div style="min-width:0;flex:1;">
-        <div style="font-weight:800;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${c.nombre} ${c.elegibleBono ? "🎁" : ""}</div>
-        <div style="font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${c.ultimoMsg}</div>
-      </div>
-      ${c.sinLeer ? `<span class="badge-unread">${c.sinLeerCount}</span>` : `<span style="font-size:10px;color:var(--muted);flex-shrink:0;">${c.hora}</span>`}
-    </div>
-  `).join("");
-
-  if (activeAdminChatId) abrirChatAdmin(activeAdminChatId, false);
+    if (activeAdminChatId) abrirChatAdmin(activeAdminChatId, false);
+  } catch (e) {}
 }
 
 function resolverAnalisisPagoMensaje(m, esTicket) {
@@ -4129,6 +4350,7 @@ async function abrirChatAdmin(chatId, forzarBajar = true) {
   const cambioDeChat = activeAdminChatId !== chatId;
   activeAdminChatId = chatId;
   document.getElementById("adminPanelBox")?.classList.add("chat-abierto");
+  renderListaContactosAdmin();
 
   const r = await fetch(`${API_BASE}/chat/history?chatId=${encodeURIComponent(chatId)}&viewer=admin`, {
     headers: { "X-Admin-Key": ses.adminKey }
@@ -4313,7 +4535,13 @@ async function borrarChatActual() {
   });
   volverListaAdmin();
   document.getElementById("adminFinBar").style.display = "none";
-  document.getElementById("adminMessages").innerHTML = "";
+  document.getElementById("adminMessages").innerHTML = `
+    <div class="pc-empty-chat">
+      <div style="font-size:44px;">💬</div>
+      <h3>Centro de Apuestas Harold José</h3>
+      <p>Selecciona un contacto en la columna izquierda para revisar su saldo, auditar comprobantes o responder su jugada.</p>
+    </div>
+  `;
   cargarListaChatsAdmin();
 }
 
@@ -4379,3 +4607,4 @@ window.addEventListener("DOMContentLoaded", () => {
 </script>
 </body>
 </html>
+```[cite: 24]
