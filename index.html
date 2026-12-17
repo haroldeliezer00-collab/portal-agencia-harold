@@ -484,6 +484,73 @@
   @media (min-width: 720px) {
     .animalitos-board { grid-template-columns: repeat(6, 1fr); }
   }
+
+  /* TABLA DE RIFA 00-99 / 000-999 ESTILO CARTÓN */
+  .rifa-board {
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    gap: 6px;
+    margin-top: 12px;
+  }
+  @media (max-width: 640px) {
+    .rifa-board {
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+  }
+  .rifa-tile {
+    background: #101c24;
+    border: 1.5px solid #253642;
+    border-radius: 10px;
+    padding: 10px 4px;
+    text-align: center;
+    cursor: pointer;
+    position: relative;
+    transition: transform .12s, border-color .12s, box-shadow .12s;
+    user-select: none;
+  }
+  .rifa-tile:hover:not(.ocupado) {
+    border-color: #22c55e;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 12px rgba(34, 197, 94, 0.22);
+  }
+  .rifa-tile-num {
+    font-size: 16px;
+    font-weight: 900;
+    color: #ffffff;
+    line-height: 1.1;
+  }
+  .rifa-tile-tag {
+    display: inline-block;
+    margin-top: 4px;
+    font-size: 8.5px;
+    font-weight: 900;
+    color: #22c55e;
+    letter-spacing: .3px;
+  }
+  .rifa-tile.ocupado {
+    background: linear-gradient(145deg, rgba(127, 29, 29, 0.45), #0b1217);
+    border-color: rgba(239, 68, 68, 0.55);
+    cursor: not-allowed;
+    opacity: 0.72;
+  }
+  .rifa-tile.ocupado .rifa-tile-num {
+    color: #fca5a5;
+  }
+  .rifa-tile.ocupado .rifa-tile-tag {
+    background: rgba(239, 68, 68, 0.22);
+    border: 1px solid rgba(239, 68, 68, 0.55);
+    color: #fca5a5;
+    padding: 1px 5px;
+    border-radius: 5px;
+  }
+  .rifa-tile-crown {
+    position: absolute;
+    top: -6px;
+    right: -4px;
+    font-size: 11px;
+  }
+
   .ani-tile {
     background: #101c24;
     border: 1.5px solid #253642;
@@ -1227,7 +1294,7 @@
     border: 1.5px solid #ef4444;
     opacity: 0.92;
   }
-  .msg-txt { display: block; }
+  .msg-txt { display: block; white-space: pre-wrap; }
   .msg-link {
     color: #38bdf8;
     font-weight: 800;
@@ -1793,14 +1860,14 @@
       </div>
 
       <div>
-        <div class="field-label-row"><label>Animalito que vas a elegir</label><span>Solo disponibles</span></div>
+        <div class="field-label-row"><label id="lblSorteoSeleccionModal">Animalito que vas a elegir</label><span>Solo disponibles</span></div>
         <div class="input-icon-box" style="margin-bottom:0;">
-          <span>🦁</span>
+          <span id="icoSorteoSeleccionModal">🦁</span>
           <select id="selSorteoAnimalito"></select>
         </div>
       </div>
 
-      <button class="btn-direct-chat" style="background:linear-gradient(90deg,#16a34a,#22c55e);color:#041b15;margin-top:4px;" onclick="enviarVotoSorteo()">✅ CONFIRMAR MI ANIMALITO</button>
+      <button class="btn-direct-chat" id="btnConfirmarParticipacionSorteo" style="background:linear-gradient(90deg,#16a34a,#22c55e);color:#041b15;margin-top:4px;" onclick="enviarVotoSorteo()">✅ CONFIRMAR MI SELECCIÓN</button>
     </div>
   </div>
 </div>
@@ -2045,6 +2112,24 @@ let swRegistration = null;
 let mensajesPendientesCliente = [];
 let mensajesPendientesAdmin = {};
 
+function esSorteoRifa(s) {
+  if (!s) return false;
+  if (s.tipoSorteo === "rifa") return true;
+  const lotNom = String(s.loteria || "").toUpperCase();
+  return LOTERIAS_TRIPLES_TERMINALES.some(x => x.toUpperCase() === lotNom);
+}
+
+function generarNumerosRifa(rango = "00-99") {
+  const esTresDig = String(rango || "").includes("999");
+  const total = esTresDig ? 1000 : 100;
+  const padLen = esTresDig ? 3 : 2;
+  const arr = [];
+  for (let i = 0; i < total; i++) {
+    arr.push(String(i).padStart(padLen, "0"));
+  }
+  return arr;
+}
+
 function resolverImgFicha(item, loteriaNombre = "") {
   if (item && item.img && item.img !== "logo.png") return item.img;
   const num = String(item?.numero || "").trim();
@@ -2103,23 +2188,13 @@ function parsearComprobanteTexto(textoRaw) {
 }
 
 function agruparJugadasEnLineas(jugadasRaw, porLinea = 2) {
-  let t = String(jugadasRaw || "")
-    .replace(/[|;]+/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
+  let t = String(jugadasRaw || "").trim();
   if (!t) return "";
 
-  const tokensConMonto = t.match(/(?:[A-ZÁÉÍÓÚÑ0-9#-]+\s+){0,3}(?:00|[0-3]?\d)\s*(?:x|@|\$|bs\.?|a\s+|de\s+|por\s+|con\s+)?\s*[\d.,]+/gi);
-  if (tokensConMonto && tokensConMonto.length >= 2) {
-    const cleanTokens = tokensConMonto.map(x => x.trim().replace(/^[,.\-\s]+|[,.\-\s]+$/g, "")).filter(Boolean);
-    const lines = [];
-    for (let i = 0; i < cleanTokens.length; i += porLinea) {
-      lines.push("  " + cleanTokens.slice(i, i + porLinea).join("  |  "));
-    }
-    return lines.join("\n");
-  }
+  if (/\r?\n/.test(t)) return t;
 
-  const piezas = t.split(/\s*,\s*/).map(p => p.trim()).filter(Boolean);
+  t = t.replace(/[|;]+/g, "  ").replace(/\s{2,}/g, "  ").trim();
+  const piezas = t.split(/\s{2,}|\s*,\s*/).map(p => p.trim()).filter(Boolean);
   if (piezas.length >= 2) {
     const lines = [];
     for (let i = 0; i < piezas.length; i += porLinea) {
@@ -2127,37 +2202,14 @@ function agruparJugadasEnLineas(jugadasRaw, porLinea = 2) {
     }
     return lines.join("\n");
   }
-
   return "  " + t;
 }
 
 function formatearJugadaLibreEntendible(raw) {
   let s = String(raw || "").trim();
   if (!s) return "";
-
-  s = s
-    .replace(/\s+(?=(?:LOTTO\s+ACTIVO|LA\s+GRANJITA|GUACA\s+ACTIVA|MEGA\s+GUACA|GUACHARO\s+ACTIVO|GUÁCHARO\s+ACTIVO|EL\s+GUACHARITO|RULETA\s+ROYAL|SELVA\s+PLUS|GRANJA\s+MILLONARIA|CONDOR\s+GANA|CENTENA\s+ANIMAL|CENTENA\s+PLUS|RULETA\s+ACTIVA|LOTTO\s+CHAIMA|CAZALOTON|CHANCE\s+ANIMAL|LA\s+RICACHONA|TROPIGANA|FRUITAGANA|GRANJITA\s+PLUS|GRANJAZO|PANDA\s+PLUS|MEGA\s+ANIMAL|MONJE\s+MILLONARIO|LOTTO\s+GATO|GATAZO|ZOOLOGICO\s+ACTIVO|LOTOANIMALITO|LOTTO\s+PANTERA|LOTTO\s+REAL|LOTTO\s+LA\s+QUINTA|RULETON|LOTTOMAX|CALAMAR|TRIPLETA|DUPLETA|POLLA|BINGO|JUGADA|SORTEO|HORA|MONTO|TOTAL)\b)/gi, "\n")
-    .replace(/([A-ZÁÉÍÓÚÑ]{3,}(?:\s+[A-ZÁÉÍÓÚÑ]{2,}){0,2})\s*:\s*/gi, "\n*$1:*\n");
-
-  const lineas = s.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-  const salida = [];
-
-  for (const line of lineas) {
-    if (/^\*[^*]+\*:$/.test(line)) {
-      salida.push(line);
-      continue;
-    }
-    const tieneMultiples = (line.match(/(?:00|[0-3]?\d|\d{2,4})\s*(?:x|@|\$|bs\.?|a\s+|por\s+|con\s+)?\s*[\d.,]+/gi) || []).length >= 2 ||
-      (line.match(/,/g) || []).length >= 2;
-
-    if (tieneMultiples) {
-      salida.push(agruparJugadasEnLineas(line, 2));
-    } else {
-      salida.push(line);
-    }
-  }
-
-  return salida.join("\n").replace(/\n{3,}/g, "\n\n").trim();
+  if (/\r?\n/.test(s)) return s;
+  return s.replace(/\s{2,}/g, "\n").trim();
 }
 
 function esMensajeJugadaOTicket(texto, imagen = "") {
@@ -2188,8 +2240,14 @@ function esMensajeJugadaOTicket(texto, imagen = "") {
 }
 
 function ordenarTextoTicket(raw) {
-  let s = String(raw || "").trim();
+  let s = String(raw || "").replace(/\r\n/g, "\n").trim();
   if (!s) return "";
+
+  // Si el mensaje ya viene formateado con saltos de línea (como desde WhatsApp),
+  // se respeta intacto sin recortar ni mover nada.
+  if (s.includes("\n")) {
+    return s;
+  }
 
   if (/TICKET\s+POLLA|SUPER\s+POLLA/i.test(s)) {
     s = s.replace(/\s+(?=#\d{5,}\s*:)/g, "\n");
@@ -2214,40 +2272,25 @@ function ordenarTextoTicket(raw) {
     return s.replace(/\n{3,}/g, "\n\n").trim();
   }
 
-  if (/\bSN\s*:\s*\d+/i.test(s) && /\bTN\s*:\s*#?\d+/i.test(s)) {
-    s = s
-      .replace(/\*+/g, "")
-      .replace(/(AG\s+HAROLD\s+JOSE\s+\d+)\s+(AG\s+HAROLD\s+JOSE\s+\d+)/i, "$1\n$2")
-      .replace(/(AG\s+HAROLD\s+JOSE\s+\d+)\s+(Fecha\s*:)/i, "$1\n$2")
-      .replace(/(Fecha\s*:[^\n]+?Hora\s*:[^\s]+)\s+(SN\s*:)/i, "$1\n$2")
-      .replace(/(SN\s*:[^\n]+?NJ\s*:\s*\d+)\s*={3,}\s*([A-Za-zÁÉÍÓÚÑ\s]+?\s+\d{1,2}(?::\d{2})?\s*(?:Am|Pm|AM|PM)?)\s+(.+?)\s*={3,}/i, (_, cab, lotHora, jugadas) => {
-        const jugLimpias = agruparJugadasEnLineas(jugadas, 2);
-        return `${cab}\n====================================\n  ${lotHora.trim()}\n${jugLimpias}\n====================================`;
-      })
-      .replace(/={3,}\s*(Total\s*:\s*Bs\.?\s*[\d.,]+)\s*={3,}/i, "====================================\n  $1\n====================================")
-      .replace(/(Total\s*:\s*Bs\.?\s*[\d.,]+)\s+(TrioActivo[^\n]*)/i, "$1\n====================================\n$2");
-    return s.replace(/\n{3,}/g, "\n\n").trim();
-  }
-
   if (/\bSERIAL\s*:/i.test(s) && /\bPIN\s*:/i.test(s)) {
     s = s
-      .replace(/[`“”"]+/g, "")
       .replace(/^(AG\s+HAROLD)\s+(\d{2}\/\d{2}\/\d{2,4},\s*\d{1,2}:\d{2}(?::\d{2})?\s*(?:a\.\s*m\.|p\.\s*m\.|AM|PM)?)\s+/i, "$1\n$2\n")
       .replace(/\s+(SERIAL\s*:)/i, "\n$1")
       .replace(/\s+(PIN\s*:)/i, "\n$1")
       .replace(/\s+(JUGADAS\s*:)/i, "\n$1")
       .replace(/(JUGADAS\s*:\s*\d+)\s+(TICKET\s*-\s*CADUCA\s+\d+\s+DIAS)/i, "$1\n$2")
       .replace(/(TICKET\s*-\s*CADUCA\s+\d+\s+DIAS)\s+/i, "$1\n")
-      .replace(/\s+(TOTAL\s*:\s*[\d.,]+\s*Bs\.?)/i, "\n$1\n");
+      .replace(/\s+(TOTAL\s*:\s*[\d.,]+\s*Bs\.?)/i, "\n$1")
+      .replace(/\s+(Ver\s+Ticket\s+Digital\s*:)/i, "\n$1");
     return s.replace(/\n{3,}/g, "\n\n").trim();
   }
 
-  if (/\bLottoInternacional\b/i.test(s) || /\bCADUCA\b/i.test(s)) {
+  if (/\bLottoInternacional\b/i.test(s) || (/\bSN\s*:\s*\d+/i.test(s) && /\bTN\s*:\s*#?\d+/i.test(s))) {
     s = s
-      .replace(/\s+(Fecha:\s*\d{2}\/\d{2}\/\d{4})/gi, "\n$1")
-      .replace(/\s+(SN:\s*\d+)/gi, "\n$1")
-      .replace(/\s+(-{4,})\s*/g, "\n$1\n")
-      .replace(/\s+(Total:\s*Bs\.?\s*[\d.,]+)/gi, "\n$1\n")
+      .replace(/\s+(Fecha\s*:\s*\d{2}\/\d{2}\/\d{4})/gi, "\n$1")
+      .replace(/\s+(SN\s*:\s*\d+)/gi, "\n$1")
+      .replace(/\s+(={4,}|-{4,})\s*/g, "\n$1\n")
+      .replace(/\s+(Total\s*:\s*Bs\.?\s*[\d.,]+)/gi, "\n$1\n")
       .replace(/\s+(TrioActivo[^\n]*)/gi, "\n$1")
       .replace(/\s+(Triple\s+x\d+[^\n]*)/gi, "\n$1")
       .replace(/\s+(3\s+MIN\s+PARA\s+VERIFICAR[^\n]*)/gi, "\n$1")
@@ -2950,7 +2993,7 @@ async function cargarEstadoSorteo() {
     const premioFmt = Number(sorteoActivoData.premioTotal || 0).toLocaleString("es-VE", { minimumFractionDigits: 2 });
     if (banner && !sorteoActivoData.votosCerrados && !document.body.classList.contains("en-chat-activo")) {
       document.getElementById("floatSorteoTitulo").textContent = `¡${sorteoActivoData.titulo}!`;
-      document.getElementById("floatSorteoSub").textContent = `${sorteoActivoData.loteria} (${sorteoActivoData.horaSorteoLabel}) • Bolsa Bs. ${premioFmt}`;
+      document.getElementById("floatSorteoSub").textContent = `${sorteoActivoData.loteria} (${sorteoActivoData.horaSorteoLabel}) • ${sorteoActivoData.premioDescripcion ? sorteoActivoData.premioDescripcion : `Bolsa Bs. ${premioFmt}`}`;
       banner.style.display = "flex";
     } else if (banner) {
       banner.style.display = "none";
@@ -2973,7 +3016,7 @@ function renderVistaSorteoCliente() {
         <div style="font-size:42px;margin-bottom:10px;">🎁</div>
         <h3 style="color:var(--gold);font-size:17px;font-weight:900;">Sin Sorteos Especiales Activos Ahora</h3>
         <p style="color:var(--muted);font-size:13px;max-width:420px;margin:8px auto 16px;line-height:1.45;">
-          Cuando activemos un sorteo gratis en taquilla, aparecerá aquí la ruleta completa de la lotería seleccionada para que elijas tu animalito y ganes saldo al instante.
+          Cuando activemos un sorteo gratis o rifa en taquilla, aparecerá aquí el tablero completo para que elijas tu número o animalito y ganes al instante.
         </p>
         <button class="pill green" onclick="switchTab('jugar', document.querySelectorAll('nav.tabs button')[4])">💬 Ir a Jugar en Taquilla</button>
       </div>
@@ -2982,13 +3025,13 @@ function renderVistaSorteoCliente() {
   }
 
   const s = sorteoActivoData;
-  const catalogoRuleta = obtenerCatalogoActivoSorteo(s);
+  const esRifa = esSorteoRifa(s);
   const premioFmt = Number(s.premioTotal || 0).toLocaleString("es-VE", { minimumFractionDigits: 2 });
   const tipoTxt = s.tipoPremio === "retirable" ? "Saldo Retirable" : "Saldo Promo / Bot";
 
   const salidosSet = new Set((s.salidosHoy || []).map(x => String(x.numero).trim()));
   const lotLocal = loteriasData.find(l => l.nombre.toUpperCase() === String(s.loteria).toUpperCase());
-  if (lotLocal && Array.isArray(lotLocal.sorteos)) {
+  if (!esRifa && lotLocal && Array.isArray(lotLocal.sorteos)) {
     lotLocal.sorteos.forEach(item => {
       if (item.numero && item.numero !== "--" && item.animal !== "PENDIENTE") {
         salidosSet.add(String(item.numero).trim());
@@ -2998,7 +3041,8 @@ function renderVistaSorteoCliente() {
 
   const conteoVotos = {};
   (s.participantes || []).forEach(p => {
-    conteoVotos[p.numero] = (conteoVotos[p.numero] || 0) + 1;
+    const keyNum = String(p.numero).trim();
+    conteoVotos[keyNum] = (conteoVotos[keyNum] || 0) + 1;
   });
 
   const ses = JSON.parse(localStorage.getItem("hj_session") || "null");
@@ -3012,7 +3056,7 @@ function renderVistaSorteoCliente() {
       const tocaFmt = Number(s.premioPorGanador || 0).toLocaleString("es-VE", { minimumFractionDigits: 2 });
       ganadorBannerHtml = `
         <div style="margin-top:12px;background:rgba(34,197,94,.16);border:1.5px solid #22c55e;border-radius:12px;padding:11px 12px;">
-          <div style="font-size:12px;font-weight:900;color:#4ade80;">🏆 RESULTADO OFICIAL (${s.horaSorteoLabel}): ${rObj.numero} - ${rObj.animal}</div>
+          <div style="font-size:12px;font-weight:900;color:#4ade80;">🏆 RESULTADO OFICIAL (${s.horaSorteoLabel}): ${rObj.numero}${esRifa ? "" : ` - ${rObj.animal}`}</div>
           <div style="font-size:12.5px;color:#fff;margin-top:4px;">
             ¡Tenemos <strong>${gList.length} ganador(es)</strong>! A cada uno le corresponde <strong>Bs. ${tocaFmt}</strong>:
           </div>
@@ -3023,34 +3067,66 @@ function renderVistaSorteoCliente() {
       `;
     } else {
       ganadorBannerHtml = `
-        <div style="margin-top:12px;background:rgba(245,158,11,.14);border:1px solid #f59e0b;border-radius:12px;padding:10px 12px;font-size:12px;color:#fde047;">
-          🕒 Resultado oficial de las <strong>${s.horaSorteoLabel}</strong>: <strong>${rObj.numero} - ${rObj.animal}</strong>. Nadie eligió este animalito en esta ronda.
+        <div style="margin-top:12px;background:rgba(245,158,11,.14);border:1px solid #f59e0b;border-radius:10px;padding:10px 12px;font-size:12px;color:#fde047;">
+          🕒 Resultado oficial de las <strong>${s.horaSorteoLabel}</strong>: <strong>${rObj.numero}${esRifa ? "" : ` - ${rObj.animal}`}</strong>. Nadie eligió este ${esRifa ? "número" : "animalito"} en esta ronda.
         </div>
       `;
     }
   }
 
-  const tilesHtml = catalogoRuleta.map(a => {
-    const yaSalio = salidosSet.has(a.numero);
-    const votos = conteoVotos[a.numero] || 0;
-    const clickAttr = (!yaSalio && !s.votosCerrados) ? `onclick="abrirModalParticiparSorteo('${a.numero}')"` : "";
-    return `
-      <div class="ani-tile ${yaSalio ? "salio" : ""}" ${clickAttr}>
-        ${votos > 0 ? `<span class="ani-tile-votes">${votos} 👤</span>` : ""}
-        <img src="${a.img}" loading="lazy" onerror="this.onerror=null;this.src='logo.png';" alt="${a.animal}" />
-        <div class="ani-tile-num">${a.numero}</div>
-        <div class="ani-tile-name">${a.animal}</div>
-        <div class="ani-tile-tag">${yaSalio ? "✖ YA SALIÓ" : "DISPONIBLE"}</div>
+  let boardHtml = "";
+  let totalFichasTxt = "";
+  if (esRifa) {
+    const numerosRifa = generarNumerosRifa(s.rangoRifa || "00-99");
+    totalFichasTxt = `${numerosRifa.length} números`;
+    const tilesRifa = numerosRifa.map(num => {
+      const ocupado = (conteoVotos[num] || 0) > 0;
+      const clickAttr = (!ocupado && !s.votosCerrados) ? `onclick="abrirModalParticiparSorteo('${num}')"` : "";
+      return `
+        <div class="rifa-tile ${ocupado ? "ocupado" : ""}" ${clickAttr}>
+          ${ocupado ? `<span class="rifa-tile-crown">👑</span>` : ""}
+          <div class="rifa-tile-num">${num}</div>
+          <div class="rifa-tile-tag">${ocupado ? "OCUPADO" : "LIBRE"}</div>
+        </div>
+      `;
+    }).join("");
+    boardHtml = `
+      <div style="font-size:12.5px;color:var(--text);font-weight:700;margin-bottom:4px;">
+        🎟️ Toca un número <strong>LIBRE</strong> de la tabla para participar (1 número por teléfono registrado):
       </div>
+      <div class="rifa-board">${tilesRifa}</div>
     `;
-  }).join("");
+  } else {
+    const catalogoRuleta = obtenerCatalogoActivoSorteo(s);
+    totalFichasTxt = `${catalogoRuleta.length} fichas`;
+    const tilesHtml = catalogoRuleta.map(a => {
+      const yaSalio = salidosSet.has(a.numero);
+      const votos = conteoVotos[a.numero] || 0;
+      const clickAttr = (!yaSalio && !s.votosCerrados) ? `onclick="abrirModalParticiparSorteo('${a.numero}')"` : "";
+      return `
+        <div class="ani-tile ${yaSalio ? "salio" : ""}" ${clickAttr}>
+          ${votos > 0 ? `<span class="ani-tile-votes">${votos} 👤</span>` : ""}
+          <img src="${a.img}" loading="lazy" onerror="this.onerror=null;this.src='logo.png';" alt="${a.animal}" />
+          <div class="ani-tile-num">${a.numero}</div>
+          <div class="ani-tile-name">${a.animal}</div>
+          <div class="ani-tile-tag">${yaSalio ? "✖ YA SALIÓ" : "DISPONIBLE"}</div>
+        </div>
+      `;
+    }).join("");
+    boardHtml = `
+      <div style="font-size:12.5px;color:var(--text);font-weight:700;margin-bottom:4px;">
+        🎯 Toca un animalito <strong>DISPONIBLE</strong> para participar (1 solo voto por teléfono registrado):
+      </div>
+      <div class="animalitos-board">${tilesHtml}</div>
+    `;
+  }
 
   cont.innerHTML = `
     <div class="sorteo-hero-card">
       <div class="sorteo-hero-top">
         <div>
           <div style="font-size:11px;font-weight:900;color:var(--gold);text-transform:uppercase;">📣 ${s.titulo}</div>
-          <div class="sorteo-lot-pill">🎰 ${s.loteria} (${catalogoRuleta.length} fichas) • 🕒 SORTEO ${s.horaSorteoLabel}</div>
+          <div class="sorteo-lot-pill">🎰 ${s.loteria} (${totalFichasTxt}) • 🕒 SORTEO ${s.horaSorteoLabel}</div>
         </div>
         <span class="sorteo-status-badge ${s.votosCerrados ? "closed" : ""}">${s.votosCerrados ? "🔒 VOTACIONES CERRADAS" : "🟢 ACTIVA"}</span>
       </div>
@@ -3061,22 +3137,19 @@ function renderVistaSorteoCliente() {
           <div class="sorteo-premio-val">${s.premioDescripcion ? s.premioDescripcion : `Bs. ${premioFmt}`}</div>
           <div style="font-size:11px;color:#93c5fd;margin-top:2px;">⏳ Cierre de votos: <strong>${s.horaCierreLabel}</strong> • 👥 Participantes: <strong>${s.totalParticipantes}</strong></div>
         </div>
-        ${!s.votosCerrados ? `<button class="btn-participar-pill" onclick="abrirModalParticiparSorteo()">🎯 ELEGIR MI ANIMALITO</button>` : ""}
+        ${!s.votosCerrados ? `<button class="btn-participar-pill" onclick="abrirModalParticiparSorteo()">${esRifa ? "🎟️ ELEGIR MI NÚMERO" : "🎯 ELEGIR MI ANIMALITO"}</button>` : ""}
       </div>
 
       ${miVoto ? `
         <div style="margin-top:10px;background:rgba(37,99,235,.2);border:1px solid #60a5fa;border-radius:10px;padding:8px 11px;font-size:12px;color:#bfdbfe;">
-          ✅ <strong>Tu participación registrada:</strong> Elegiste el <strong>${miVoto.numero} - ${miVoto.animal}</strong> (${miVoto.nombre}).
+          ✅ <strong>Tu participación registrada:</strong> Elegiste el <strong>${miVoto.numero}${esRifa ? "" : ` - ${miVoto.animal}`}</strong> (${miVoto.nombre}).
         </div>
       ` : ""}
 
       ${ganadorBannerHtml}
     </div>
 
-    <div style="font-size:12.5px;color:var(--text);font-weight:700;margin-bottom:4px;">
-      🎯 Toca un animalito <strong>DISPONIBLE</strong> para participar (1 solo voto por teléfono registrado):
-    </div>
-    <div class="animalitos-board">${tilesHtml}</div>
+    ${boardHtml}
   `;
 }
 
@@ -3085,21 +3158,38 @@ function abrirModalParticiparSorteo(numPreseleccionado = "") {
   if (sorteoActivoData.votosCerrados) return alert("Las votaciones para este sorteo ya cerraron.");
 
   const s = sorteoActivoData;
-  const catalogoRuleta = obtenerCatalogoActivoSorteo(s);
-  const salidosSet = new Set((s.salidosHoy || []).map(x => String(x.numero).trim()));
-  const lotLocal = loteriasData.find(l => l.nombre.toUpperCase() === String(s.loteria).toUpperCase());
-  if (lotLocal && Array.isArray(lotLocal.sorteos)) {
-    lotLocal.sorteos.forEach(item => {
-      if (item.numero && item.numero !== "--" && item.animal !== "PENDIENTE") {
-        salidosSet.add(String(item.numero).trim());
-      }
-    });
-  }
-
-  const disponibles = catalogoRuleta.filter(a => !salidosSet.has(a.numero));
+  const esRifa = esSorteoRifa(s);
   const sel = document.getElementById("selSorteoAnimalito");
-  sel.innerHTML = `<option value="">-- Selecciona tu animalito --</option>` +
-    disponibles.map(a => `<option value="${a.numero}|${a.animal}" ${a.numero === numPreseleccionado ? "selected" : ""}>${a.numero} - ${a.animal}</option>`).join("");
+  const lblSel = document.getElementById("lblSorteoSeleccionModal");
+  const icoSel = document.getElementById("icoSorteoSeleccionModal");
+  const btnConf = document.getElementById("btnConfirmarParticipacionSorteo");
+
+  if (esRifa) {
+    if (lblSel) lblSel.textContent = "Número que vas a elegir";
+    if (icoSel) icoSel.textContent = "🎟️";
+    if (btnConf) btnConf.textContent = "✅ CONFIRMAR MI NÚMERO";
+    const ocupadosSet = new Set((s.participantes || []).map(p => String(p.numero).trim()));
+    const disponibles = generarNumerosRifa(s.rangoRifa || "00-99").filter(n => !ocupadosSet.has(n));
+    sel.innerHTML = `<option value="">-- Selecciona tu número --</option>` +
+      disponibles.map(n => `<option value="${n}|RIFA" ${n === String(numPreseleccionado).trim() ? "selected" : ""}>${n}</option>`).join("");
+  } else {
+    if (lblSel) lblSel.textContent = "Animalito que vas a elegir";
+    if (icoSel) icoSel.textContent = "🦁";
+    if (btnConf) btnConf.textContent = "✅ CONFIRMAR MI ANIMALITO";
+    const catalogoRuleta = obtenerCatalogoActivoSorteo(s);
+    const salidosSet = new Set((s.salidosHoy || []).map(x => String(x.numero).trim()));
+    const lotLocal = loteriasData.find(l => l.nombre.toUpperCase() === String(s.loteria).toUpperCase());
+    if (lotLocal && Array.isArray(lotLocal.sorteos)) {
+      lotLocal.sorteos.forEach(item => {
+        if (item.numero && item.numero !== "--" && item.animal !== "PENDIENTE") {
+          salidosSet.add(String(item.numero).trim());
+        }
+      });
+    }
+    const disponibles = catalogoRuleta.filter(a => !salidosSet.has(a.numero));
+    sel.innerHTML = `<option value="">-- Selecciona tu animalito --</option>` +
+      disponibles.map(a => `<option value="${a.numero}|${a.animal}" ${a.numero === numPreseleccionado ? "selected" : ""}>${a.numero} - ${a.animal}</option>`).join("");
+  }
 
   const ses = JSON.parse(localStorage.getItem("hj_session") || "null");
   if (ses?.role === "client") {
@@ -3129,7 +3219,7 @@ async function enviarVotoSorteo() {
     return alert("Escribe tu nombre.");
   }
   if (!valSel) {
-    return alert("Selecciona el animalito con el que vas a participar.");
+    return alert("Selecciona tu número o animalito para participar.");
   }
 
   const [numero, animal] = valSel.split("|");
@@ -3149,7 +3239,7 @@ async function enviarVotoSorteo() {
         }
         return;
       }
-      return alert(d.error || "No se pudo registrar tu voto.");
+      return alert(d.error || "No se pudo registrar tu participación.");
     }
 
     alert(d.mensaje || "¡Participación registrada con éxito!");
@@ -3230,7 +3320,7 @@ function renderEstadoAdminSorteo() {
   const listaPart = (s.participantes || []).map(p => `
     <div style="display:flex;justify-content:space-between;font-size:11.5px;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.06);">
       <span>👤 <strong>${p.nombre}</strong> (${p.telefono})</span>
-      <span style="color:var(--gold);font-weight:800;">${p.numero} - ${p.animal}</span>
+      <span style="color:var(--gold);font-weight:800;">${p.numero}${p.animal === "RIFA" ? "" : ` - ${p.animal}`}</span>
     </div>
   `).join("");
 
@@ -4761,20 +4851,22 @@ function normalizarListaUsuariosAdmin(rawUsers, chatsFallback = []) {
   });
 
   (chatsFallback || []).forEach(c => {
-    const tel = String(c.telefono || "").replace(/\D/g, "");
+    const tel = String(c.telefono || "").trim();
     const chatId = String(c.chatId || "").trim();
     const key = tel || chatId;
     if (!key) return;
     if (!mapa.has(key)) {
       mapa.set(key, {
-        nombre: String(c.nombre || "Cliente").trim(),
+        nombre: String(c.nombre || "Usuario").trim(),
         telefono: tel || "No indicado",
-        cedula: "No indicada",
+        cedula: c.cedula ? String(c.cedula).trim() : "No indicada",
         chatId,
-        fechaRegistro: String(c.fechaRegistro || c.hora || "").trim()
+        fechaRegistro: String(c.fecha || "").trim()
       });
-    } else if (!mapa.get(key).chatId && chatId) {
-      mapa.get(key).chatId = chatId;
+    } else {
+      const prev = mapa.get(key);
+      if (!prev.chatId && chatId) prev.chatId = chatId;
+      if ((prev.nombre === "Usuario" || !prev.nombre) && c.nombre) prev.nombre = c.nombre;
     }
   });
 
@@ -4785,80 +4877,95 @@ async function abrirDirectorioUsuarios() {
   const ses = JSON.parse(localStorage.getItem("hj_session") || "null");
   if (!ses || ses.role !== "admin") return;
 
-  document.getElementById("modalUsuariosRegistrados").style.display = "flex";
-  document.getElementById("listaUsuariosRegistrados").innerHTML = `<div style="color:var(--muted);font-size:12.5px;">Cargando directorio de usuarios...</div>`;
+  const modal = document.getElementById("modalUsuariosRegistrados");
+  const cont = document.getElementById("listaUsuariosRegistrados");
+  const lblTotal = document.getElementById("lblTotalUsuariosRegistrados");
+  modal.style.display = "flex";
+  cont.innerHTML = `<div style="color:var(--muted);font-size:13px;">Cargando directorio de usuarios registrados...</div>`;
 
-  let usersApi = [];
-  let chatsApi = [];
+  let rawUsers = [];
+  let chatsFallback = [];
+  let origenFallback = false;
 
   try {
-    const [rUsers, rChats] = await Promise.allSettled([
-      fetch(`${API_BASE}/auth/users`, { headers: { "X-Admin-Key": ses.adminKey } }),
-      fetch(`${API_BASE}/chat/list`, { headers: { "X-Admin-Key": ses.adminKey } })
-    ]);
-
-    if (rUsers.status === "fulfilled" && rUsers.value.ok) {
-      const dU = await rUsers.value.json().catch(() => ({}));
-      if (dU && Array.isArray(dU.usuarios)) usersApi = dU.usuarios;
-      else if (dU && Array.isArray(dU.users)) usersApi = dU.users;
-    }
-
-    if (rChats.status === "fulfilled" && rChats.value.ok) {
-      const dC = await rChats.value.json().catch(() => ({}));
-      if (dC && Array.isArray(dC.chats)) chatsApi = dC.chats;
+    const r = await fetch(`${API_BASE}/admin/users`, {
+      headers: { "X-Admin-Key": ses.adminKey }
+    });
+    if (r.ok) {
+      const d = await r.json().catch(() => ({}));
+      if (d && (Array.isArray(d.usuarios) || Array.isArray(d.users) || Array.isArray(d.lista))) {
+        rawUsers = d.usuarios || d.users || d.lista || [];
+      }
     }
   } catch (e) {}
 
-  usuariosRegistradosCache = normalizarListaUsuariosAdmin(usersApi, chatsApi);
-  document.getElementById("lblTotalUsuariosRegistrados").textContent = `Total registrados: ${usuariosRegistradosCache.length}`;
-  filtrarDirectorioUsuarios();
-}
+  try {
+    const rChats = await fetch(`${API_BASE}/chat/list`, {
+      headers: { "X-Admin-Key": ses.adminKey }
+    });
+    if (rChats.ok) {
+      const dChats = await rChats.json().catch(() => ({}));
+      chatsFallback = dChats.chats || [];
+    }
+  } catch (e) {}
 
-function seleccionarUsuarioDesdeDirectorio(chatId, telefono) {
-  const targetChatId = chatId || (telefono ? `cli_${telefono}` : "");
-  document.getElementById("modalUsuariosRegistrados").style.display = "none";
-  if (targetChatId) {
-    abrirChatAdmin(targetChatId, true);
-  } else {
-    alert("Este usuario no tiene un chatId asignado todavía.");
+  if (!rawUsers.length && chatsFallback.length) {
+    origenFallback = true;
   }
+
+  usuariosRegistradosCache = normalizarListaUsuariosAdmin(rawUsers, chatsFallback);
+  if (lblTotal) {
+    lblTotal.textContent = `Total registrados: ${usuariosRegistradosCache.length}${origenFallback ? " (vía chats activos)" : ""}`;
+  }
+  filtrarDirectorioUsuarios();
 }
 
 function filtrarDirectorioUsuarios() {
   const q = (document.getElementById("inpBuscarUsuarioDir")?.value || "").toLowerCase().trim();
   const filtrados = q
     ? usuariosRegistradosCache.filter(u =>
-        u.nombre.toLowerCase().includes(q) ||
-        u.telefono.toLowerCase().includes(q) ||
-        u.cedula.toLowerCase().includes(q) ||
-        u.chatId.toLowerCase().includes(q)
+        String(u.nombre).toLowerCase().includes(q) ||
+        String(u.telefono).toLowerCase().includes(q) ||
+        String(u.cedula).toLowerCase().includes(q) ||
+        String(u.chatId).toLowerCase().includes(q)
       )
     : usuariosRegistradosCache;
 
-  const box = document.getElementById("listaUsuariosRegistrados");
-  if (!box) return;
+  const cont = document.getElementById("listaUsuariosRegistrados");
+  if (!cont) return;
 
-  if (!filtrados.length) {
-    box.innerHTML = `<div style="color:var(--muted);font-size:13px;">No se encontraron usuarios que coincidan con tu búsqueda.</div>`;
-    return;
-  }
-
-  box.innerHTML = filtrados.map(u => `
-    <div class="user-dir-item">
-      <div style="min-width:0;flex:1;">
-        <div style="font-size:13.5px;font-weight:900;color:#fff;">👤 ${u.nombre}</div>
-        <div class="user-dir-meta">
-          <span>📱 <strong>${u.telefono}</strong></span>
-          <span>🪪 <strong>${u.cedula}</strong></span>
-          ${u.fechaRegistro ? `<span>📅 ${u.fechaRegistro}</span>` : ""}
-        </div>
-      </div>
-      <button class="pill green" onclick="seleccionarUsuarioDesdeDirectorio('${u.chatId.replace(/'/g, "")}', '${u.telefono.replace(/\D/g, "")}')">💬 Abrir Chat</button>
-    </div>
-  `).join("");
+  cont.innerHTML = filtrados.length
+    ? filtrados.map(u => {
+        const chatEsc = String(u.chatId || "").replace(/'/g, "");
+        const telEsc = String(u.telefono || "").replace(/'/g, "");
+        return `
+          <div class="user-dir-item">
+            <div style="min-width:0;flex:1;">
+              <div style="font-size:13.5px;font-weight:900;color:#fff;">👤 ${u.nombre}</div>
+              <div class="user-dir-meta">
+                <span>📱 <strong style="color:var(--gold);">${u.telefono}</strong></span>
+                <span>🪪 ${u.cedula}</span>
+                ${u.chatId ? `<span>🆔 ${u.chatId}</span>` : ""}
+                ${u.fechaRegistro ? `<span>📅 ${u.fechaRegistro}</span>` : ""}
+              </div>
+            </div>
+            <div style="display:flex;gap:6px;flex-shrink:0;">
+              ${chatEsc ? `<button class="pill green" onclick="abrirChatDesdeDirectorio('${chatEsc}')">💬 Abrir Chat</button>` : ""}
+              ${/^0\d{10}$/.test(telEsc) ? `<a class="pill tg-btn" href="https://wa.me/58${telEsc.slice(1)}" target="_blank" rel="noopener noreferrer">📲 WA</a>` : ""}
+            </div>
+          </div>
+        `;
+      }).join("")
+    : `<div style="color:var(--muted);font-size:13px;">No se encontraron usuarios registrados con ese filtro.</div>`;
 }
 
-document.addEventListener("DOMContentLoaded", () => {
+function abrirChatDesdeDirectorio(chatId) {
+  document.getElementById("modalUsuariosRegistrados").style.display = "none";
+  abrirChatAdmin(chatId, true);
+}
+
+(function init() {
+  document.getElementById("btnSound").textContent = soundOn ? "🔔 ON" : "🔕 OFF";
   const hoyISO = getHoyVenezuelaISO();
   fechaSeleccionadaISO = hoyISO;
   const inpFecha = document.getElementById("inpFechaResultados");
@@ -4866,20 +4973,17 @@ document.addEventListener("DOMContentLoaded", () => {
     inpFecha.value = hoyISO;
     inpFecha.max = hoyISO;
   }
+  const inpSearch = document.getElementById("searchLoteria");
+  if (inpSearch) inpSearch.value = "";
 
-  const s = document.getElementById("searchLoteria");
-  if (s) s.value = "";
-  setTimeout(() => { if (s && document.activeElement !== s) s.value = ""; }, 400);
-
-  document.getElementById("btnSound").textContent = soundOn ? "🔔 ON" : "🔕 OFF";
+  registrarYCargarVisitas(true);
   cargarResultados();
   cargarEstadoSorteo();
-  registrarYCargarVisitas(true);
-  setInterval(cargarResultados, 25000);
-  setInterval(cargarEstadoSorteo, 15000);
+  setInterval(cargarResultados, 60000);
+  setInterval(cargarEstadoSorteo, 45000);
   setInterval(() => registrarYCargarVisitas(false), 60000);
   iniciarSesionUI();
-});
+})();
 </script>
 </body>
 </html>
