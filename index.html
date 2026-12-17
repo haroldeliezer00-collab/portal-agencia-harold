@@ -13,7 +13,6 @@
     --panel: #111b21;
     --panel2: #202c33;
     --green: #00a884;
-    --green-dark: #005c4b;
     --gold: #f5b942;
     --text: #e9edef;
     --muted: #8696a0;
@@ -104,10 +103,6 @@
     flex-shrink: 0;
   }
   .sub-links-bar::-webkit-scrollbar { display: none; }
-  body.en-chat-activo .sub-links-bar,
-  body.en-chat-activo .sorteo-float-banner {
-    display: none !important;
-  }
 
   .visitas-widget {
     display: inline-flex;
@@ -145,11 +140,11 @@
   nav.tabs::-webkit-scrollbar { display: none; }
   nav.tabs button {
     flex: 1;
-    min-width: 72px;
+    min-width: 78px;
     background: none;
     border: none;
     color: var(--muted);
-    padding: 9px 4px;
+    padding: 9px 6px;
     font-size: 11px;
     font-weight: 800;
     cursor: pointer;
@@ -172,40 +167,6 @@
     border-radius: 50%;
     background: #22c55e;
     box-shadow: 0 0 8px #22c55e;
-  }
-  .tab-badge-rojo {
-    background: #ef4444;
-    color: #ffffff;
-    font-size: 9.5px;
-    font-weight: 900;
-    padding: 1px 5px;
-    border-radius: 999px;
-    line-height: 1.2;
-  }
-
-  .toast-alerta {
-    position: fixed;
-    top: 56px;
-    right: 12px;
-    left: 12px;
-    margin: 0 auto;
-    z-index: 999;
-    background: #18262f;
-    border: 1.5px solid #00a884;
-    border-radius: 12px;
-    padding: 9px 12px;
-    color: #fff;
-    font-size: 12px;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.75);
-    display: none;
-    align-items: center;
-    gap: 9px;
-    max-width: 400px;
-    animation: slideDownToast .2s ease-out;
-  }
-  @keyframes slideDownToast {
-    from { opacity: 0; transform: translateY(-12px); }
-    to { opacity: 1; transform: translateY(0); }
   }
 
   .sorteo-float-banner {
@@ -485,7 +446,6 @@
     .animalitos-board { grid-template-columns: repeat(6, 1fr); }
   }
 
-  /* TABLA DE RIFA 00-99 / 000-999 ESTILO CARTÓN */
   .rifa-board {
     display: grid;
     grid-template-columns: repeat(10, 1fr);
@@ -940,64 +900,6 @@
   .flyer-body h4 { font-size: 13px; color: var(--gold); }
   .flyer-body p { font-size: 11px; color: var(--muted); }
 
-  .login-portal-card {
-    max-width: 420px;
-    margin: 18px auto;
-    background: linear-gradient(180deg, #131e26 0%, #0e171d 100%);
-    border: 1px solid var(--border);
-    border-radius: 22px;
-    padding: 20px 18px;
-    width: calc(100% - 28px);
-    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
-  }
-  .portal-logo-wrap { text-align: center; margin-bottom: 14px; }
-  .portal-logo-wrap img {
-    width: 62px;
-    height: 62px;
-    border-radius: 50%;
-    border: 2.5px solid var(--gold);
-    object-fit: cover;
-    box-shadow: 0 0 18px rgba(245, 185, 66, 0.35);
-    margin-bottom: 8px;
-  }
-  .portal-logo-wrap h2 { font-size: 17px; font-weight: 900; color: #fff; }
-  .register-cta-banner {
-    background: linear-gradient(135deg, rgba(37,99,235,.22), rgba(59,130,246,.12));
-    border: 1.5px solid rgba(96,165,250,.55);
-    border-radius: 16px;
-    padding: 11px 14px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    cursor: pointer;
-    margin-bottom: 15px;
-    transition: transform .15s, border-color .15s;
-  }
-  .register-cta-banner:hover { border-color: #60a5fa; transform: translateY(-1px); }
-  .register-cta-icon {
-    width: 36px;
-    height: 36px;
-    border-radius: 11px;
-    background: rgba(59,130,246,.22);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 18px;
-    flex-shrink: 0;
-  }
-  .register-cta-arrow {
-    width: 30px;
-    height: 30px;
-    border-radius: 50%;
-    background: #2563eb;
-    color: #fff;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 900;
-    flex-shrink: 0;
-  }
   .field-label-row {
     display: flex;
     justify-content: space-between;
@@ -1041,310 +943,6 @@
     box-shadow: 0 6px 18px rgba(37,99,235,.35);
     margin-top: 2px;
   }
-  .portal-help-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-    margin-top: 15px;
-    padding-top: 13px;
-    border-top: 1px solid var(--border);
-  }
-  .btn-soporte-pill {
-    background: var(--panel2);
-    border: 1px solid rgba(96,165,250,.45);
-    color: #93c5fd;
-    padding: 7px 12px;
-    border-radius: 10px;
-    font-size: 11px;
-    font-weight: 800;
-    cursor: pointer;
-    white-space: nowrap;
-  }
-  .apk-promo-bar {
-    margin-top: 13px;
-    background: #091015;
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 9px 12px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-  }
-  .apk-promo-bar img {
-    width: 36px;
-    height: 36px;
-    border-radius: 10px;
-    border: 1.5px solid var(--gold);
-    object-fit: cover;
-  }
-  .btn-apk-dl {
-    background: linear-gradient(90deg, #d97706, #7c3aed);
-    color: #fff;
-    border: none;
-    border-radius: 9px;
-    padding: 7px 11px;
-    font-size: 10.5px;
-    font-weight: 900;
-    cursor: pointer;
-    white-space: nowrap;
-  }
-
-  .wizard-card {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 20px;
-    max-width: 430px;
-    width: 100%;
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-    max-height: 88vh;
-  }
-  .wizard-head {
-    background: var(--panel2);
-    padding: 12px 14px;
-    border-bottom: 1px solid var(--border);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-  }
-  .wizard-body {
-    padding: 14px;
-    overflow-y: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    background: #0b141a;
-    min-height: 290px;
-  }
-  .wiz-bubble-bot {
-    align-self: flex-start;
-    max-width: 88%;
-    background: var(--panel2);
-    border: 1px solid var(--border);
-    color: var(--text);
-    padding: 10px 13px;
-    border-radius: 14px;
-    border-bottom-left-radius: 4px;
-    font-size: 13px;
-    line-height: 1.4;
-  }
-  .wiz-bubble-user {
-    align-self: flex-end;
-    max-width: 82%;
-    background: #1d4ed8;
-    color: #fff;
-    padding: 9px 13px;
-    border-radius: 14px;
-    border-bottom-right-radius: 4px;
-    font-size: 13px;
-    font-weight: 700;
-  }
-  .wiz-footer { padding: 11px 12px; background: var(--panel); border-top: 1px solid var(--border); }
-  .wiz-btn-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .wiz-input-row { display: flex; gap: 8px; }
-  .wiz-input-row input {
-    flex: 1;
-    background: var(--panel2);
-    border: 1px solid var(--border);
-    color: #fff;
-    padding: 11px 12px;
-    border-radius: 10px;
-    font-size: 14px;
-    outline: none;
-  }
-  .wiz-input-row button {
-    background: #2563eb;
-    color: #fff;
-    border: none;
-    border-radius: 10px;
-    padding: 0 16px;
-    font-weight: 800;
-    font-size: 13px;
-    cursor: pointer;
-  }
-  .btn-tg-verify {
-    display: block;
-    width: 100%;
-    text-align: center;
-    background: #0088cc;
-    color: #fff;
-    text-decoration: none;
-    font-weight: 900;
-    font-size: 13px;
-    padding: 11px;
-    border-radius: 10px;
-    margin-top: 8px;
-  }
-
-  .chat-wrap {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    height: calc(100dvh - 90px);
-    min-height: 0;
-  }
-  .wa-chat-topbar {
-    background: #1f2c34;
-    padding: 7px 12px;
-    border-bottom: 1px solid var(--border);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    min-height: 48px;
-  }
-  .wa-user-info {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    min-width: 0;
-  }
-  .wa-avatar {
-    width: 34px;
-    height: 34px;
-    border-radius: 50%;
-    border: 1.5px solid var(--gold);
-    object-fit: cover;
-    background: #0b141a;
-    flex-shrink: 0;
-  }
-  .wa-name-col {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-  }
-  .wa-name-col strong {
-    font-size: 13px;
-    font-weight: 800;
-    color: #fff;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .wa-name-col small {
-    font-size: 10.5px;
-    color: #25d366;
-    font-weight: 700;
-    display: flex;
-    align-items: center;
-    gap: 4px;
-  }
-  .wa-saldo-pill {
-    background: rgba(11, 20, 26, 0.75);
-    border: 1px solid rgba(245, 185, 66, 0.45);
-    border-radius: 10px;
-    padding: 4px 9px;
-    font-size: 10.5px;
-    font-weight: 800;
-    color: var(--gold);
-    text-align: right;
-    line-height: 1.25;
-    flex-shrink: 0;
-  }
-
-  .messages-area {
-    flex: 1;
-    overflow-y: auto;
-    padding: 10px 12px;
-    display: flex;
-    flex-direction: column;
-    gap: 7px;
-    background-color: #0b141a;
-    background-image: radial-gradient(rgba(255,255,255,0.03) 1px, transparent 0);
-    background-size: 18px 18px;
-  }
-  .msg {
-    max-width: 86%;
-    width: fit-content;
-    padding: 8px 11px 6px;
-    border-radius: 10px;
-    font-size: 13px;
-    line-height: 1.38;
-    word-break: break-word;
-    white-space: pre-wrap;
-    box-shadow: 0 1px 2px rgba(0,0,0,0.35);
-    position: relative;
-  }
-  .msg.client {
-    align-self: flex-end;
-    background: #005c4b;
-    color: #e9edef;
-    border-top-right-radius: 2px;
-  }
-  .msg.admin {
-    align-self: flex-start;
-    background: #1c2830;
-    border: 1px solid rgba(255, 255, 255, 0.06);
-    color: #e9edef;
-    border-top-left-radius: 2px;
-  }
-  .msg.msg-ticket {
-    max-width: 94%;
-    background: #14222b;
-    border: 1px solid rgba(245, 185, 66, 0.34);
-    padding: 10px 12px 8px;
-    font-size: 12.5px;
-    line-height: 1.45;
-  }
-  .msg.msg-error {
-    border: 1.5px solid #ef4444;
-    opacity: 0.92;
-  }
-  .msg-txt { display: block; white-space: pre-wrap; }
-  .msg-link {
-    color: #38bdf8;
-    font-weight: 800;
-    text-decoration: underline;
-    word-break: break-all;
-    cursor: pointer;
-  }
-  .msg-link:hover { color: #7dd3fc; }
-  .msg img {
-    max-width: 230px;
-    border-radius: 7px;
-    margin-bottom: 4px;
-    display: block;
-    cursor: pointer;
-  }
-  .msg-meta {
-    display: inline-flex;
-    align-items: center;
-    float: right;
-    margin-left: 10px;
-    margin-top: 4px;
-    font-size: 9.5px;
-    color: rgba(233, 237, 239, 0.62);
-    line-height: 1;
-  }
-  .msg-check {
-    font-size: 11px;
-    font-weight: 900;
-    margin-left: 4px;
-    letter-spacing: -1.5px;
-  }
-  .msg-check.sent { color: rgba(233, 237, 239, 0.55); }
-  .msg-check.read { color: #53bdeb; }
-  .msg-check.err { color: #fca5a5; letter-spacing: 0; }
-
-  .audit-card {
-    clear: both;
-    margin-top: 6px;
-    background: rgba(11,20,26,.94);
-    border: 1.5px solid var(--border);
-    border-radius: 9px;
-    padding: 8px 9px;
-    font-size: 11px;
-    line-height: 1.35;
-    white-space: normal;
-  }
-  .audit-card.ok { border-color: #22c55e; }
-  .audit-card.warn { border-color: #f59e0b; }
-  .audit-card.bad { border-color: #ef4444; background: rgba(127,29,29,.48); }
-  .audit-title { font-weight: 900; font-size: 10.5px; margin-bottom: 3px; text-transform: uppercase; }
   .btn-approve-ocr {
     margin-top: 6px;
     background: #22c55e;
@@ -1358,166 +956,10 @@
     width: 100%;
   }
 
-  .quick-chips {
-    display: flex;
-    gap: 6px;
-    padding: 6px 10px;
-    overflow-x: auto;
-    background: var(--panel);
-    border-top: 1px solid var(--border);
-  }
-  .quick-chips::-webkit-scrollbar { display: none; }
-  .chip {
-    background: var(--panel2);
-    border: 1px solid var(--border);
-    color: var(--text);
-    padding: 5px 10px;
-    border-radius: 999px;
-    font-size: 11.5px;
-    white-space: nowrap;
-    cursor: pointer;
-    flex-shrink: 0;
-  }
-  .chat-input-bar {
-    background: var(--panel);
-    padding: 6px 8px;
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    border-top: 1px solid var(--border);
-  }
-  .chat-input-bar input[type="text"] {
-    flex: 1;
-    background: var(--panel2);
-    border: 1px solid var(--border);
-    color: var(--text);
-    padding: 10px 14px;
-    border-radius: 999px;
-    font-size: 14px;
-    outline: none;
-  }
-  .icon-btn {
-    width: 39px;
-    height: 39px;
-    border-radius: 50%;
-    border: none;
-    background: var(--panel2);
-    color: var(--text);
-    font-size: 17px;
-    cursor: pointer;
-    flex-shrink: 0;
-  }
-  .icon-btn.send { background: #00a884; color: #041b15; font-weight: 900; }
-
-  .admin-grid {
-    display: grid;
-    grid-template-columns: 280px 1fr;
-    flex: 1;
-    height: calc(100dvh - 90px);
-    min-height: 0;
-  }
-  @media (max-width: 760px) {
-    .admin-grid { grid-template-columns: 1fr; }
-    .admin-grid.chat-abierto .admin-list { display: none; }
-    .admin-grid:not(.chat-abierto) .chat-wrap { display: none; }
-  }
-  .admin-list {
-    background: var(--panel);
-    border-right: 1px solid var(--border);
-    overflow-y: auto;
-  }
-  .admin-list-head {
-    padding: 9px 12px;
-    background: #18232a;
-    border-bottom: 1px solid var(--border);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 6px;
-  }
-  .chat-row {
-    padding: 10px 12px;
-    border-bottom: 1px solid rgba(42, 57, 66, 0.55);
-    cursor: pointer;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-  }
-  .chat-row:hover, .chat-row.active { background: var(--panel2); }
-  .badge-unread {
-    background: #00a884;
-    color: #041b15;
-    font-weight: 900;
-    font-size: 10.5px;
-    padding: 2px 7px;
-    border-radius: 999px;
-    flex-shrink: 0;
-  }
-  .fin-bar {
-    background: #142027;
-    padding: 6px 10px;
-    border-bottom: 1px solid var(--border);
-    display: flex;
-    gap: 5px;
-    flex-wrap: wrap;
-    align-items: center;
-    font-size: 11px;
-  }
-  .fin-bar button {
-    background: var(--panel2);
-    border: 1px solid var(--border);
-    color: var(--gold);
-    padding: 4px 7px;
-    border-radius: 6px;
-    font-size: 10.5px;
-    font-weight: 800;
-    cursor: pointer;
-  }
-  .fin-bar button.btn-bono-admin {
-    background: linear-gradient(90deg, #f59e0b, #d97706);
-    color: #0b141a;
-    border-color: #fbbf24;
-    font-weight: 900;
-  }
-  .saldo-negativo-txt { color: #ef4444 !important; font-weight: 900; }
-
   .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,.82); display: none; align-items: center; justify-content: center; z-index: 200; padding: 14px; }
   .modal-card { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; max-width: 680px; width: 100%; max-height: 88vh; display: flex; flex-direction: column; overflow: hidden; }
   .modal-head { padding: 12px 14px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; font-weight: 800; color: var(--gold); }
   .modal-body { padding: 14px; overflow-y: auto; display: grid; gap: 10px; }
-  .pay-hist-row { background: var(--panel2); border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px; font-size: 12px; }
-
-  .user-dir-summary {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    flex-wrap: wrap;
-    background: #142027;
-    border: 1px solid rgba(245, 185, 66, 0.35);
-    border-radius: 12px;
-    padding: 10px 12px;
-  }
-  .user-dir-item {
-    background: var(--panel2);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 10px 12px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    flex-wrap: wrap;
-  }
-  .user-dir-meta {
-    font-size: 11.5px;
-    color: var(--muted);
-    margin-top: 3px;
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-  }
 </style>
 </head>
 <body>
@@ -1532,7 +974,8 @@
   </div>
   <div class="header-actions">
     <button class="pill" id="btnSound" onclick="toggleSound()">🔔 ON</button>
-    <button class="pill red" id="btnLogout" style="display:none" onclick="cerrarSesion()">Salir</button>
+    <button class="pill gold" id="btnAdminSorteoTop" style="display:none" onclick="abrirModalAdminSorteo()">🎁 Config Sorteo</button>
+    <button class="pill red" id="btnSalirAdmin" style="display:none" onclick="salirModoAdmin()">Salir Admin</button>
     <span class="pill green" id="badgeCount">• 39 LOT</span>
   </div>
 </header>
@@ -1556,7 +999,6 @@
   <button onclick="switchTab('datos', this)">🍀 DATOS</button>
   <button id="btnTabSorteos" onclick="switchTab('sorteos', this)">🎁 SORTEOS<span id="dotSorteoLive" class="tab-dot-live" style="display:none;"></span></button>
   <button onclick="switchTab('promos', this)">📢 PROMOS</button>
-  <button id="btnTabJugar" onclick="switchTab('jugar', this)">💬 JUGAR<span id="badgeChatUnreadTab" class="tab-badge-rojo" style="display:none;">0</span></button>
 </nav>
 
 <div id="sorteoFloatBanner" class="sorteo-float-banner">
@@ -1667,6 +1109,10 @@
 
   <section id="tab-sorteos" class="view">
     <div class="section-pad">
+      <div id="adminSorteoBannerBar" style="display:none;margin-bottom:12px;background:#16222c;border:1.5px solid var(--gold);border-radius:14px;padding:10px 12px;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+        <div style="font-size:12px;font-weight:900;color:var(--gold);">🔐 MODO ADMINISTRADOR ACTIVO • GESTIÓN DE SORTEOS</div>
+        <button class="pill gold" onclick="abrirModalAdminSorteo()">⚙️ Configurar / Administrar Sorteo</button>
+      </div>
       <div class="info-card" id="sorteoClienteContainer">
         <div style="text-align:center;padding:28px 12px;">
           <div style="font-size:38px;margin-bottom:8px;">🎁</div>
@@ -1682,156 +1128,29 @@
       <div class="info-card">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
           <h2 style="font-size:15px;color:var(--gold);">📢 Pollas Millonarias, Dupletas y Promociones</h2>
-          <button class="pill gold" onclick="switchTab('jugar', document.getElementById('btnTabJugar'))">💬 Jugar en Taquilla</button>
+          <a href="https://wa.me/584124489363?text=Hola%2C%20quiero%20participar%20en%20las%20promos%20de%20Centro%20de%20Apuestas%20Harold%20Jos%C3%A9" target="_blank" rel="noopener noreferrer" class="pill green" style="text-decoration:none;">📲 Jugar por WhatsApp</a>
         </div>
         <div id="flyersGrid" class="flyers-grid"></div>
       </div>
     </div>
   </section>
-
-  <section id="tab-jugar" class="view">
-    <div id="loginBox" class="login-portal-card">
-      <div class="portal-logo-wrap">
-        <img src="logo.png" alt="Centro de Apuestas Harold José" />
-        <h2>Centro de Apuestas Harold José</h2>
-      </div>
-
-      <div class="register-cta-banner" onclick="abrirAsistenteRegistro()">
-        <div style="display:flex;align-items:center;gap:10px;min-width:0;">
-          <div class="register-cta-icon">💎</div>
-          <div style="min-width:0;">
-            <div style="font-size:10px;font-weight:800;color:#60a5fa;text-transform:uppercase;">¿No tienes cuenta?</div>
-            <div style="font-size:12.5px;font-weight:900;color:#fff;line-height:1.2;">REGÍSTRATE EN HAROLD JOSÉ</div>
-          </div>
-        </div>
-        <div class="register-cta-arrow">➔</div>
-      </div>
-
-      <div class="field-label-row">
-        <label>Número de teléfono</label>
-      </div>
-      <div class="input-icon-box">
-        <span>📱</span>
-        <input type="tel" id="inpLoginTelefono" placeholder="Ej: 04120000000" maxlength="11" autocomplete="off" />
-      </div>
-
-      <div class="field-label-row">
-        <label>Cédula de identidad</label>
-        <span>Solo números o con V-</span>
-      </div>
-      <div class="input-icon-box">
-        <span>🪪</span>
-        <input type="text" id="inpLoginCedula" placeholder="Ej: 12345678 o V-12345678" maxlength="12" autocomplete="off" onkeydown="if(event.key==='Enter') entrarDirectoChat()" />
-      </div>
-
-      <button class="btn-direct-chat" onclick="entrarDirectoChat()">🚀 ENTRAR DIRECTO AL CHAT</button>
-
-      <div class="portal-help-row">
-        <div>
-          <div style="font-size:10px;font-weight:800;color:var(--muted);text-transform:uppercase;">¿Necesitas ayuda?</div>
-          <div style="font-size:12px;font-weight:700;color:var(--text);">Atención técnica y soporte</div>
-        </div>
-        <button class="btn-soporte-pill" onclick="window.open('https://t.me/' + BOT_USERNAME, '_blank')">💬 SOPORTE</button>
-      </div>
-
-      <div class="apk-promo-bar">
-        <div style="display:flex;align-items:center;gap:9px;min-width:0;">
-          <img src="logo.png" alt="App" />
-          <div style="min-width:0;">
-            <div style="font-size:12px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Centro de Apuestas App</div>
-            <div style="font-size:10.5px;color:#38bdf8;font-weight:700;">Acceso directo para Android</div>
-          </div>
-        </div>
-        <button class="btn-apk-dl" onclick="instalarAccesoDirecto()">INSTALAR ⬇</button>
-      </div>
-
-      <div id="secretAdminBox" style="display:none;margin-top:16px;border-top:1px solid var(--border);padding-top:14px;">
-        <div style="font-size:12px;color:var(--gold);font-weight:800;text-align:center;margin-bottom:8px;">🔐 Acceso Exclusivo Taquilla</div>
-        <input type="password" id="inpAdminPass" placeholder="Clave maestra de taquilla" style="width:100%;padding:10px;border-radius:8px;background:var(--panel2);border:1px solid var(--border);color:#fff;margin-bottom:8px;" onkeydown="if(event.key==='Enter') entrarAdmin()" />
-        <button class="btn-direct-chat" style="background:var(--green);color:#041b15;" onclick="entrarAdmin()">Entrar como Administrador</button>
-      </div>
-    </div>
-
-    <div id="clientChatBox" class="chat-wrap" style="display:none;">
-      <div class="wa-chat-topbar">
-        <div class="wa-user-info">
-          <img src="logo.png" class="wa-avatar" alt="Taquilla" />
-          <div class="wa-name-col">
-            <strong id="lblClientHeader">Taquilla Harold José</strong>
-            <small><span style="width:7px;height:7px;border-radius:50%;background:#25d366;display:inline-block;"></span> en línea</small>
-          </div>
-        </div>
-        <div class="wa-saldo-pill" id="lblSaldoCliente">Saldo: 0,00 Bs.</div>
-      </div>
-      <div id="clientMessages" class="messages-area"></div>
-      <div class="quick-chips">
-        <button class="chip" onclick="insertarTexto('Lotto Activo: ')">🦁 Lotto Activo</button>
-        <button class="chip" onclick="insertarTexto('La Granjita: ')">🐮 La Granjita</button>
-        <button class="chip" onclick="insertarTexto('Guácharo Activo: ')">🦅 Guácharo</button>
-        <button class="chip" onclick="enviarMensajeCliente('saldo')">📊 Mi Saldo</button>
-        <button class="chip" onclick="enviarMensajeCliente('cuentas')">🏦 Cuentas Pago</button>
-      </div>
-      <div class="chat-input-bar">
-        <input type="file" id="fileCapture" accept="image/*" style="display:none" onchange="subirCapture(event)" />
-        <button class="icon-btn" id="btnAttachCapture" onclick="document.getElementById('fileCapture').click()" title="Adjuntar comprobante">📎</button>
-        <input type="text" id="txtClientMsg" placeholder="Mensaje" autocomplete="off" onkeydown="if(event.key==='Enter') enviarMensajeCliente()" />
-        <button class="icon-btn send" onclick="enviarMensajeCliente()">➤</button>
-      </div>
-    </div>
-
-    <div id="adminPanelBox" class="admin-grid" style="display:none;">
-      <div class="admin-list">
-        <div class="admin-list-head">
-          <span style="font-size:12px;font-weight:900;color:var(--gold);">💬 Chats Clientes</span>
-          <div style="display:flex;gap:5px;flex-wrap:wrap;">
-            <button class="pill green" onclick="abrirDirectorioUsuarios()" title="Directorio de Usuarios Registrados">👥 Usuarios</button>
-            <button class="pill gold" onclick="abrirModalAdminSorteo()">🎁 Sorteo</button>
-            <button class="pill green" onclick="abrirHistorialPagos()">📒 Pagos</button>
-          </div>
-        </div>
-        <div id="adminChatList"></div>
-      </div>
-      <div class="chat-wrap">
-        <div class="wa-chat-topbar">
-          <div class="wa-user-info">
-            <button class="pill" style="padding:4px 8px;" onclick="volverListaAdmin()" title="Volver a chats">←</button>
-            <img src="logo.png" class="wa-avatar" alt="Cliente" />
-            <div class="wa-name-col">
-              <strong id="lblAdminActiveChat">Selecciona un cliente</strong>
-              <small id="lblAdminSubChat">Taquilla Administrador</small>
-            </div>
-          </div>
-          <div style="display:flex;gap:5px;flex-wrap:wrap;">
-            <button class="pill green" onclick="abrirDirectorioUsuarios()" title="Directorio de Usuarios">👥</button>
-            <button class="pill gold" onclick="abrirModalAdminSorteo()" title="Configurar Sorteo">🎁</button>
-            <button class="pill green" onclick="abrirHistorialPagos()" title="Historial Pagos">📒</button>
-            <button class="pill red" onclick="borrarChatActual()" title="Limpiar Chat">🗑️</button>
-          </div>
-        </div>
-        <div class="fin-bar" id="adminFinBar" style="display:none;">
-          <span id="lblAdminFinStats" style="color:#fff;font-weight:700;"></span>
-          <button id="btnAdminBono1000" class="btn-bono-admin" style="display:none;" onclick="accionFinanciera('bono_bienvenida')">🎁 Bono 1.000 Bs.</button>
-          <button onclick="accionFinanciera('aprobar_deposito')">+ Depósito</button>
-          <button onclick="accionFinanciera('jugada')">- Jugada</button>
-          <button onclick="accionFinanciera('premio')">+ Premio</button>
-          <button onclick="accionFinanciera('retiro')">- Retiro</button>
-          <button onclick="accionFinanciera('cashea_sumar')">+ Promo</button>
-          <button onclick="accionFinanciera('enviar_estado')">📊 Estado</button>
-        </div>
-        <div id="adminMessages" class="messages-area"></div>
-        <div class="chat-input-bar">
-          <input type="text" id="txtAdminMsg" placeholder="Escribe respuesta..." autocomplete="off" onkeydown="if(event.key==='Enter') enviarMensajeAdmin()" />
-          <button class="icon-btn send" onclick="enviarMensajeAdmin()">➤</button>
-        </div>
-      </div>
-    </div>
-  </section>
 </main>
 
-<div id="toastAlerta" class="toast-alerta">
-  <span style="font-size:19px;">🔔</span>
-  <div id="toastAlertaTexto" style="flex:1;line-height:1.3;"></div>
-  <button class="pill" style="padding:3px 7px;" onclick="document.getElementById('toastAlerta').style.display='none'">✕</button>
+<div id="modalLoginAdmin" class="modal-bg" onclick="if(event.target===this) this.style.display='none'">
+  <div class="modal-card" style="max-width:380px;">
+    <div class="modal-head">
+      <span>🔐 Acceso Administrador • Sorteos</span>
+      <button class="pill red" onclick="document.getElementById('modalLoginAdmin').style.display='none'">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="field-label-row"><label>Clave maestra de administración</label></div>
+      <div class="input-icon-box" style="margin-bottom:4px;">
+        <span>🔑</span>
+        <input type="password" id="inpAdminPass" placeholder="Ingresa la clave de admin" onkeydown="if(event.key==='Enter') entrarAdminSorteos()" />
+      </div>
+      <button class="btn-direct-chat" style="background:var(--green);color:#041b15;" onclick="entrarAdminSorteos()">Entrar a Gestión de Sorteos</button>
+    </div>
+  </div>
 </div>
 
 <div id="modalParticiparSorteo" class="modal-bg" onclick="if(event.target===this) this.style.display='none'">
@@ -1844,7 +1163,7 @@
       <div id="resumenSorteoModal" style="background:var(--panel2);border:1px solid rgba(245,185,66,.4);border-radius:12px;padding:10px;font-size:12px;"></div>
 
       <div>
-        <div class="field-label-row"><label>Teléfono registrado en la app</label><span>1 voto por teléfono</span></div>
+        <div class="field-label-row"><label>Teléfono</label><span>1 participación por teléfono</span></div>
         <div class="input-icon-box" style="margin-bottom:0;">
           <span>📱</span>
           <input type="tel" id="inpSorteoTelefono" placeholder="Ej: 04121234567" maxlength="11" />
@@ -1875,7 +1194,7 @@
 <div id="modalAdminSorteo" class="modal-bg" onclick="if(event.target===this) this.style.display='none'">
   <div class="modal-card" style="max-width:620px;">
     <div class="modal-head">
-      <span>🎁 Gestión de Sorteos Especiales • Taquilla</span>
+      <span>🎁 Gestión de Sorteos Especiales • Admin</span>
       <button class="pill red" onclick="document.getElementById('modalAdminSorteo').style.display='none'">Cerrar</button>
     </div>
     <div class="modal-body">
@@ -1916,7 +1235,7 @@
           <div class="field-label-row"><label>Premio Total a Repartir (Bs.)</label></div>
           <div class="input-icon-box" style="margin-bottom:0;">
             <span>💰</span>
-            <input type="number" id="admSorteoPremio" value="1000" min="1" step="1" />
+            <input type="number" id="admSorteoPremio" value="1000" min="0" step="1" />
           </div>
         </div>
 
@@ -1955,7 +1274,7 @@
           <div class="input-icon-box" style="margin-bottom:0;">
             <span>🏦</span>
             <select id="admSorteoTipoPremio">
-              <option value="promo">Saldo Promo / Bot (Para jugar en taquilla)</option>
+              <option value="promo">Saldo Promo / Bot</option>
               <option value="retirable">Saldo Retirable (Bs.)</option>
             </select>
           </div>
@@ -1973,65 +1292,8 @@
   </div>
 </div>
 
-<div id="modalAsistente" class="modal-bg" onclick="if(event.target===this) cerrarAsistenteRegistro()">
-  <div class="wizard-card">
-    <div class="wizard-head">
-      <div style="display:flex;align-items:center;gap:9px;">
-        <div style="width:36px;height:36px;border-radius:50%;background:rgba(59,130,246,.2);display:flex;align-items:center;justify-content:center;font-size:18px;">💎</div>
-        <div>
-          <div style="font-size:13px;font-weight:900;color:#fff;">Asistente Harold José <span style="background:rgba(37,99,235,.3);color:#93c5fd;font-size:9px;padding:2px 6px;border-radius:999px;">OFICIAL</span></div>
-          <div style="font-size:10.5px;color:#60a5fa;font-weight:700;">Verificación Segura vía Telegram</div>
-        </div>
-      </div>
-      <button class="pill" onclick="cerrarAsistenteRegistro()">✕</button>
-    </div>
-    <div class="wizard-body" id="wizMessages"></div>
-    <div class="wiz-footer" id="wizFooter"></div>
-  </div>
-</div>
-
-<div id="modalPagos" class="modal-bg" onclick="if(event.target===this) this.style.display='none'">
-  <div class="modal-card">
-    <div class="modal-head">
-      <span>📒 Historial Global de Comprobantes Aprobados</span>
-      <button class="pill red" onclick="document.getElementById('modalPagos').style.display='none'">Cerrar</button>
-    </div>
-    <div style="padding:10px 12px;border-bottom:1px solid var(--border);">
-      <input type="search" id="inpBuscarRef" placeholder="🔍 Filtrar por referencia, cliente o teléfono..." oninput="filtrarHistorialPagos()" style="width:100%;background:var(--panel2);border:1px solid var(--border);color:#fff;padding:8px 10px;border-radius:8px;" />
-    </div>
-    <div class="modal-body" id="listaHistorialPagos"></div>
-  </div>
-</div>
-
-<div id="modalUsuariosRegistrados" class="modal-bg" onclick="if(event.target===this) this.style.display='none'">
-  <div class="modal-card">
-    <div class="modal-head">
-      <span>👥 Directorio de Usuarios Registrados • Admin</span>
-      <button class="pill red" onclick="document.getElementById('modalUsuariosRegistrados').style.display='none'">Cerrar</button>
-    </div>
-    <div style="padding:10px 12px;border-bottom:1px solid var(--border);display:grid;gap:8px;">
-      <div class="user-dir-summary">
-        <div>
-          <div style="font-size:11px;color:var(--muted);font-weight:700;">Total de personas registradas en la app</div>
-          <div style="font-size:16px;font-weight:900;color:var(--gold);" id="lblTotalUsuariosRegistrados">Total registrados: 0</div>
-        </div>
-        <button class="pill green" onclick="abrirDirectorioUsuarios()">🔄 Actualizar</button>
-      </div>
-      <input
-        type="search"
-        id="inpBuscarUsuarioDir"
-        placeholder="🔍 Buscar contacto por nombre, teléfono, cédula o chatId..."
-        oninput="filtrarDirectorioUsuarios()"
-        style="width:100%;background:var(--panel2);border:1px solid var(--border);color:#fff;padding:8px 10px;border-radius:8px;"
-      />
-    </div>
-    <div class="modal-body" id="listaUsuariosRegistrados"></div>
-  </div>
-</div>
-
 <script>
 const API_BASE = "https://api-resultados-harold.agharoldjose.workers.dev";
-const BOT_USERNAME = "AgenciaHaroldRegistroBot";
 const ROLLERCOIN_REF = "https://rollercoin.com/?r=kqmow2ag";
 
 const ANIMALITOS_CATALOGO_FALLBACK = [
@@ -2095,22 +1357,77 @@ let gacetaActualLoteria = "LOTTO ACTIVO";
 let gacetaActualData = null;
 let fechaSeleccionadaISO = "";
 let soundOn = localStorage.getItem("hj_sound_on") !== "0";
-let pollTimer = null;
 let toquesLogoAdmin = 0;
 let timerToquesAdmin = null;
-let historialPagosCache = [];
-let usuariosRegistradosCache = [];
-let ultimoConteoCliente = -1;
-let ultimoConteoAdmin = -1;
-let ultimoTotalSinLeerAdmin = -1;
-let mensajesNoLeidosCliente = 0;
-let deferredInstallPrompt = null;
-let toastTimer = null;
 let audioCtxGlobal = null;
-let swRegistration = null;
 
-let mensajesPendientesCliente = [];
-let mensajesPendientesAdmin = {};
+function obtenerAdminKeyGuardada() {
+  try {
+    const ses = JSON.parse(localStorage.getItem("hj_admin_sorteo_session") || "null");
+    return ses && ses.adminKey ? ses.adminKey : "";
+  } catch (e) {
+    return "";
+  }
+}
+
+function esAdminAutenticado() {
+  return Boolean(obtenerAdminKeyGuardada());
+}
+
+function actualizarVisibilidadAdminUI() {
+  const esAdmin = esAdminAutenticado();
+  const btnTop = document.getElementById("btnAdminSorteoTop");
+  const btnSalir = document.getElementById("btnSalirAdmin");
+  const barSorteo = document.getElementById("adminSorteoBannerBar");
+
+  if (btnTop) btnTop.style.display = esAdmin ? "inline-flex" : "none";
+  if (btnSalir) btnSalir.style.display = esAdmin ? "inline-flex" : "none";
+  if (barSorteo) barSorteo.style.display = esAdmin ? "flex" : "none";
+}
+
+function registrarToqueAdmin() {
+  if (esAdminAutenticado()) {
+    switchTab("sorteos", document.getElementById("btnTabSorteos"));
+    abrirModalAdminSorteo();
+    return;
+  }
+  toquesLogoAdmin++;
+  clearTimeout(timerToquesAdmin);
+  timerToquesAdmin = setTimeout(() => { toquesLogoAdmin = 0; }, 2500);
+  if (toquesLogoAdmin >= 5) {
+    toquesLogoAdmin = 0;
+    document.getElementById("modalLoginAdmin").style.display = "flex";
+    setTimeout(() => document.getElementById("inpAdminPass")?.focus(), 80);
+  }
+}
+
+async function entrarAdminSorteos() {
+  const pass = (document.getElementById("inpAdminPass")?.value || "").trim();
+  if (!pass) return alert("Ingresa la clave de administrador.");
+  try {
+    const r = await fetch(`${API_BASE}/auth/admin`, {
+      method: "POST",
+      headers: { "X-Admin-Key": pass }
+    });
+    const d = await r.json();
+    if (!d.ok) return alert(d.error || "Clave incorrecta.");
+    localStorage.setItem("hj_admin_sorteo_session", JSON.stringify({ adminKey: pass }));
+    document.getElementById("modalLoginAdmin").style.display = "none";
+    document.getElementById("inpAdminPass").value = "";
+    actualizarVisibilidadAdminUI();
+    switchTab("sorteos", document.getElementById("btnTabSorteos"));
+    abrirModalAdminSorteo();
+  } catch (e) {
+    alert("Error de conexión al validar la clave.");
+  }
+}
+
+function salirModoAdmin() {
+  localStorage.removeItem("hj_admin_sorteo_session");
+  document.getElementById("modalAdminSorteo").style.display = "none";
+  actualizarVisibilidadAdminUI();
+  renderVistaSorteoCliente();
+}
 
 function esSorteoRifa(s) {
   if (!s) return false;
@@ -2138,360 +1455,6 @@ function resolverImgFicha(item, loteriaNombre = "") {
   return obtenerImagenFallbackLocal(loteriaNombre || gacetaActualLoteria, num, cat?.slug || "");
 }
 
-function parsearComprobanteTexto(textoRaw) {
-  const texto = String(textoRaw || "").replace(/\s+/g, " ").trim();
-  if (!texto) return null;
-
-  const tieneEtiquetaComprobante =
-    /\b(?:comprobante\s+de\s+la\s+operaci[oó]n|referencia\s*:|cuenta\s+debitada\s*:|fecha\s+de\s+operaci[oó]n\s*:|beneficiario\s*:)/i.test(texto) &&
-    /\b(?:monto\s*:|bs\.?\s*\d)/i.test(texto);
-
-  if (!tieneEtiquetaComprobante) return null;
-
-  const refMatch = texto.match(/\b(?:referencia|ref\.?|nro\.?\s*referencia|n[uú]mero\s+de\s+referencia)\s*:?\s*([0-9]{4,20})\b/i);
-  const referencia = refMatch ? refMatch[1] : "";
-
-  const montoMatch = texto.match(/\bmonto\s*:?\s*(?:bs\.?s?|bs\.?|vef|ves)?\s*([\d.,]+)/i);
-  let montoNumerico = 0;
-  if (montoMatch) {
-    let limpio = montoMatch[1].trim();
-    if (/,\d{1,2}$/.test(limpio)) {
-      limpio = limpio.replace(/\./g, "").replace(",", ".");
-    } else if ((limpio.match(/\./g) || []).length > 1) {
-      limpio = limpio.replace(/\./g, "");
-    }
-    montoNumerico = parseFloat(limpio) || 0;
-  }
-
-  const fechaMatch = texto.match(
-    /\b(\d{2}\/\d{2}\/\d{4})(?:\s+(\d{1,2}:\d{2}(?::\d{2})?\s*(?:a\.?\s*m\.?|p\.?\s*m\.?|am|pm)?))?/i
-  );
-  const fecha = fechaMatch ? fechaMatch[1] : "";
-  const horaOp = fechaMatch && fechaMatch[2] ? fechaMatch[2].trim() : "";
-
-  const compact = texto.replace(/\s+/g, "");
-  const tieneTel = /0?4124489363/.test(compact);
-  const tieneCed = /18274410/.test(compact);
-  const tieneBanco = /\b0102\b/.test(texto);
-  const destino = (tieneTel || tieneCed || tieneBanco)
-    ? "Pago Móvil BDV (0102) • CI 18274410 • 04124489363"
-    : "Verificar beneficiario";
-
-  return {
-    esComprobanteTexto: true,
-    monto: montoNumerico > 0 ? `Bs. ${montoNumerico.toFixed(2)}` : "No detectado",
-    montoNumerico,
-    referencia,
-    fecha: fecha ? (horaOp ? `${fecha} ${horaOp}` : fecha) : "No detectada",
-    destino
-  };
-}
-
-function agruparJugadasEnLineas(jugadasRaw, porLinea = 2) {
-  let t = String(jugadasRaw || "").trim();
-  if (!t) return "";
-
-  if (/\r?\n/.test(t)) return t;
-
-  t = t.replace(/[|;]+/g, "  ").replace(/\s{2,}/g, "  ").trim();
-  const piezas = t.split(/\s{2,}|\s*,\s*/).map(p => p.trim()).filter(Boolean);
-  if (piezas.length >= 2) {
-    const lines = [];
-    for (let i = 0; i < piezas.length; i += porLinea) {
-      lines.push("  " + piezas.slice(i, i + porLinea).join("  |  "));
-    }
-    return lines.join("\n");
-  }
-  return "  " + t;
-}
-
-function formatearJugadaLibreEntendible(raw) {
-  let s = String(raw || "").trim();
-  if (!s) return "";
-  if (/\r?\n/.test(s)) return s;
-  return s.replace(/\s{2,}/g, "\n").trim();
-}
-
-function esMensajeJugadaOTicket(texto, imagen = "") {
-  if (imagen) return false;
-  const t = String(texto || "").trim();
-  if (!t) return false;
-  if (parsearComprobanteTexto(t)) return false;
-
-  if (/^(saldo|mi\s+saldo|cuentas|cuentas\s+pago|hola|ok|gracias|listo)$/i.test(t)) {
-    return false;
-  }
-
-  return (
-    /TICKET\s+POLLA|SUPER\s+POLLA/i.test(t) ||
-    />>>\s*MAXPLAY\s*<<</i.test(t) ||
-    /\bTCK#\s*\d+/i.test(t) ||
-    /\bSER#\s*\d+/i.test(t) ||
-    /\bTN\s*:\s*#?\d+/i.test(t) ||
-    /\bSN\s*:\s*\d+/i.test(t) ||
-    /\bSERIAL\s*:/i.test(t) ||
-    /\bPIN\s*:/i.test(t) ||
-    /\bLottoInternacional\b/i.test(t) ||
-    /\bCADUCA\b/i.test(t) ||
-    /#\d{5,}\s*:/i.test(t) ||
-    /\b(?:LOTTO\s+ACTIVO|LA\s+GRANJITA|GUACA|GUACHARO|GUÁCHARO|SELVA\s+PLUS|RULETA|TRIPLETA|DUPLETA|POLLA|BINGO|GRANJITA|CONDOR|CENTENA|CHAIMA|CAZALOTON|CHANCE|RICACHONA|TROPIGANA|FRUITAGANA|GRANJAZO|PANDA|MONJE|GATO|GATAZO|ZOOLOGICO|PANTERA|REAL|QUINTA|CALAMAR)\b/i.test(t) ||
-    /\b(?:00|[0-3]?\d)\s*(?:x|@|\$|bs\.?|a\s+|por\s+|con\s+)\s*[\d.,]+/i.test(t)
-  );
-}
-
-function ordenarTextoTicket(raw) {
-  let s = String(raw || "").replace(/\r\n/g, "\n").trim();
-  if (!s) return "";
-
-  // Si el mensaje ya viene formateado con saltos de línea (como desde WhatsApp),
-  // se respeta intacto sin recortar ni mover nada.
-  if (s.includes("\n")) {
-    return s;
-  }
-
-  if (/TICKET\s+POLLA|SUPER\s+POLLA/i.test(s)) {
-    s = s.replace(/\s+(?=#\d{5,}\s*:)/g, "\n");
-    s = s.replace(/\s+(?=Monto:\s*Bs\.?S?\b)/gi, "\n");
-    s = s.replace(/\s+(?=Cliente:\s*)/gi, "\n");
-    s = s.replace(/\s+(?=OPERADORAS\s+VALIDAS:)/gi, "\n");
-    s = s.replace(/\s+(?=-\s*(?:LOTTO|RULETA|LA GRANJITA|GUACHARO|GUÁCHARO|SELVA)\b)/gi, "\n");
-    s = s.replace(/\s+(?=Monitorea\s+tu\s+progreso\s+en:)/gi, "\n");
-    s = s.replace(/(AG\s+HAROLD\s+JOSE\s+\d{2}\/\d{2}\/\d{4},\s*\d{1,2}:\d{2}(?::\d{2})?\s*(?:a\.\s*m\.|p\.\s*m\.|AM|PM)?)\s+(?=TICKET\s+POLLA)/gi, "$1\n");
-    s = s.replace(/(TICKET\s+POLLA\s+[^\n]+?)\s+(?=Sorteo:)/gi, "$1\n");
-    s = s.replace(/(Sorteo:\s*\d{2}\/\d{2}\/\d{4})\s+(?=#\d{5,})/gi, "$1\n");
-    return s.replace(/\n{3,}/g, "\n\n").trim();
-  }
-
-  if (/>>>\s*MAXPLAY\s*<<</i.test(s)) {
-    s = s.replace(/\s*(>>>\s*MAXPLAY\s*<<<)\s*/gi, "$1\n");
-    s = s.replace(/\s+(AG\s+HAROLD\s+JOSE\s+\d+\s+TCK#\s*\d+)/gi, "\n$1");
-    s = s.replace(/(SER#\s*\d+)\s+(\d{2}\/\d{2}\/\d{4}\s+\d{1,2}:\d{2}(?::\d{2})?(?:\s*[ap]\.\s*m\.)?)/gi, "$1\n$2");
-    s = s.replace(/\s+(-{3,})\s*/g, "\n$1\n");
-    s = s.replace(/\s+(MON:\s*[^\n]+?)\s+(?=CADUCA\b)/gi, "\n$1\n");
-    s = s.replace(/\s+(CADUCA\b)/gi, "\n$1");
-    return s.replace(/\n{3,}/g, "\n\n").trim();
-  }
-
-  if (/\bSERIAL\s*:/i.test(s) && /\bPIN\s*:/i.test(s)) {
-    s = s
-      .replace(/^(AG\s+HAROLD)\s+(\d{2}\/\d{2}\/\d{2,4},\s*\d{1,2}:\d{2}(?::\d{2})?\s*(?:a\.\s*m\.|p\.\s*m\.|AM|PM)?)\s+/i, "$1\n$2\n")
-      .replace(/\s+(SERIAL\s*:)/i, "\n$1")
-      .replace(/\s+(PIN\s*:)/i, "\n$1")
-      .replace(/\s+(JUGADAS\s*:)/i, "\n$1")
-      .replace(/(JUGADAS\s*:\s*\d+)\s+(TICKET\s*-\s*CADUCA\s+\d+\s+DIAS)/i, "$1\n$2")
-      .replace(/(TICKET\s*-\s*CADUCA\s+\d+\s+DIAS)\s+/i, "$1\n")
-      .replace(/\s+(TOTAL\s*:\s*[\d.,]+\s*Bs\.?)/i, "\n$1")
-      .replace(/\s+(Ver\s+Ticket\s+Digital\s*:)/i, "\n$1");
-    return s.replace(/\n{3,}/g, "\n\n").trim();
-  }
-
-  if (/\bLottoInternacional\b/i.test(s) || (/\bSN\s*:\s*\d+/i.test(s) && /\bTN\s*:\s*#?\d+/i.test(s))) {
-    s = s
-      .replace(/\s+(Fecha\s*:\s*\d{2}\/\d{2}\/\d{4})/gi, "\n$1")
-      .replace(/\s+(SN\s*:\s*\d+)/gi, "\n$1")
-      .replace(/\s+(={4,}|-{4,})\s*/g, "\n$1\n")
-      .replace(/\s+(Total\s*:\s*Bs\.?\s*[\d.,]+)/gi, "\n$1\n")
-      .replace(/\s+(TrioActivo[^\n]*)/gi, "\n$1")
-      .replace(/\s+(Triple\s+x\d+[^\n]*)/gi, "\n$1")
-      .replace(/\s+(3\s+MIN\s+PARA\s+VERIFICAR[^\n]*)/gi, "\n$1")
-      .replace(/\s+(CADUCA\s+\d+\s+DIAS[^\n]*)/gi, "\n$1");
-    return s.replace(/\n{3,}/g, "\n\n").trim();
-  }
-
-  return formatearJugadaLibreEntendible(s);
-}
-
-function enlazarUrlsSeguras(htmlEscapado) {
-  const tokenMap = [];
-  const placeholderPrefix = "___HJLINKTOKEN___";
-
-  let conTokens = htmlEscapado.replace(
-    /((?:https?:\/\/|www\.)[^\s<]+|(?:[a-z0-9-]+\.)+(?:es|com|net|org|ve|io|app|co|me)(?:\/[^\s<]*)?)/gi,
-    (match) => {
-      const limpio = match.replace(/[.,;:!?)\]]+$/, "");
-      const cola = match.slice(limpio.length);
-      const href = /^https?:\/\//i.test(limpio) ? limpio : `https://${limpio}`;
-      const idx = tokenMap.length;
-      tokenMap.push(
-        `<a href="${href}" target="_blank" rel="noopener noreferrer" class="msg-link" onclick="event.stopPropagation();">${limpio}</a>`
-      );
-      return `${placeholderPrefix}${idx}___${cola}`;
-    }
-  );
-
-  conTokens = conTokens
-    .replace(/\*([^*\n]+)\*/g, "<strong>$1</strong>")
-    .replace(/`([^`\n]+)`/g, "<code style='background:#0b141a;padding:1px 5px;border-radius:4px;'>$1</code>")
-    .replace(/\r?\n/g, "<br/>");
-
-  tokenMap.forEach((anchorHtml, idx) => {
-    conTokens = conTokens.replace(`${placeholderPrefix}${idx}___`, anchorHtml);
-  });
-
-  return conTokens;
-}
-
-function formatearTextoChat(txt, esTicket = false) {
-  const preparado = esTicket ? ordenarTextoTicket(txt) : String(txt || "").replace(/\r\n/g, "\n");
-  const escapado = preparado
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
-  return enlazarUrlsSeguras(escapado);
-}
-
-function mostrarAvisoChat(titulo, cuerpo) {
-  const toast = document.getElementById("toastAlerta");
-  const txt = document.getElementById("toastAlertaTexto");
-  if (toast && txt) {
-    txt.innerHTML = `<div style="color:var(--gold);font-size:10.5px;text-transform:uppercase;font-weight:900;">${titulo}</div><div>${cuerpo}</div>`;
-    toast.style.display = "flex";
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { toast.style.display = "none"; }, 5000);
-  }
-}
-
-function getHoraActualVE() {
-  try {
-    return new Date().toLocaleTimeString("es-VE", {
-      timeZone: "America/Caracas",
-      hour: "2-digit",
-      minute: "2-digit"
-    });
-  } catch (e) {
-    return "";
-  }
-}
-
-function crearPendienteLocal(sender, texto, imagen = "") {
-  return {
-    _tempId: "tmp_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 7),
-    id: Date.now(),
-    sender,
-    texto,
-    imagen,
-    hora: getHoraActualVE(),
-    ts: Date.now(),
-    _estadoLocal: "pending"
-  };
-}
-
-function fusionarMensajesConPendientes(msgsServidor, pendientes) {
-  const servidor = Array.isArray(msgsServidor) ? msgsServidor : [];
-  const listaPend = Array.isArray(pendientes) ? pendientes : [];
-  if (!listaPend.length) return servidor;
-
-  const ahora = Date.now();
-  const restantes = [];
-
-  for (const p of listaPend) {
-    if (p._estadoLocal === "error") {
-      restantes.push(p);
-      continue;
-    }
-    if (ahora - Number(p.ts || 0) > 60000) {
-      continue;
-    }
-
-    const yaEstaEnServidor = servidor.some(m => {
-      if (String(m.sender || "") !== String(p.sender || "")) return false;
-      const mismoTexto = String(m.texto || "").trim() === String(p.texto || "").trim();
-      const tieneImg = Boolean(p.imagen);
-      if (tieneImg) {
-        return Boolean(m.imagen) && mismoTexto;
-      }
-      return mismoTexto;
-    });
-
-    if (!yaEstaEnServidor) {
-      restantes.push(p);
-    }
-  }
-
-  return [...servidor, ...restantes];
-}
-
-function renderizarBurbujaMensaje(m, incluirAuditoriaAdmin = false) {
-  const esTicket = esMensajeJugadaOTicket(m.texto, m.imagen);
-  let auditHtml = "";
-  if (incluirAuditoriaAdmin) {
-    const a = resolverAnalisisPagoMensaje(m, esTicket);
-    if (a) {
-      const esDuplicada = Boolean(a.duplicada);
-      const bloquearBoton = Boolean(a.aprobado || esDuplicada || a.ocultarBotonAprobar || a.rechazadoDestino);
-      const cls = (esDuplicada || a.rechazadoDestino) ? "bad" : ((a.alertaFecha || !a.referencia || !a.montoNumerico) ? "warn" : "ok");
-      const tituloAudit = a.esComprobanteTexto ? "📋 Auditoría de Texto Bancario" : "🛡️ Auditoría Automática";
-
-      const btnAprobar = !bloquearBoton
-        ? `<button class="btn-approve-ocr" onclick="aprobarDesdeOcr(${m.id}, ${Number(a.montoNumerico || 0)}, '${String(a.referencia || "").replace(/'/g, "")}', '${String(a.destino || "").replace(/'/g, "")}', '${String(a.fecha || "").replace(/'/g, "")}')">✅ Aprobar ${Number(a.montoNumerico || 0) > 0 ? Number(a.montoNumerico).toFixed(2) + " Bs." : "Depósito"}</button>`
-        : (a.aprobado
-            ? `<div style="color:#22c55e;font-weight:800;margin-top:4px;">✔ ACREDITADO</div>`
-            : `<div style="color:#fca5a5;font-weight:800;margin-top:4px;">⛔ APROBACIÓN BLOQUEADA</div>`);
-
-      const detalleDup = esDuplicada
-        ? `<div style="color:#fca5a5;font-weight:800;margin-top:2px;">🚨 REF DUPLICADA${a.infoDuplicada ? `: ${a.infoDuplicada}` : ""}</div>`
-        : "";
-
-      auditHtml = `
-        <div class="audit-card ${cls}">
-          <div class="audit-title">${tituloAudit}</div>
-          <div><strong>Monto:</strong> ${a.monto || "No detectado"}</div>
-          <div><strong>Ref:</strong> ${a.referencia || "No detectada"}</div>
-          ${detalleDup}
-          <div><strong>Fecha:</strong> ${a.fecha || "No detectada"} ${a.alertaFecha ? `<span style="color:#fbbf24;">(⚠️ ${a.alertaFecha})</span>` : ""}</div>
-          <div><strong>Destino:</strong> ${a.destino || "No detectado"}</div>
-          ${btnAprobar}
-        </div>
-      `;
-    }
-  }
-
-  let checkHtml = "";
-  if (m.sender === "client" && !incluirAuditoriaAdmin) {
-    if (m._estadoLocal === "error") {
-      checkHtml = `<span class="msg-check err">!</span>`;
-    } else if (m._estadoLocal === "pending") {
-      checkHtml = `<span class="msg-check sent">🕒</span>`;
-    } else {
-      checkHtml = `<span class="msg-check ${m.leido ? "read" : "sent"}">${m.leido ? "✓✓" : "✓"}</span>`;
-    }
-  } else if (m.sender === "admin" && incluirAuditoriaAdmin) {
-    if (m._estadoLocal === "error") {
-      checkHtml = `<span class="msg-check err">!</span>`;
-    } else if (m._estadoLocal === "pending") {
-      checkHtml = `<span class="msg-check sent">🕒</span>`;
-    } else {
-      checkHtml = `<span class="msg-check ${m.leido ? "read" : "sent"}">${m.leido ? "✓✓" : "✓"}</span>`;
-    }
-  }
-
-  const errClass = m._estadoLocal === "error" ? " msg-error" : "";
-  return `
-    <div class="msg ${m.sender}${esTicket ? " msg-ticket" : ""}${errClass}">
-      ${m.imagen ? `<img src="${m.imagen}" onclick="window.open(this.src)" />` : ""}
-      <span class="msg-txt">${formatearTextoChat(m.texto, esTicket)}</span>
-      <span class="msg-meta">${m.hora || ""}${checkHtml}</span>
-      ${auditHtml}
-    </div>
-  `;
-}
-
-function pintarMensajeLocal(containerId, sender, texto, imagen = "", tempId = "") {
-  const box = document.getElementById(containerId);
-  if (!box) return;
-  const esTicket = esMensajeJugadaOTicket(texto, imagen);
-  const div = document.createElement("div");
-  div.className = `msg ${sender}${esTicket ? " msg-ticket" : ""}`;
-  if (tempId) div.dataset.tempId = tempId;
-  div.innerHTML = `
-    ${imagen ? `<img src="${imagen}" onclick="window.open(this.src)" />` : ""}
-    <span class="msg-txt">${formatearTextoChat(texto, esTicket)}</span>
-    <span class="msg-meta">${getHoraActualVE()}<span class="msg-check sent">🕒</span></span>
-  `;
-  box.appendChild(div);
-  bajarAlFinalChat(box);
-}
-
 function desbloquearAudio() {
   try {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -2507,209 +1470,26 @@ document.addEventListener("pointerdown", desbloquearAudio, { passive: true });
 document.addEventListener("keydown", desbloquearAudio, { passive: true });
 
 if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register("sw.js").then(reg => {
-    swRegistration = reg;
-    registrarSuscripcionWebPush();
-  }).catch(() => {});
+  navigator.serviceWorker.register("sw.js").catch(() => {});
 }
 
-function urlBase64ToUint8Array(base64String) {
-  const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
-  const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
-  const rawData = atob(base64);
-  const outputArray = new Uint8Array(rawData.length);
-  for (let i = 0; i < rawData.length; ++i) {
-    outputArray[i] = rawData.charCodeAt(i);
-  }
-  return outputArray;
+function toggleSound() {
+  soundOn = !soundOn;
+  localStorage.setItem("hj_sound_on", soundOn ? "1" : "0");
+  document.getElementById("btnSound").textContent = soundOn ? "🔔 ON" : "🔕 OFF";
 }
 
-async function registrarSuscripcionWebPush() {
-  try {
-    if (!("serviceWorker" in navigator) || !("PushManager" in window)) return;
-    const ses = JSON.parse(localStorage.getItem("hj_session") || "null");
-    if (!ses) return;
+function switchTab(tab, btn) {
+  document.querySelectorAll("nav.tabs button").forEach(b => b.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+  document.querySelectorAll("main .view").forEach(v => v.classList.remove("active"));
+  document.getElementById("tab-" + tab).classList.add("active");
 
-    if (Notification.permission === "default") {
-      const perm = await Notification.requestPermission();
-      if (perm !== "granted") return;
-    } else if (Notification.permission !== "granted") {
-      return;
-    }
-
-    const rKey = await fetch(`${API_BASE}/push/vapid-key`);
-    const dKey = await rKey.json();
-    if (!dKey || !dKey.ok || !dKey.publicKey) return;
-
-    const reg = swRegistration || await navigator.serviceWorker.ready;
-    let sub = await reg.pushManager.getSubscription();
-    if (!sub) {
-      sub = await reg.pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey: urlBase64ToUint8Array(dKey.publicKey)
-      });
-    }
-
-    await fetch(`${API_BASE}/push/subscribe`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        role: ses.role,
-        chatId: ses.role === "admin" ? "ADMIN_TAQUILLA" : ses.chatId,
-        telefono: ses.telefono || "04124489363",
-        subscription: sub.toJSON()
-      })
-    });
-  } catch (e) {}
-}
-
-function actualizarBadgeIconoApp(cantidad) {
-  const n = Math.max(0, Number(cantidad || 0));
-  const badgeTab = document.getElementById("badgeChatUnreadTab");
-  if (badgeTab) {
-    if (n > 0) {
-      badgeTab.textContent = String(n);
-      badgeTab.style.display = "inline-block";
-    } else {
-      badgeTab.style.display = "none";
-    }
-  }
-
-  if ("setAppBadge" in navigator) {
-    if (n > 0) {
-      navigator.setAppBadge(n).catch(() => {});
-    } else if ("clearAppBadge" in navigator) {
-      navigator.clearAppBadge().catch(() => {});
-    }
-  }
-  if (navigator.serviceWorker && navigator.serviceWorker.controller && n === 0) {
-    navigator.serviceWorker.controller.postMessage({ type: "LIMPIAR_BADGE" });
-  }
-}
-
-document.addEventListener("visibilitychange", () => {
-  if (!document.hidden) {
-    const ses = JSON.parse(localStorage.getItem("hj_session") || "null");
-    const enChat = document.getElementById("tab-jugar")?.classList.contains("active");
-    if (ses?.role === "client" && enChat) {
-      mensajesNoLeidosCliente = 0;
-      actualizarBadgeIconoApp(0);
-    }
-  }
-});
-
-function reproducirTimbreAlerta() {
-  if (!soundOn) return;
-  try {
-    desbloquearAudio();
-    if (!audioCtxGlobal) return;
-    const now = audioCtxGlobal.currentTime;
-    const notas = [880.00, 1174.66];
-
-    notas.forEach((freq, idx) => {
-      const osc = audioCtxGlobal.createOscillator();
-      const gain = audioCtxGlobal.createGain();
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(freq, now + idx * 0.11);
-      gain.gain.setValueAtTime(0.001, now + idx * 0.11);
-      gain.gain.exponentialRampToValueAtTime(0.28, now + idx * 0.11 + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.11 + 0.30);
-      osc.connect(gain);
-      gain.connect(audioCtxGlobal.destination);
-      osc.start(now + idx * 0.11);
-      osc.stop(now + idx * 0.11 + 0.32);
-    });
-  } catch (e) {}
-}
-
-function dispararNotificacionSistema(titulo, cuerpo, unreadCount = 1) {
-  if ("Notification" in window && Notification.permission === "granted") {
-    if (navigator.serviceWorker && navigator.serviceWorker.controller) {
-      navigator.serviceWorker.controller.postMessage({
-        type: "NUEVO_MENSAJE_CHAT",
-        titulo,
-        cuerpo,
-        unreadCount,
-        tag: "hj-chat-alert"
-      });
-      return;
-    }
-    const opts = {
-      body: cuerpo,
-      icon: "logo.png",
-      badge: "logo.png",
-      vibrate: [260, 110, 260],
-      tag: "hj-chat-alert",
-      renotify: true,
-      silent: false
-    };
-    if (swRegistration && swRegistration.showNotification) {
-      swRegistration.showNotification(titulo, opts).catch(() => {
-        try { new Notification(titulo, opts); } catch (e) {}
-      });
-    } else {
-      try { new Notification(titulo, opts); } catch (e) {}
-    }
-  }
-}
-
-function notificarMensajeChat(titulo, cuerpo, esParaAdmin = false, unreadCount = 1) {
-  const appEnSegundoPlano = document.hidden || !document.hasFocus();
-  actualizarBadgeIconoApp(unreadCount);
-
-  if (esParaAdmin) {
-    reproducirTimbreAlerta();
-    if (appEnSegundoPlano) {
-      dispararNotificacionSistema(titulo, cuerpo, unreadCount);
-    }
-  } else {
-    if (appEnSegundoPlano) {
-      reproducirTimbreAlerta();
-      dispararNotificacionSistema(titulo, cuerpo, unreadCount);
-    }
-  }
-
-  if (!appEnSegundoPlano) {
-    mostrarAvisoChat(titulo, cuerpo);
-  }
-}
-
-function solicitarPermisoNotificaciones() {
-  desbloquearAudio();
-  if ("Notification" in window && Notification.permission === "default") {
-    Notification.requestPermission().then(() => registrarSuscripcionWebPush()).catch(() => {});
-  } else {
-    registrarSuscripcionWebPush();
-  }
-}
-
-window.addEventListener("beforeinstallprompt", (e) => {
-  e.preventDefault();
-  deferredInstallPrompt = e;
-});
-
-function instalarAccesoDirecto() {
-  if (deferredInstallPrompt) {
-    deferredInstallPrompt.prompt();
-    deferredInstallPrompt = null;
-  } else {
-    alert("Para instalar Centro de Apuestas Harold José en tu teléfono:\n\n1. Toca los 3 puntos (⋮) arriba a la derecha en Chrome.\n2. Selecciona 'Instalar aplicación' o 'Agregar a la pantalla principal'.\n3. Permite las notificaciones para recibir alertas con sonido y contador en el ícono.");
-  }
-}
-
-function registrarToqueAdmin() {
-  toquesLogoAdmin++;
-  clearTimeout(timerToquesAdmin);
-  timerToquesAdmin = setTimeout(() => { toquesLogoAdmin = 0; }, 2500);
-  if (toquesLogoAdmin >= 5) {
-    toquesLogoAdmin = 0;
-    const btnJugar = document.getElementById("btnTabJugar") || document.querySelectorAll("nav.tabs button")[4];
-    switchTab("jugar", btnJugar);
-    const box = document.getElementById("secretAdminBox");
-    if (box) {
-      box.style.display = "block";
-      document.getElementById("inpAdminPass")?.focus();
-    }
+  if (tab === "promos") cargarFlyers();
+  if (tab === "datos") cargarGacetaWinbig(gacetaActualLoteria);
+  if (tab === "sorteos") {
+    actualizarVisibilidadAdminUI();
+    cargarEstadoSorteo();
   }
 }
 
@@ -2722,7 +1502,7 @@ function getHoyVenezuelaISO() {
   }).formatToParts(new Date());
   const y = parts.find(p => p.type === "year")?.value || "2026";
   const m = parts.find(p => p.type === "month")?.value || "12";
-  const d = parts.find(p => p.type === "day")?.value || "16";
+  const d = parts.find(p => p.type === "day")?.value || "17";
   return `${y}-${m}-${d}`;
 }
 
@@ -2774,55 +1554,6 @@ async function registrarYCargarVisitas(registrar = true) {
       if (elTotal) elTotal.textContent = Number(d.total || 0).toLocaleString("es-VE");
     }
   } catch (e) {}
-}
-
-function bajarAlFinalChat(container) {
-  if (!container) return;
-  const mover = () => { container.scrollTop = container.scrollHeight; };
-  mover();
-  requestAnimationFrame(mover);
-  setTimeout(mover, 100);
-  setTimeout(mover, 300);
-}
-
-function toggleSound() {
-  soundOn = !soundOn;
-  localStorage.setItem("hj_sound_on", soundOn ? "1" : "0");
-  document.getElementById("btnSound").textContent = soundOn ? "🔔 ON" : "🔕 OFF";
-  if (soundOn) {
-    solicitarPermisoNotificaciones();
-    reproducirTimbreAlerta();
-  }
-}
-
-function actualizarModoPantallaChat(tabActual) {
-  const ses = JSON.parse(localStorage.getItem("hj_session") || "null");
-  if (tabActual === "jugar" && ses) {
-    document.body.classList.add("en-chat-activo");
-  } else {
-    document.body.classList.remove("en-chat-activo");
-  }
-}
-
-function switchTab(tab, btn) {
-  document.querySelectorAll("nav.tabs button").forEach(b => b.classList.remove("active"));
-  if (btn) btn.classList.add("active");
-  document.querySelectorAll("main .view").forEach(v => v.classList.remove("active"));
-  document.getElementById("tab-" + tab).classList.add("active");
-  actualizarModoPantallaChat(tab);
-
-  if (tab === "promos") cargarFlyers();
-  if (tab === "datos") cargarGacetaWinbig(gacetaActualLoteria);
-  if (tab === "sorteos") cargarEstadoSorteo();
-  if (tab === "jugar") {
-    const ses = JSON.parse(localStorage.getItem("hj_session") || "null");
-    if (ses?.role === "client") {
-      mensajesNoLeidosCliente = 0;
-      actualizarBadgeIconoApp(0);
-    }
-    bajarAlFinalChat(document.getElementById("clientMessages"));
-    bajarAlFinalChat(document.getElementById("adminMessages"));
-  }
 }
 
 function irAFecha() {
@@ -2991,7 +1722,7 @@ async function cargarEstadoSorteo() {
     if (dot) dot.style.display = "inline-block";
 
     const premioFmt = Number(sorteoActivoData.premioTotal || 0).toLocaleString("es-VE", { minimumFractionDigits: 2 });
-    if (banner && !sorteoActivoData.votosCerrados && !document.body.classList.contains("en-chat-activo")) {
+    if (banner && !sorteoActivoData.votosCerrados) {
       document.getElementById("floatSorteoTitulo").textContent = `¡${sorteoActivoData.titulo}!`;
       document.getElementById("floatSorteoSub").textContent = `${sorteoActivoData.loteria} (${sorteoActivoData.horaSorteoLabel}) • ${sorteoActivoData.premioDescripcion ? sorteoActivoData.premioDescripcion : `Bolsa Bs. ${premioFmt}`}`;
       banner.style.display = "flex";
@@ -3016,9 +1747,8 @@ function renderVistaSorteoCliente() {
         <div style="font-size:42px;margin-bottom:10px;">🎁</div>
         <h3 style="color:var(--gold);font-size:17px;font-weight:900;">Sin Sorteos Especiales Activos Ahora</h3>
         <p style="color:var(--muted);font-size:13px;max-width:420px;margin:8px auto 16px;line-height:1.45;">
-          Cuando activemos un sorteo gratis o rifa en taquilla, aparecerá aquí el tablero completo para que elijas tu número o animalito y ganes al instante.
+          Cuando activemos un sorteo especial o rifa, aparecerá aquí el tablero completo para elegir tu número o animalito.
         </p>
-        <button class="pill green" onclick="switchTab('jugar', document.querySelectorAll('nav.tabs button')[4])">💬 Ir a Jugar en Taquilla</button>
       </div>
     `;
     return;
@@ -3044,9 +1774,6 @@ function renderVistaSorteoCliente() {
     const keyNum = String(p.numero).trim();
     conteoVotos[keyNum] = (conteoVotos[keyNum] || 0) + 1;
   });
-
-  const ses = JSON.parse(localStorage.getItem("hj_session") || "null");
-  const miVoto = ses?.telefono ? (s.participantes || []).find(p => p.telefono === ses.telefono) : null;
 
   let ganadorBannerHtml = "";
   if (s.resultadoHoraObjetivo) {
@@ -3092,7 +1819,7 @@ function renderVistaSorteoCliente() {
     }).join("");
     boardHtml = `
       <div style="font-size:12.5px;color:var(--text);font-weight:700;margin-bottom:4px;">
-        🎟️ Toca un número <strong>LIBRE</strong> de la tabla para participar (1 número por teléfono registrado):
+        🎟️ Toca un número <strong>LIBRE</strong> de la tabla para participar:
       </div>
       <div class="rifa-board">${tilesRifa}</div>
     `;
@@ -3115,7 +1842,7 @@ function renderVistaSorteoCliente() {
     }).join("");
     boardHtml = `
       <div style="font-size:12.5px;color:var(--text);font-weight:700;margin-bottom:4px;">
-        🎯 Toca un animalito <strong>DISPONIBLE</strong> para participar (1 solo voto por teléfono registrado):
+        🎯 Toca un animalito <strong>DISPONIBLE</strong> para participar:
       </div>
       <div class="animalitos-board">${tilesHtml}</div>
     `;
@@ -3133,18 +1860,12 @@ function renderVistaSorteoCliente() {
 
       <div class="sorteo-premio-row">
         <div>
-          <div style="font-size:11px;color:var(--muted);font-weight:700;">Premio a ${tipoTxt} (Bolsa a repartir):</div>
+          <div style="font-size:11px;color:var(--muted);font-weight:700;">Premio (${tipoTxt}):</div>
           <div class="sorteo-premio-val">${s.premioDescripcion ? s.premioDescripcion : `Bs. ${premioFmt}`}</div>
           <div style="font-size:11px;color:#93c5fd;margin-top:2px;">⏳ Cierre de votos: <strong>${s.horaCierreLabel}</strong> • 👥 Participantes: <strong>${s.totalParticipantes}</strong></div>
         </div>
         ${!s.votosCerrados ? `<button class="btn-participar-pill" onclick="abrirModalParticiparSorteo()">${esRifa ? "🎟️ ELEGIR MI NÚMERO" : "🎯 ELEGIR MI ANIMALITO"}</button>` : ""}
       </div>
-
-      ${miVoto ? `
-        <div style="margin-top:10px;background:rgba(37,99,235,.2);border:1px solid #60a5fa;border-radius:10px;padding:8px 11px;font-size:12px;color:#bfdbfe;">
-          ✅ <strong>Tu participación registrada:</strong> Elegiste el <strong>${miVoto.numero}${esRifa ? "" : ` - ${miVoto.animal}`}</strong> (${miVoto.nombre}).
-        </div>
-      ` : ""}
 
       ${ganadorBannerHtml}
     </div>
@@ -3191,17 +1912,11 @@ function abrirModalParticiparSorteo(numPreseleccionado = "") {
       disponibles.map(a => `<option value="${a.numero}|${a.animal}" ${a.numero === numPreseleccionado ? "selected" : ""}>${a.numero} - ${a.animal}</option>`).join("");
   }
 
-  const ses = JSON.parse(localStorage.getItem("hj_session") || "null");
-  if (ses?.role === "client") {
-    document.getElementById("inpSorteoTelefono").value = ses.telefono || "";
-    document.getElementById("inpSorteoNombre").value = ses.nombre || "";
-  }
-
   const premioFmt = Number(s.premioTotal || 0).toLocaleString("es-VE", { minimumFractionDigits: 2 });
   document.getElementById("resumenSorteoModal").innerHTML = `
     <div style="font-weight:900;color:var(--gold);">${s.titulo}</div>
     <div style="margin-top:3px;">🎰 <strong>${s.loteria}</strong> • 🕒 Hora sorteo: <strong>${s.horaSorteoLabel}</strong></div>
-    <div>💰 Bolsa a repartir: <strong>${s.premioDescripcion ? s.premioDescripcion : `Bs. ${premioFmt}`}</strong></div>
+    <div>💰 Premio: <strong>${s.premioDescripcion ? s.premioDescripcion : `Bs. ${premioFmt}`}</strong></div>
   `;
 
   document.getElementById("modalParticiparSorteo").style.display = "flex";
@@ -3213,7 +1928,7 @@ async function enviarVotoSorteo() {
   const valSel = document.getElementById("selSorteoAnimalito")?.value || "";
 
   if (!/^0(412|422|414|424|416|426)\d{7}$/.test(telefono)) {
-    return alert("Ingresa tu número de teléfono venezolano registrado (11 dígitos, ej: 04121234567).");
+    return alert("Ingresa un número de teléfono venezolano válido de 11 dígitos (ej: 04121234567).");
   }
   if (nombre.length < 2) {
     return alert("Escribe tu nombre.");
@@ -3231,14 +1946,6 @@ async function enviarVotoSorteo() {
     });
     const d = await r.json();
     if (!d.ok) {
-      if (d.noRegistrado) {
-        if (confirm(d.error + "\n\n¿Quieres ir a registrarte ahora en 1 minuto?")) {
-          document.getElementById("modalParticiparSorteo").style.display = "none";
-          switchTab("jugar", document.querySelectorAll("nav.tabs button")[4]);
-          abrirAsistenteRegistro();
-        }
-        return;
-      }
       return alert(d.error || "No se pudo registrar tu participación.");
     }
 
@@ -3247,7 +1954,7 @@ async function enviarVotoSorteo() {
     await cargarEstadoSorteo();
     switchTab("sorteos", document.getElementById("btnTabSorteos"));
   } catch (e) {
-    alert("Error de conexión con la taquilla.");
+    alert("Error de conexión.");
   }
 }
 
@@ -3258,6 +1965,11 @@ function toggleCamposRifaAdmin() {
 }
 
 function abrirModalAdminSorteo() {
+  if (!esAdminAutenticado()) {
+    document.getElementById("modalLoginAdmin").style.display = "flex";
+    return;
+  }
+
   const selLot = document.getElementById("admSorteoLoteria");
   const listaLots = loteriasData.length > 0
     ? loteriasData.map(l => l.nombre)
@@ -3330,14 +2042,14 @@ function renderEstadoAdminSorteo() {
     </div>
     ${ganadoresHtml}
     <div style="max-height:170px;overflow-y:auto;background:#0b141a;border:1px solid var(--border);border-radius:10px;padding:8px;">
-      ${listaPart || `<span style="font-size:11.5px;color:var(--muted);">Aún no hay votos registrados.</span>`}
+      ${listaPart || `<span style="font-size:11.5px;color:var(--muted);">Aún no hay participaciones registradas.</span>`}
     </div>
   `;
 }
 
 async function guardarActivarSorteoAdmin() {
-  const ses = JSON.parse(localStorage.getItem("hj_session") || "null");
-  if (!ses || ses.role !== "admin") return;
+  const adminKey = obtenerAdminKeyGuardada();
+  if (!adminKey) return;
 
   const titulo = document.getElementById("admSorteoTitulo").value.trim() || "¡ADIVINA EL ANIMALITO GANADOR!";
   const loteria = document.getElementById("admSorteoLoteria").value;
@@ -3355,7 +2067,7 @@ async function guardarActivarSorteoAdmin() {
 
   const r = await fetch(`${API_BASE}/sorteo/admin`, {
     method: "POST",
-    headers: { "Content-Type": "application/json", "X-Admin-Key": ses.adminKey },
+    headers: { "Content-Type": "application/json", "X-Admin-Key": adminKey },
     body: JSON.stringify({
       accion: "activar",
       titulo,
@@ -3374,36 +2086,36 @@ async function guardarActivarSorteoAdmin() {
   const d = await r.json();
   if (!d.ok) return alert(d.error || "No se pudo activar el sorteo.");
 
-  alert("✅ ¡Sorteo activado y publicado en toda la app!");
+  alert("✅ ¡Sorteo activado y publicado!");
   await cargarEstadoSorteo();
 }
 
 async function accionAdminSorteo(accion) {
-  const ses = JSON.parse(localStorage.getItem("hj_session") || "null");
-  if (!ses || ses.role !== "admin") return;
-  if (accion === "desactivar" && !confirm("¿Finalizar y quitar el sorteo activo de la pantalla de los clientes?")) return;
+  const adminKey = obtenerAdminKeyGuardada();
+  if (!adminKey) return;
+  if (accion === "desactivar" && !confirm("¿Finalizar y quitar el sorteo activo?")) return;
 
   await fetch(`${API_BASE}/sorteo/admin`, {
     method: "POST",
-    headers: { "Content-Type": "application/json", "X-Admin-Key": ses.adminKey },
+    headers: { "Content-Type": "application/json", "X-Admin-Key": adminKey },
     body: JSON.stringify({ accion })
   });
   await cargarEstadoSorteo();
 }
 
 async function acreditarGanadorSorteo(telefono, monto) {
-  const ses = JSON.parse(localStorage.getItem("hj_session") || "null");
-  if (!ses || ses.role !== "admin") return;
-  if (!confirm(`¿Acreditar ${monto} Bs. al cliente ${telefono} y enviarle notificación al chat?`)) return;
+  const adminKey = obtenerAdminKeyGuardada();
+  if (!adminKey) return;
+  if (!confirm(`¿Acreditar ${monto} Bs. a ${telefono}?`)) return;
 
   const r = await fetch(`${API_BASE}/sorteo/admin`, {
     method: "POST",
-    headers: { "Content-Type": "application/json", "X-Admin-Key": ses.adminKey },
+    headers: { "Content-Type": "application/json", "X-Admin-Key": adminKey },
     body: JSON.stringify({ accion: "acreditar_ganador", telefono, monto })
   });
   const d = await r.json();
   if (!d.ok) return alert(d.error || "Error al acreditar.");
-  alert("✅ Premio acreditado al saldo del cliente.");
+  alert("✅ Premio acreditado.");
   await cargarEstadoSorteo();
 }
 
@@ -4084,884 +2796,22 @@ async function cargarFlyers() {
     if (d.ok && Array.isArray(d.flyers)) {
       grid.innerHTML = d.flyers.map(f => {
         const esRoller = /rollercoin/i.test(f.titulo);
-        const btnHtml = esRoller
-          ? `<a href="${ROLLERCOIN_REF}" target="_blank" class="pill green" style="text-decoration:none;">🚀 Registrarme Gratis</a>`
-          : `<button class="pill green" onclick="jugarDesdeFlyer('${f.titulo.replace(/'/g, "")}')">💬 Jugar Ahora</button>`;
+        const urlAccion = esRoller
+          ? ROLLERCOIN_REF
+          : `https://wa.me/584124489363?text=${encodeURIComponent(`Hola, quiero participar en: ${f.titulo}`)}`;
+        const lblAccion = esRoller ? "🚀 Registrarme Gratis" : "📲 Participar";
         return `
           <div class="flyer-card">
             <img src="${f.img}" crossorigin="anonymous" onerror="this.onerror=null;this.src='logo.png';" alt="${f.titulo}" />
             <div class="flyer-body">
               <div><h4>${f.titulo}</h4><p>${f.horario}</p></div>
-              ${btnHtml}
+              <a href="${urlAccion}" target="_blank" rel="noopener noreferrer" class="pill green" style="text-decoration:none;">${lblAccion}</a>
             </div>
           </div>
         `;
       }).join("");
     }
   } catch (e) {}
-}
-
-function jugarDesdeFlyer(titulo) {
-  switchTab("jugar", document.querySelectorAll("nav.tabs button")[4]);
-  setTimeout(() => insertarTexto(`Quiero jugar en: ${titulo} - `), 120);
-}
-
-let wizState = { step: 0, nombre: "", telefono: "", cedula: "" };
-
-function abrirAsistenteRegistro() {
-  wizState = { step: 1, nombre: "", telefono: "", cedula: "" };
-  const body = document.getElementById("wizMessages");
-  body.innerHTML = `
-    <div class="wiz-bubble-bot">
-      👋 ¡Hola! Soy tu asistente virtual de <strong>Centro de Apuestas Harold José</strong>.<br/><br/>
-      Te guiaré paso a paso para crear tu cuenta oficial y obtener acceso a tus sorteos y pagos al instante. ¿Comenzamos?
-    </div>
-  `;
-  document.getElementById("wizFooter").innerHTML = `
-    <div class="wiz-btn-pair">
-      <button class="pill" style="padding:11px;border-radius:10px;" onclick="cerrarAsistenteRegistro()">Ahora no</button>
-      <button class="btn-direct-chat" style="margin:0;padding:11px;" onclick="avanzarWizard(2)">¡Sí, comenzar!</button>
-    </div>
-  `;
-  document.getElementById("modalAsistente").style.display = "flex";
-}
-
-function cerrarAsistenteRegistro() {
-  document.getElementById("modalAsistente").style.display = "none";
-}
-
-function agregarBurbujaWizard(texto, tipo = "bot") {
-  const body = document.getElementById("wizMessages");
-  const div = document.createElement("div");
-  div.className = tipo === "user" ? "wiz-bubble-user" : "wiz-bubble-bot";
-  div.innerHTML = texto;
-  body.appendChild(div);
-  body.scrollTop = body.scrollHeight;
-}
-
-function avanzarWizard(paso) {
-  wizState.step = paso;
-  const footer = document.getElementById("wizFooter");
-
-  if (paso === 2) {
-    agregarBurbujaWizard("¡Sí, comenzar!", "user");
-    agregarBurbujaWizard("Excelente 🚀. Primero dime, <strong>¿cuál es tu Nombre y Apellido?</strong>");
-    footer.innerHTML = `
-      <div class="wiz-input-row">
-        <input type="text" id="wizInpNombre" placeholder="Ej: Carlos Pérez" onkeydown="if(event.key==='Enter') enviarPasoNombre()" />
-        <button onclick="enviarPasoNombre()">Enviar</button>
-      </div>
-    `;
-    setTimeout(() => document.getElementById("wizInpNombre")?.focus(), 80);
-  } else if (paso === 3) {
-    agregarBurbujaWizard(`Mucho gusto, <strong>${wizState.nombre}</strong> 🤝.<br/><br/>Ahora escribe tu <strong>número de teléfono venezolano</strong> (11 dígitos, ej: <code>04121234567</code>):`);
-    footer.innerHTML = `
-      <div class="wiz-input-row">
-        <input type="tel" id="wizInpTelefono" placeholder="04121234567" maxlength="11" onkeydown="if(event.key==='Enter') enviarPasoTelefono()" />
-        <button onclick="enviarPasoTelefono()">Enviar</button>
-      </div>
-    `;
-    setTimeout(() => document.getElementById("wizInpTelefono")?.focus(), 80);
-  } else if (paso === 4) {
-    agregarBurbujaWizard("Perfecto 📱. Por último, escribe tu <strong>número de Cédula de Identidad</strong> (solo números):");
-    footer.innerHTML = `
-      <div class="wiz-input-row">
-        <input type="tel" id="wizInpCedula" placeholder="Ej: 18274410" maxlength="10" onkeydown="if(event.key==='Enter') enviarPasoCedula()" />
-        <button onclick="enviarPasoCedula()">Continuar</button>
-      </div>
-    `;
-    setTimeout(() => document.getElementById("wizInpCedula")?.focus(), 80);
-  }
-}
-
-function enviarPasoNombre() {
-  const val = (document.getElementById("wizInpNombre")?.value || "").trim();
-  if (val.length < 3) return alert("Escribe tu nombre y apellido completo.");
-  wizState.nombre = val;
-  agregarBurbujaWizard(val, "user");
-  avanzarWizard(3);
-}
-
-function enviarPasoTelefono() {
-  let tlf = (document.getElementById("wizInpTelefono")?.value || "").replace(/\D/g, "");
-  if (tlf.startsWith("58") && tlf.length === 12) tlf = "0" + tlf.slice(2);
-  if (!/^0(412|422|414|424|416|426)\d{7}$/.test(tlf)) {
-    return alert("Ingresa un número venezolano válido de 11 dígitos (ej: 04121234567).");
-  }
-  wizState.telefono = tlf;
-  agregarBurbujaWizard(tlf, "user");
-  avanzarWizard(4);
-}
-
-async function enviarPasoCedula() {
-  const ced = (document.getElementById("wizInpCedula")?.value || "").replace(/\D/g, "");
-  if (ced.length < 6) return alert("Ingresa una cédula válida.");
-  wizState.cedula = ced;
-  agregarBurbujaWizard(`V-${ced}`, "user");
-  agregarBurbujaWizard("⏳ Preparando tu enlace seguro de verificación con Telegram...");
-
-  try {
-    const r = await fetch(`${API_BASE}/auth/prepare-tg`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        nombre: wizState.nombre,
-        telefono: wizState.telefono,
-        cedula: wizState.cedula
-      })
-    });
-    const d = await r.json();
-    if (!d.ok) return alert(d.error || "Error preparando verificación.");
-
-    agregarBurbujaWizard(
-      `🔐 <strong>Último paso de seguridad:</strong><br/>1. Toca el botón azul de abajo y pulsa <strong>INICIAR</strong> en Telegram.<br/>2. Copia el código de 6 dígitos que te enviará el bot y pégalo aquí:` +
-      `<a href="${d.telegramUrl}" target="_blank" class="btn-tg-verify">📲 Abrir Bot Oficial de Telegram</a>`
-    );
-
-    document.getElementById("wizFooter").innerHTML = `
-      <div class="wiz-input-row">
-        <input type="text" id="wizInpCodigo" placeholder="Código de 6 dígitos" maxlength="6" onkeydown="if(event.key==='Enter') finalizarRegistroWizard()" />
-        <button style="background:#22c55e;color:#041b15;" onclick="finalizarRegistroWizard()">Activar</button>
-      </div>
-    `;
-  } catch (e) {
-    alert("Error de conexión con la taquilla.");
-  }
-}
-
-async function finalizarRegistroWizard() {
-  const codigo = (document.getElementById("wizInpCodigo")?.value || "").trim();
-  if (codigo.length < 6) return alert("Ingresa el código de 6 dígitos enviado por Telegram.");
-
-  try {
-    const r = await fetch(`${API_BASE}/auth/verify-otp`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        nombre: wizState.nombre,
-        telefono: wizState.telefono,
-        cedula: wizState.cedula,
-        codigo,
-        deviceId: getDeviceId()
-      })
-    });
-    const d = await r.json();
-    if (!d.ok) return alert(d.error || "Código incorrecto.");
-
-    localStorage.setItem("hj_session", JSON.stringify({
-      role: "client",
-      chatId: d.chatId,
-      clientToken: d.clientToken,
-      nombre: d.nombre,
-      telefono: d.telefono,
-      cedula: d.cedula
-    }));
-    cerrarAsistenteRegistro();
-    solicitarPermisoNotificaciones();
-    iniciarSesionUI();
-  } catch (e) {
-    alert("No se pudo activar la cuenta.");
-  }
-}
-
-async function entrarDirectoChat() {
-  solicitarPermisoNotificaciones();
-  let telefono = (document.getElementById("inpLoginTelefono")?.value || "").replace(/\D/g, "");
-  if (telefono.startsWith("58") && telefono.length === 12) telefono = "0" + telefono.slice(2);
-  const cedula = (document.getElementById("inpLoginCedula")?.value || "").replace(/\D/g, "");
-
-  if (!/^0(412|422|414|424|416|426)\d{7}$/.test(telefono)) {
-    return alert("Ingresa un número de teléfono venezolano válido de 11 dígitos.");
-  }
-  if (cedula.length < 6) {
-    return alert("Ingresa tu número de cédula.");
-  }
-
-  try {
-    const r = await fetch(`${API_BASE}/auth/login-direct`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ telefono, cedula, deviceId: getDeviceId() })
-    });
-    const d = await r.json();
-    if (!d.ok) {
-      if (d.noRegistrado) {
-        if (confirm("Este número aún no está registrado.\n\n¿Deseas registrarte ahora mismo con el Asistente Oficial?")) {
-          abrirAsistenteRegistro();
-        }
-        return;
-      }
-      return alert(d.error || "No se pudo iniciar sesión.");
-    }
-
-    if (d.role === "admin" || (telefono === "04124489363" && cedula === "18274410")) {
-      localStorage.setItem("hj_session", JSON.stringify({
-        role: "admin",
-        adminKey: d.adminKey || cedula
-      }));
-      iniciarSesionUI();
-      return;
-    }
-
-    localStorage.setItem("hj_session", JSON.stringify({
-      role: "client",
-      chatId: d.chatId,
-      clientToken: d.clientToken,
-      nombre: d.nombre,
-      telefono: d.telefono,
-      cedula: d.cedula
-    }));
-    iniciarSesionUI();
-  } catch (e) {
-    alert("Error de conexión con el servidor.");
-  }
-}
-
-async function entrarAdmin() {
-  solicitarPermisoNotificaciones();
-  const pass = document.getElementById("inpAdminPass").value.trim();
-  const r = await fetch(`${API_BASE}/auth/admin`, {
-    method: "POST",
-    headers: { "X-Admin-Key": pass }
-  });
-  const d = await r.json();
-  if (!d.ok) return alert(d.error || "Clave incorrecta");
-  localStorage.setItem("hj_session", JSON.stringify({ role: "admin", adminKey: pass }));
-  iniciarSesionUI();
-}
-
-function cerrarSesion() {
-  localStorage.removeItem("hj_session");
-  clearInterval(pollTimer);
-  ultimoConteoCliente = -1;
-  ultimoConteoAdmin = -1;
-  ultimoTotalSinLeerAdmin = -1;
-  mensajesNoLeidosCliente = 0;
-  mensajesPendientesCliente = [];
-  mensajesPendientesAdmin = {};
-  actualizarBadgeIconoApp(0);
-  document.body.classList.remove("en-chat-activo");
-  document.getElementById("btnLogout").style.display = "none";
-  document.getElementById("loginBox").style.display = "block";
-  document.getElementById("clientChatBox").style.display = "none";
-  document.getElementById("adminPanelBox").style.display = "none";
-  document.getElementById("modalUsuariosRegistrados").style.display = "none";
-  renderVistaSorteoCliente();
-}
-
-function iniciarSesionUI() {
-  const ses = JSON.parse(localStorage.getItem("hj_session") || "null");
-  if (!ses) return;
-  document.getElementById("btnLogout").style.display = "inline-block";
-  document.getElementById("loginBox").style.display = "none";
-
-  registrarSuscripcionWebPush();
-
-  const tabJugarActiva = document.getElementById("tab-jugar")?.classList.contains("active");
-  actualizarModoPantallaChat(tabJugarActiva ? "jugar" : "");
-
-  if (ses.role === "admin") {
-    document.getElementById("adminPanelBox").style.display = "grid";
-    cargarListaChatsAdmin();
-    pollTimer = setInterval(cargarListaChatsAdmin, 2500);
-  } else {
-    document.getElementById("clientChatBox").style.display = "flex";
-    document.getElementById("lblClientHeader").textContent = `Taquilla • ${ses.nombre}`;
-    cargarHistorialCliente(true);
-    pollTimer = setInterval(() => cargarHistorialCliente(false), 2500);
-  }
-}
-
-function insertarTexto(t) {
-  const inp = document.getElementById("txtClientMsg");
-  inp.value = t;
-  inp.focus();
-}
-
-async function cargarHistorialCliente(forzarBajar = false) {
-  const ses = JSON.parse(localStorage.getItem("hj_session") || "null");
-  if (!ses || ses.role !== "client") return;
-  try {
-    const enChatVisible = !document.hidden && document.getElementById("tab-jugar")?.classList.contains("active");
-    const url = `${API_BASE}/chat/history?chatId=${encodeURIComponent(ses.chatId)}&viewer=${enChatVisible ? "client" : "peek"}`;
-    const r = await fetch(url);
-    const d = await r.json();
-    if (!d.ok || !d.hilo) return;
-
-    const fin = d.hilo.finanzas || {};
-    const disp = Number(fin.disponible || 0);
-    const cashea = Number(fin.cashea || 0);
-    const lblSaldo = document.getElementById("lblSaldoCliente");
-    lblSaldo.innerHTML = disp < 0
-      ? `<span class="saldo-negativo-txt">Negativo: ${disp.toFixed(2)} Bs.</span><br/>Promo: ${cashea.toFixed(2)} Bs.`
-      : `Retirable: ${disp.toFixed(2)} Bs.<br/>Promo: ${cashea.toFixed(2)} Bs.`;
-
-    const box = document.getElementById("clientMessages");
-    const msgsServidor = Array.isArray(d.hilo.mensajes) ? d.hilo.mensajes : [];
-
-    const ahora = Date.now();
-    mensajesPendientesCliente = mensajesPendientesCliente.filter(p => {
-      if (p._estadoLocal === "error") return true;
-      if (ahora - Number(p.ts || 0) > 60000) return false;
-      const confirmado = msgsServidor.some(m =>
-        m.sender === "client" &&
-        String(m.texto || "").trim() === String(p.texto || "").trim() &&
-        (!p.imagen || Boolean(m.imagen))
-      );
-      return !confirmado;
-    });
-
-    const msgs = fusionarMensajesConPendientes(msgsServidor, mensajesPendientesCliente);
-    const hayNuevos = msgsServidor.length !== ultimoConteoCliente;
-
-    if (!forzarBajar && ultimoConteoCliente !== -1 && msgsServidor.length > ultimoConteoCliente) {
-      const nuevosMsgs = msgsServidor.slice(ultimoConteoCliente);
-      const nuevosAdmin = nuevosMsgs.filter(m => m.sender === "admin");
-      if (nuevosAdmin.length > 0) {
-        const ult = nuevosAdmin[nuevosAdmin.length - 1];
-        const appEnSegundoPlano = document.hidden || !document.hasFocus();
-        const enChat = document.getElementById("tab-jugar")?.classList.contains("active");
-
-        if (appEnSegundoPlano || !enChat) {
-          mensajesNoLeidosCliente += nuevosAdmin.length;
-        } else {
-          mensajesNoLeidosCliente = 0;
-        }
-        notificarMensajeChat("💬 Taquilla Harold José", (ult.texto || "Nueva respuesta").slice(0, 80), false, mensajesNoLeidosCliente);
-      }
-    }
-    ultimoConteoCliente = msgsServidor.length;
-
-    const estabaAbajo = (box.scrollHeight - box.scrollTop - box.clientHeight) < 120;
-
-    box.innerHTML = msgs.map(m => renderizarBurbujaMensaje(m, false)).join("");
-
-    if (forzarBajar || hayNuevos || estabaAbajo) {
-      bajarAlFinalChat(box);
-    }
-  } catch (e) {}
-}
-
-async function enviarMensajeCliente(textoOverride = null) {
-  const ses = JSON.parse(localStorage.getItem("hj_session") || "null");
-  if (!ses || ses.role !== "client") return;
-  const inp = document.getElementById("txtClientMsg");
-  const texto = textoOverride !== null ? textoOverride : inp.value.trim();
-  if (!texto) return;
-
-  const textoRespaldo = texto;
-  if (textoOverride === null) inp.value = "";
-
-  mensajesNoLeidosCliente = 0;
-  actualizarBadgeIconoApp(0);
-
-  const pendiente = crearPendienteLocal("client", texto, "");
-  mensajesPendientesCliente.push(pendiente);
-  pintarMensajeLocal("clientMessages", "client", texto, "", pendiente._tempId);
-
-  const compTexto = parsearComprobanteTexto(texto);
-
-  try {
-    const r = await fetch(`${API_BASE}/chat/send`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "X-Device-Id": getDeviceId() },
-      body: JSON.stringify({
-        chatId: ses.chatId,
-        sender: "client",
-        nombre: ses.nombre,
-        telefono: ses.telefono,
-        cedula: ses.cedula || "",
-        deviceId: getDeviceId(),
-        texto,
-        tipoMensaje: compTexto ? "comprobante_texto" : "texto",
-        analisisPago: compTexto || undefined
-      })
-    });
-    const d = await r.json().catch(() => ({}));
-    if (!r.ok || d.ok === false) {
-      pendiente._estadoLocal = "error";
-      if (textoOverride === null && !inp.value) inp.value = textoRespaldo;
-      mostrarAvisoChat("⚠️ Guardado pausado", d.error || "El servidor alcanzó el límite gratuito temporal o no pudo guardar el mensaje.");
-      await cargarHistorialCliente(true);
-      return;
-    }
-    await cargarHistorialCliente(true);
-  } catch (e) {
-    pendiente._estadoLocal = "error";
-    if (textoOverride === null && !inp.value) inp.value = textoRespaldo;
-    mostrarAvisoChat("⚠️ Sin conexión al guardar", "No se pudo confirmar el envío con el servidor. Intenta de nuevo.");
-    await cargarHistorialCliente(true);
-  }
-}
-
-function comprimirImagenBase64(file) {
-  return new Promise((resolve) => {
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      const img = new Image();
-      img.onload = () => {
-        const maxW = 1000;
-        const scale = img.width > maxW ? maxW / img.width : 1;
-        const canvas = document.createElement("canvas");
-        canvas.width = Math.round(img.width * scale);
-        canvas.height = Math.round(img.height * scale);
-        const ctx = canvas.getContext("2d");
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        resolve(canvas.toDataURL("image/jpeg", 0.8));
-      };
-      img.src = e.target.result;
-    };
-    reader.readAsDataURL(file);
-  });
-}
-
-async function subirCapture(ev) {
-  const file = ev.target.files[0];
-  if (!file) return;
-  const ses = JSON.parse(localStorage.getItem("hj_session") || "null");
-  if (!ses || ses.role !== "client") return;
-
-  const btn = document.getElementById("btnAttachCapture");
-  btn.textContent = "⏳";
-  try {
-    const base64 = await comprimirImagenBase64(file);
-    const pendiente = crearPendienteLocal("client", "📷 Comprobante adjunto", base64);
-    mensajesPendientesCliente.push(pendiente);
-    pintarMensajeLocal("clientMessages", "client", "📷 Comprobante adjunto", base64, pendiente._tempId);
-
-    const r = await fetch(`${API_BASE}/chat/send`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "X-Device-Id": getDeviceId() },
-      body: JSON.stringify({
-        chatId: ses.chatId,
-        sender: "client",
-        nombre: ses.nombre,
-        telefono: ses.telefono,
-        cedula: ses.cedula || "",
-        deviceId: getDeviceId(),
-        texto: "📷 Comprobante adjunto",
-        imagen: base64
-      })
-    });
-    const d = await r.json().catch(() => ({}));
-    if (!r.ok || d.ok === false) {
-      pendiente._estadoLocal = "error";
-      mostrarAvisoChat("⚠️ Error al subir capture", d.error || "No se pudo guardar el comprobante en este momento.");
-      await cargarHistorialCliente(true);
-      return;
-    }
-    await cargarHistorialCliente(true);
-  } catch (e) {
-    mostrarAvisoChat("⚠️ Sin conexión", "No se pudo enviar el comprobante. Intenta nuevamente.");
-  } finally {
-    btn.textContent = "📎";
-    ev.target.value = "";
-  }
-}
-
-let activeAdminChatId = null;
-
-function volverListaAdmin() {
-  activeAdminChatId = null;
-  document.getElementById("adminPanelBox")?.classList.remove("chat-abierto");
-}
-
-async function cargarListaChatsAdmin() {
-  const ses = JSON.parse(localStorage.getItem("hj_session") || "null");
-  if (!ses || ses.role !== "admin") return;
-  const r = await fetch(`${API_BASE}/chat/list`, { headers: { "X-Admin-Key": ses.adminKey } });
-  const d = await r.json();
-  if (!d.ok) return;
-
-  let totalSinLeer = 0;
-  let chatConNuevo = null;
-  (d.chats || []).forEach(c => {
-    if (c.sinLeer) {
-      totalSinLeer += Number(c.sinLeerCount || 1);
-      if (!chatConNuevo) chatConNuevo = c;
-    }
-  });
-  actualizarBadgeIconoApp(totalSinLeer);
-
-  if (ultimoTotalSinLeerAdmin !== -1 && totalSinLeer > ultimoTotalSinLeerAdmin && chatConNuevo) {
-    notificarMensajeChat(`📩 ${chatConNuevo.nombre}`, (chatConNuevo.ultimoMsg || "Nuevo mensaje").slice(0, 80), true, totalSinLeer);
-  }
-  ultimoTotalSinLeerAdmin = totalSinLeer;
-
-  const list = document.getElementById("adminChatList");
-  list.innerHTML = d.chats.map(c => `
-    <div class="chat-row ${c.chatId === activeAdminChatId ? "active" : ""}" onclick="abrirChatAdmin('${c.chatId}', true)">
-      <div style="min-width:0;flex:1;">
-        <div style="font-weight:800;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${c.nombre} ${c.elegibleBono ? "🎁" : ""}</div>
-        <div style="font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${c.ultimoMsg}</div>
-      </div>
-      ${c.sinLeer ? `<span class="badge-unread">${c.sinLeerCount}</span>` : `<span style="font-size:10px;color:var(--muted);flex-shrink:0;">${c.hora}</span>`}
-    </div>
-  `).join("");
-
-  if (activeAdminChatId) abrirChatAdmin(activeAdminChatId, false);
-}
-
-function resolverAnalisisPagoMensaje(m, esTicket) {
-  if (esTicket || m.sender !== "client") return null;
-  const textoParseado = parsearComprobanteTexto(m.texto);
-  if (textoParseado) {
-    return {
-      ...textoParseado,
-      ...(m.analisisPago || {}),
-      monto: textoParseado.monto !== "No detectado" ? textoParseado.monto : (m.analisisPago?.monto || "No detectado"),
-      montoNumerico: textoParseado.montoNumerico > 0 ? textoParseado.montoNumerico : Number(m.analisisPago?.montoNumerico || 0),
-      referencia: textoParseado.referencia || m.analisisPago?.referencia || "",
-      fecha: textoParseado.fecha !== "No detectada" ? textoParseado.fecha : (m.analisisPago?.fecha || "No detectada"),
-      destino: textoParseado.destino !== "Verificar beneficiario" ? textoParseado.destino : (m.analisisPago?.destino || textoParseado.destino),
-      esComprobanteTexto: true
-    };
-  }
-  return m.analisisPago || null;
-}
-
-async function abrirChatAdmin(chatId, forzarBajar = true) {
-  const ses = JSON.parse(localStorage.getItem("hj_session") || "null");
-  if (!ses || ses.role !== "admin") return;
-  const cambioDeChat = activeAdminChatId !== chatId;
-  activeAdminChatId = chatId;
-  document.getElementById("adminPanelBox")?.classList.add("chat-abierto");
-
-  const r = await fetch(`${API_BASE}/chat/history?chatId=${encodeURIComponent(chatId)}&viewer=admin`, {
-    headers: { "X-Admin-Key": ses.adminKey }
-  });
-  const d = await r.json();
-  if (!d.ok || !d.hilo) return;
-
-  document.getElementById("lblAdminActiveChat").textContent = d.hilo.nombre;
-  document.getElementById("lblAdminSubChat").textContent = d.hilo.telefono;
-
-  const finBar = document.getElementById("adminFinBar");
-  finBar.style.display = "flex";
-  const fin = d.hilo.finanzas || {};
-  const disp = Number(fin.disponible || 0);
-  const cashea = Number(fin.cashea || 0);
-
-  document.getElementById("lblAdminFinStats").innerHTML = disp < 0
-    ? `<span class="saldo-negativo-txt">🔴 Neg: ${disp.toFixed(2)} Bs.</span> | Promo: ${cashea.toFixed(2)} Bs.`
-    : `Ret: ${disp.toFixed(2)} Bs. | Promo: ${cashea.toFixed(2)} Bs.`;
-
-  const btnBono = document.getElementById("btnAdminBono1000");
-  if (btnBono) {
-    btnBono.style.display = d.elegibleBono ? "inline-block" : "none";
-  }
-
-  const box = document.getElementById("adminMessages");
-  const msgsServidor = Array.isArray(d.hilo.mensajes) ? d.hilo.mensajes : [];
-
-  const ahora = Date.now();
-  const pendActuales = (mensajesPendientesAdmin[chatId] || []).filter(p => {
-    if (p._estadoLocal === "error") return true;
-    if (ahora - Number(p.ts || 0) > 60000) return false;
-    const confirmado = msgsServidor.some(m =>
-      m.sender === "admin" &&
-      String(m.texto || "").trim() === String(p.texto || "").trim()
-    );
-    return !confirmado;
-  });
-  mensajesPendientesAdmin[chatId] = pendActuales;
-
-  const msgs = fusionarMensajesConPendientes(msgsServidor, pendActuales);
-  const hayNuevos = msgsServidor.length !== ultimoConteoAdmin;
-  ultimoConteoAdmin = msgsServidor.length;
-  const estabaAbajo = (box.scrollHeight - box.scrollTop - box.clientHeight) < 120;
-
-  box.innerHTML = msgs.map(m => renderizarBurbujaMensaje(m, true)).join("");
-
-  if (forzarBajar || cambioDeChat || hayNuevos || estabaAbajo) {
-    bajarAlFinalChat(box);
-  }
-}
-
-async function enviarMensajeAdmin() {
-  const ses = JSON.parse(localStorage.getItem("hj_session") || "null");
-  if (!ses || ses.role !== "admin" || !activeAdminChatId) return;
-  const inp = document.getElementById("txtAdminMsg");
-  const texto = inp.value.trim();
-  if (!texto) return;
-
-  const chatTarget = activeAdminChatId;
-  const textoRespaldo = texto;
-  inp.value = "";
-
-  const pendiente = crearPendienteLocal("admin", texto, "");
-  if (!mensajesPendientesAdmin[chatTarget]) mensajesPendientesAdmin[chatTarget] = [];
-  mensajesPendientesAdmin[chatTarget].push(pendiente);
-  pintarMensajeLocal("adminMessages", "admin", texto, "", pendiente._tempId);
-
-  try {
-    const r = await fetch(`${API_BASE}/chat/send`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "X-Admin-Key": ses.adminKey },
-      body: JSON.stringify({ chatId: chatTarget, sender: "admin", texto })
-    });
-    const d = await r.json().catch(() => ({}));
-    if (!r.ok || d.ok === false) {
-      pendiente._estadoLocal = "error";
-      if (!inp.value) inp.value = textoRespaldo;
-      mostrarAvisoChat("⚠️ Guardado pausado", d.error || "No se pudo guardar el mensaje en el servidor.");
-      await abrirChatAdmin(chatTarget, true);
-      return;
-    }
-    await abrirChatAdmin(chatTarget, true);
-  } catch (e) {
-    pendiente._estadoLocal = "error";
-    if (!inp.value) inp.value = textoRespaldo;
-    mostrarAvisoChat("⚠️ Sin conexión", "No se pudo enviar la respuesta al servidor.");
-    await abrirChatAdmin(chatTarget, true);
-  }
-}
-
-async function aprobarDesdeOcr(msgId, montoSugerido, ref, destino, fechaCapture) {
-  const ses = JSON.parse(localStorage.getItem("hj_session") || "null");
-  if (!ses || ses.role !== "admin" || !activeAdminChatId) return;
-  const valStr = prompt("Confirma el monto en Bs. a acreditar:", montoSugerido > 0 ? montoSugerido : "");
-  if (valStr === null) return;
-  const monto = parseFloat(valStr.replace(",", "."));
-  if (isNaN(monto) || monto <= 0) return alert("Monto inválido.");
-
-  const r = await fetch(`${API_BASE}/chat/finance`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "X-Admin-Key": ses.adminKey },
-    body: JSON.stringify({
-      chatId: activeAdminChatId,
-      accion: "aprobar_deposito",
-      monto,
-      referencia: ref,
-      destino,
-      fechaCapture,
-      msgId
-    })
-  });
-  const d = await r.json();
-  if (!d.ok) return alert(d.error || "Error aprobando depósito");
-  await abrirChatAdmin(activeAdminChatId, true);
-}
-
-async function accionFinanciera(accion) {
-  const ses = JSON.parse(localStorage.getItem("hj_session") || "null");
-  if (!ses || ses.role !== "admin" || !activeAdminChatId) return;
-
-  if (accion === "bono_bienvenida") {
-    if (!confirm("¿Acreditar el BONO DE BIENVENIDA único de 1.000,00 Bs. (saldo promo para jugar) a este cliente?")) return;
-    const r = await fetch(`${API_BASE}/chat/finance`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "X-Admin-Key": ses.adminKey },
-      body: JSON.stringify({ chatId: activeAdminChatId, accion: "bono_bienvenida", monto: 1000 })
-    });
-    const d = await r.json();
-    if (!d.ok) return alert(d.error || "No se pudo entregar el bono.");
-    await abrirChatAdmin(activeAdminChatId, true);
-    await cargarListaChatsAdmin();
-    return;
-  }
-
-  let monto = 0;
-  if (accion !== "enviar_estado") {
-    const valStr = prompt("Ingresa el monto en Bs.:");
-    if (valStr === null) return;
-    monto = parseFloat(valStr.replace(",", "."));
-    if (isNaN(monto) || monto <= 0) return alert("Monto inválido.");
-  }
-
-  const r = await fetch(`${API_BASE}/chat/finance`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "X-Admin-Key": ses.adminKey },
-    body: JSON.stringify({ chatId: activeAdminChatId, accion, monto })
-  });
-  const d = await r.json();
-  if (!d.ok) return alert(d.error || "Error en operación");
-  await abrirChatAdmin(activeAdminChatId, true);
-}
-
-async function borrarChatActual() {
-  const ses = JSON.parse(localStorage.getItem("hj_session") || "null");
-  if (!ses || ses.role !== "admin" || !activeAdminChatId) return;
-  if (!confirm("¿Limpiar historial visible de este chat en tu panel? (El saldo y datos de seguridad del cliente se conservan).")) return;
-  const chatTarget = activeAdminChatId;
-  delete mensajesPendientesAdmin[chatTarget];
-  await fetch(`${API_BASE}/chat/delete`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "X-Admin-Key": ses.adminKey },
-    body: JSON.stringify({ chatId: chatTarget })
-  });
-  volverListaAdmin();
-  document.getElementById("adminFinBar").style.display = "none";
-  document.getElementById("adminMessages").innerHTML = "";
-  cargarListaChatsAdmin();
-}
-
-async function abrirHistorialPagos() {
-  const ses = JSON.parse(localStorage.getItem("hj_session") || "null");
-  if (!ses || ses.role !== "admin") return;
-  const r = await fetch(`${API_BASE}/chat/payments-history`, {
-    headers: { "X-Admin-Key": ses.adminKey }
-  });
-  const d = await r.json();
-  historialPagosCache = d.pagos || [];
-  document.getElementById("modalPagos").style.display = "flex";
-  filtrarHistorialPagos();
-}
-
-function filtrarHistorialPagos() {
-  const q = (document.getElementById("inpBuscarRef").value || "").toLowerCase().trim();
-  const filtrados = q
-    ? historialPagosCache.filter(p =>
-        String(p.referencia).toLowerCase().includes(q) ||
-        String(p.nombre).toLowerCase().includes(q) ||
-        String(p.telefono).toLowerCase().includes(q)
-      )
-    : historialPagosCache;
-
-  document.getElementById("listaHistorialPagos").innerHTML = filtrados.length
-    ? filtrados.map(p => `
-        <div class="pay-hist-row">
-          <div style="display:flex;justify-content:space-between;font-weight:800;color:var(--gold);">
-            <span>Ref: ${p.referencia}</span>
-            <span>+${Number(p.monto).toLocaleString("es-VE", { minimumFractionDigits: 2 })} Bs.</span>
-          </div>
-          <div style="margin-top:3px;">👤 ${p.nombre} (${p.telefono})</div>
-          <div style="font-size:11px;color:var(--muted);">🏦 ${p.destino} • 📅 ${p.fechaAprobado} ${p.horaAprobado}</div>
-        </div>
-      `).join("")
-    : `<div style="color:var(--muted);font-size:13px;">No hay comprobantes registrados aún.</div>`;
-}
-
-function normalizarListaUsuariosAdmin(rawUsers, chatsFallback = []) {
-  const mapa = new Map();
-
-  (rawUsers || []).forEach(u => {
-    const tel = String(u.telefono || u.phone || "").trim();
-    const ced = String(u.cedula || u.ci || "").trim();
-    const chatId = String(u.chatId || (tel ? `cli_${tel}` : "") || u.id || "").trim();
-    const key = tel || chatId || ced;
-    if (!key) return;
-    mapa.set(key, {
-      nombre: String(u.nombre || u.name || "Usuario").trim(),
-      telefono: tel || "No indicado",
-      cedula: ced ? (ced.toUpperCase().startsWith("V-") ? ced.toUpperCase() : `V-${ced}`) : "No indicada",
-      chatId: chatId || "",
-      fechaRegistro: String(u.fechaRegistro || u.createdAt || u.fecha || "").trim()
-    });
-  });
-
-  (chatsFallback || []).forEach(c => {
-    const tel = String(c.telefono || "").trim();
-    const chatId = String(c.chatId || "").trim();
-    const key = tel || chatId;
-    if (!key) return;
-    if (!mapa.has(key)) {
-      mapa.set(key, {
-        nombre: String(c.nombre || "Usuario").trim(),
-        telefono: tel || "No indicado",
-        cedula: c.cedula ? String(c.cedula).trim() : "No indicada",
-        chatId,
-        fechaRegistro: String(c.fecha || "").trim()
-      });
-    } else {
-      const prev = mapa.get(key);
-      if (!prev.chatId && chatId) prev.chatId = chatId;
-      if ((prev.nombre === "Usuario" || !prev.nombre) && c.nombre) prev.nombre = c.nombre;
-    }
-  });
-
-  return Array.from(mapa.values());
-}
-
-async function abrirDirectorioUsuarios() {
-  const ses = JSON.parse(localStorage.getItem("hj_session") || "null");
-  if (!ses || ses.role !== "admin") return;
-
-  const modal = document.getElementById("modalUsuariosRegistrados");
-  const cont = document.getElementById("listaUsuariosRegistrados");
-  const lblTotal = document.getElementById("lblTotalUsuariosRegistrados");
-  modal.style.display = "flex";
-  cont.innerHTML = `<div style="color:var(--muted);font-size:13px;">Cargando directorio de usuarios registrados...</div>`;
-
-  let rawUsers = [];
-  let chatsFallback = [];
-  let origenFallback = false;
-
-  try {
-    const r = await fetch(`${API_BASE}/admin/users`, {
-      headers: { "X-Admin-Key": ses.adminKey }
-    });
-    if (r.ok) {
-      const d = await r.json().catch(() => ({}));
-      if (d && (Array.isArray(d.usuarios) || Array.isArray(d.users) || Array.isArray(d.lista))) {
-        rawUsers = d.usuarios || d.users || d.lista || [];
-      }
-    }
-  } catch (e) {}
-
-  try {
-    const rChats = await fetch(`${API_BASE}/chat/list`, {
-      headers: { "X-Admin-Key": ses.adminKey }
-    });
-    if (rChats.ok) {
-      const dChats = await rChats.json().catch(() => ({}));
-      chatsFallback = dChats.chats || [];
-    }
-  } catch (e) {}
-
-  if (!rawUsers.length && chatsFallback.length) {
-    origenFallback = true;
-  }
-
-  usuariosRegistradosCache = normalizarListaUsuariosAdmin(rawUsers, chatsFallback);
-  if (lblTotal) {
-    lblTotal.textContent = `Total registrados: ${usuariosRegistradosCache.length}${origenFallback ? " (vía chats activos)" : ""}`;
-  }
-  filtrarDirectorioUsuarios();
-}
-
-function filtrarDirectorioUsuarios() {
-  const q = (document.getElementById("inpBuscarUsuarioDir")?.value || "").toLowerCase().trim();
-  const filtrados = q
-    ? usuariosRegistradosCache.filter(u =>
-        String(u.nombre).toLowerCase().includes(q) ||
-        String(u.telefono).toLowerCase().includes(q) ||
-        String(u.cedula).toLowerCase().includes(q) ||
-        String(u.chatId).toLowerCase().includes(q)
-      )
-    : usuariosRegistradosCache;
-
-  const cont = document.getElementById("listaUsuariosRegistrados");
-  if (!cont) return;
-
-  cont.innerHTML = filtrados.length
-    ? filtrados.map(u => {
-        const chatEsc = String(u.chatId || "").replace(/'/g, "");
-        const telEsc = String(u.telefono || "").replace(/'/g, "");
-        return `
-          <div class="user-dir-item">
-            <div style="min-width:0;flex:1;">
-              <div style="font-size:13.5px;font-weight:900;color:#fff;">👤 ${u.nombre}</div>
-              <div class="user-dir-meta">
-                <span>📱 <strong style="color:var(--gold);">${u.telefono}</strong></span>
-                <span>🪪 ${u.cedula}</span>
-                ${u.chatId ? `<span>🆔 ${u.chatId}</span>` : ""}
-                ${u.fechaRegistro ? `<span>📅 ${u.fechaRegistro}</span>` : ""}
-              </div>
-            </div>
-            <div style="display:flex;gap:6px;flex-shrink:0;">
-              ${chatEsc ? `<button class="pill green" onclick="abrirChatDesdeDirectorio('${chatEsc}')">💬 Abrir Chat</button>` : ""}
-              ${/^0\d{10}$/.test(telEsc) ? `<a class="pill tg-btn" href="https://wa.me/58${telEsc.slice(1)}" target="_blank" rel="noopener noreferrer">📲 WA</a>` : ""}
-            </div>
-          </div>
-        `;
-      }).join("")
-    : `<div style="color:var(--muted);font-size:13px;">No se encontraron usuarios registrados con ese filtro.</div>`;
-}
-
-function abrirChatDesdeDirectorio(chatId) {
-  document.getElementById("modalUsuariosRegistrados").style.display = "none";
-  abrirChatAdmin(chatId, true);
 }
 
 (function init() {
@@ -4976,13 +2826,13 @@ function abrirChatDesdeDirectorio(chatId) {
   const inpSearch = document.getElementById("searchLoteria");
   if (inpSearch) inpSearch.value = "";
 
+  actualizarVisibilidadAdminUI();
   registrarYCargarVisitas(true);
   cargarResultados();
   cargarEstadoSorteo();
   setInterval(cargarResultados, 60000);
   setInterval(cargarEstadoSorteo, 45000);
   setInterval(() => registrarYCargarVisitas(false), 60000);
-  iniciarSesionUI();
 })();
 </script>
 </body>
