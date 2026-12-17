@@ -1148,7 +1148,7 @@
         <span>🔑</span>
         <input type="password" id="inpAdminPass" placeholder="Ingresa la clave de admin" onkeydown="if(event.key==='Enter') entrarAdminSorteos()" />
       </div>
-      <button class="btn-direct-chat" style="background:var(--green);color:#041b15;" onclick="entrarAdminSorteos()">Entrar a Gestión de Sorteos</button>
+      <button class="btn-direct-chat" id="btnEntrarAdmin" style="background:var(--green);color:#041b15;" onclick="entrarAdminSorteos()">Entrar a Gestión de Sorteos</button>
     </div>
   </div>
 </div>
@@ -1295,6 +1295,7 @@
 <script>
 const API_BASE = "https://api-resultados-harold.agharoldjose.workers.dev";
 const ROLLERCOIN_REF = "https://rollercoin.com/?r=kqmow2ag";
+const ADMIN_SESSION_STORAGE_KEY = "hj_admin_sorteo_session";
 
 const ANIMALITOS_CATALOGO_FALLBACK = [
   { numero: "0", animal: "DELFÍN", slug: "0-delfin" },
@@ -1363,8 +1364,8 @@ let audioCtxGlobal = null;
 
 function obtenerAdminKeyGuardada() {
   try {
-    const ses = JSON.parse(localStorage.getItem("hj_admin_sorteo_session") || "null");
-    return ses && ses.adminKey ? ses.adminKey : "";
+    const ses = JSON.parse(sessionStorage.getItem(ADMIN_SESSION_STORAGE_KEY) || "null");
+    return ses && ses.adminKey ? String(ses.adminKey) : "";
   } catch (e) {
     return "";
   }
@@ -1385,6 +1386,11 @@ function actualizarVisibilidadAdminUI() {
   if (barSorteo) barSorteo.style.display = esAdmin ? "flex" : "none";
 }
 
+function abrirPromptLoginAdmin() {
+  document.getElementById("modalLoginAdmin").style.display = "flex";
+  setTimeout(() => document.getElementById("inpAdminPass")?.focus(), 80);
+}
+
 function registrarToqueAdmin() {
   if (esAdminAutenticado()) {
     switchTab("sorteos", document.getElementById("btnTabSorteos"));
@@ -1396,22 +1402,25 @@ function registrarToqueAdmin() {
   timerToquesAdmin = setTimeout(() => { toquesLogoAdmin = 0; }, 2500);
   if (toquesLogoAdmin >= 5) {
     toquesLogoAdmin = 0;
-    document.getElementById("modalLoginAdmin").style.display = "flex";
-    setTimeout(() => document.getElementById("inpAdminPass")?.focus(), 80);
+    abrirPromptLoginAdmin();
   }
 }
 
 async function entrarAdminSorteos() {
   const pass = (document.getElementById("inpAdminPass")?.value || "").trim();
+  const btn = document.getElementById("btnEntrarAdmin");
   if (!pass) return alert("Ingresa la clave de administrador.");
+  if (btn) btn.disabled = true;
   try {
     const r = await fetch(`${API_BASE}/auth/admin`, {
       method: "POST",
       headers: { "X-Admin-Key": pass }
     });
-    const d = await r.json();
-    if (!d.ok) return alert(d.error || "Clave incorrecta.");
-    localStorage.setItem("hj_admin_sorteo_session", JSON.stringify({ adminKey: pass }));
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || !d.ok) {
+      return alert(d.error || "Clave incorrecta.");
+    }
+    sessionStorage.setItem(ADMIN_SESSION_STORAGE_KEY, JSON.stringify({ adminKey: pass }));
     document.getElementById("modalLoginAdmin").style.display = "none";
     document.getElementById("inpAdminPass").value = "";
     actualizarVisibilidadAdminUI();
@@ -1419,11 +1428,13 @@ async function entrarAdminSorteos() {
     abrirModalAdminSorteo();
   } catch (e) {
     alert("Error de conexión al validar la clave.");
+  } finally {
+    if (btn) btn.disabled = false;
   }
 }
 
 function salirModoAdmin() {
-  localStorage.removeItem("hj_admin_sorteo_session");
+  sessionStorage.removeItem(ADMIN_SESSION_STORAGE_KEY);
   document.getElementById("modalAdminSorteo").style.display = "none";
   actualizarVisibilidadAdminUI();
   renderVistaSorteoCliente();
@@ -1467,7 +1478,18 @@ function desbloquearAudio() {
 }
 
 document.addEventListener("pointerdown", desbloquearAudio, { passive: true });
-document.addEventListener("keydown", desbloquearAudio, { passive: true });
+document.addEventListener("keydown", (e) => {
+  desbloquearAudio();
+  if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "a") {
+    e.preventDefault();
+    if (esAdminAutenticado()) {
+      switchTab("sorteos", document.getElementById("btnTabSorteos"));
+      abrirModalAdminSorteo();
+    } else {
+      abrirPromptLoginAdmin();
+    }
+  }
+});
 
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("sw.js").catch(() => {});
@@ -1966,7 +1988,7 @@ function toggleCamposRifaAdmin() {
 
 function abrirModalAdminSorteo() {
   if (!esAdminAutenticado()) {
-    document.getElementById("modalLoginAdmin").style.display = "flex";
+    abrirPromptLoginAdmin();
     return;
   }
 
@@ -2049,7 +2071,7 @@ function renderEstadoAdminSorteo() {
 
 async function guardarActivarSorteoAdmin() {
   const adminKey = obtenerAdminKeyGuardada();
-  if (!adminKey) return;
+  if (!adminKey) return abrirPromptLoginAdmin();
 
   const titulo = document.getElementById("admSorteoTitulo").value.trim() || "¡ADIVINA EL ANIMALITO GANADOR!";
   const loteria = document.getElementById("admSorteoLoteria").value;
@@ -2092,7 +2114,7 @@ async function guardarActivarSorteoAdmin() {
 
 async function accionAdminSorteo(accion) {
   const adminKey = obtenerAdminKeyGuardada();
-  if (!adminKey) return;
+  if (!adminKey) return abrirPromptLoginAdmin();
   if (accion === "desactivar" && !confirm("¿Finalizar y quitar el sorteo activo?")) return;
 
   await fetch(`${API_BASE}/sorteo/admin`, {
@@ -2105,7 +2127,7 @@ async function accionAdminSorteo(accion) {
 
 async function acreditarGanadorSorteo(telefono, monto) {
   const adminKey = obtenerAdminKeyGuardada();
-  if (!adminKey) return;
+  if (!adminKey) return abrirPromptLoginAdmin();
   if (!confirm(`¿Acreditar ${monto} Bs. a ${telefono}?`)) return;
 
   const r = await fetch(`${API_BASE}/sorteo/admin`, {
