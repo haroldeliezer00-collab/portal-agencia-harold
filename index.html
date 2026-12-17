@@ -1198,7 +1198,7 @@
     font-size: 13px;
     line-height: 1.38;
     word-break: break-word;
-    white-space: normal;
+    white-space: pre-wrap;
     box-shadow: 0 1px 2px rgba(0,0,0,0.35);
     position: relative;
   }
@@ -1853,6 +1853,36 @@
           </div>
         </div>
 
+        <div>
+          <div class="field-label-row"><label>Modo de Sorteo</label></div>
+          <div class="input-icon-box" style="margin-bottom:0;">
+            <span>🎲</span>
+            <select id="admSorteoTipo" onchange="toggleCamposRifaAdmin()">
+              <option value="animalitos">Animalitos</option>
+              <option value="rifa">Rifa / Tabla de Números</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="wrapAdmRangoRifa" style="display:none;">
+          <div class="field-label-row"><label>Rango de la Rifa</label></div>
+          <div class="input-icon-box" style="margin-bottom:0;">
+            <span>🔢</span>
+            <select id="admSorteoRangoRifa">
+              <option value="00-99">00 al 99 (100 números)</option>
+              <option value="000-999">000 al 999 (1000 números)</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="grid-column:1/-1;">
+          <div class="field-label-row"><label>Descripción del Premio (Opcional / Regalo)</label></div>
+          <div class="input-icon-box" style="margin-bottom:0;">
+            <span>🎁</span>
+            <input type="text" id="admSorteoPremioDesc" placeholder="Ej: Bs. 1.000,00 o Teléfono Samsung / Regalo sorpresa" />
+          </div>
+        </div>
+
         <div style="grid-column:1/-1;">
           <div class="field-label-row"><label>Tipo de Acreditación</label></div>
           <div class="input-icon-box" style="margin-bottom:0;">
@@ -1978,6 +2008,20 @@ const ANIMALITOS_CATALOGO_FALLBACK = [
   { numero: "36", animal: "CULEBRA", slug: "36-culebra" }
 ];
 
+const LOTERIAS_TRIPLES_TERMINALES = [
+  "Trio Activo",
+  "Triple Fácil",
+  "Triple Chance",
+  "Triple Caliente",
+  "Triple Zulia",
+  "Triple Táchira",
+  "Triple Caracas",
+  "Triple Zamorano",
+  "Ricachona",
+  "Triple Centena",
+  "La Ruca"
+];
+
 let loteriasData = [];
 let sorteoActivoData = null;
 let gacetaActualLoteria = "LOTTO ACTIVO";
@@ -1998,7 +2042,6 @@ let toastTimer = null;
 let audioCtxGlobal = null;
 let swRegistration = null;
 
-// Cola de mensajes locales optimistas para evitar que el polling/historial los borre antes de confirmarse
 let mensajesPendientesCliente = [];
 let mensajesPendientesAdmin = {};
 
@@ -2246,7 +2289,7 @@ function enlazarUrlsSeguras(htmlEscapado) {
 }
 
 function formatearTextoChat(txt, esTicket = false) {
-  const preparado = esTicket ? ordenarTextoTicket(txt) : String(txt || "").trim();
+  const preparado = esTicket ? ordenarTextoTicket(txt) : String(txt || "").replace(/\r\n/g, "\n");
   const escapado = preparado
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
@@ -3015,7 +3058,7 @@ function renderVistaSorteoCliente() {
       <div class="sorteo-premio-row">
         <div>
           <div style="font-size:11px;color:var(--muted);font-weight:700;">Premio a ${tipoTxt} (Bolsa a repartir):</div>
-          <div class="sorteo-premio-val">Bs. ${premioFmt}</div>
+          <div class="sorteo-premio-val">${s.premioDescripcion ? s.premioDescripcion : `Bs. ${premioFmt}`}</div>
           <div style="font-size:11px;color:#93c5fd;margin-top:2px;">⏳ Cierre de votos: <strong>${s.horaCierreLabel}</strong> • 👥 Participantes: <strong>${s.totalParticipantes}</strong></div>
         </div>
         ${!s.votosCerrados ? `<button class="btn-participar-pill" onclick="abrirModalParticiparSorteo()">🎯 ELEGIR MI ANIMALITO</button>` : ""}
@@ -3068,7 +3111,7 @@ function abrirModalParticiparSorteo(numPreseleccionado = "") {
   document.getElementById("resumenSorteoModal").innerHTML = `
     <div style="font-weight:900;color:var(--gold);">${s.titulo}</div>
     <div style="margin-top:3px;">🎰 <strong>${s.loteria}</strong> • 🕒 Hora sorteo: <strong>${s.horaSorteoLabel}</strong></div>
-    <div>💰 Bolsa a repartir: <strong>Bs. ${premioFmt}</strong></div>
+    <div>💰 Bolsa a repartir: <strong>${s.premioDescripcion ? s.premioDescripcion : `Bs. ${premioFmt}`}</strong></div>
   `;
 
   document.getElementById("modalParticiparSorteo").style.display = "flex";
@@ -3118,22 +3161,36 @@ async function enviarVotoSorteo() {
   }
 }
 
+function toggleCamposRifaAdmin() {
+  const tipo = document.getElementById("admSorteoTipo")?.value || "animalitos";
+  const wrap = document.getElementById("wrapAdmRangoRifa");
+  if (wrap) wrap.style.display = tipo === "rifa" ? "block" : "none";
+}
+
 function abrirModalAdminSorteo() {
   const selLot = document.getElementById("admSorteoLoteria");
   const listaLots = loteriasData.length > 0
     ? loteriasData.map(l => l.nombre)
     : Array.from(document.querySelectorAll("#gacetaChips .gaceta-chip")).map(b => b.textContent.trim());
 
-  selLot.innerHTML = listaLots.map(nom => `<option value="${nom}">${nom}</option>`).join("");
+  const todasLots = [...new Set([...listaLots, ...LOTERIAS_TRIPLES_TERMINALES])];
+  selLot.innerHTML = todasLots.map(nom => `<option value="${nom}">${nom}</option>`).join("");
 
   if (sorteoActivoData) {
     document.getElementById("admSorteoTitulo").value = sorteoActivoData.titulo || "";
-    selLot.value = sorteoActivoData.loteria || listaLots[0];
+    selLot.value = sorteoActivoData.loteria || todasLots[0];
     if (sorteoActivoData.horaSorteo24) document.getElementById("admSorteoHora").value = sorteoActivoData.horaSorteo24;
     if (sorteoActivoData.horaCierre24) document.getElementById("admSorteoCierre").value = sorteoActivoData.horaCierre24;
     document.getElementById("admSorteoPremio").value = sorteoActivoData.premioTotal || 1000;
     document.getElementById("admSorteoTipoPremio").value = sorteoActivoData.tipoPremio || "promo";
+    const selTipo = document.getElementById("admSorteoTipo");
+    if (selTipo) selTipo.value = sorteoActivoData.tipoSorteo || "animalitos";
+    const selRango = document.getElementById("admSorteoRangoRifa");
+    if (selRango) selRango.value = sorteoActivoData.rangoRifa || "00-99";
+    const inpDesc = document.getElementById("admSorteoPremioDesc");
+    if (inpDesc) inpDesc.value = sorteoActivoData.premioDescripcion || "";
   }
+  toggleCamposRifaAdmin();
 
   renderEstadoAdminSorteo();
   document.getElementById("modalAdminSorteo").style.display = "flex";
@@ -3198,8 +3255,11 @@ async function guardarActivarSorteoAdmin() {
   const horaCierre = document.getElementById("admSorteoCierre").value || horaSorteo;
   const premioTotal = parseFloat(document.getElementById("admSorteoPremio").value);
   const tipoPremio = document.getElementById("admSorteoTipoPremio").value;
+  const tipoSorteo = document.getElementById("admSorteoTipo")?.value || "animalitos";
+  const rangoRifa = document.getElementById("admSorteoRangoRifa")?.value || "00-99";
+  const premioDescripcion = (document.getElementById("admSorteoPremioDesc")?.value || "").trim();
 
-  if (!loteria || !horaSorteo || isNaN(premioTotal) || premioTotal <= 0) {
+  if (!loteria || !horaSorteo || (tipoSorteo !== "rifa" && (isNaN(premioTotal) || premioTotal <= 0))) {
     return alert("Completa la lotería, hora exacta y el monto total del premio.");
   }
 
@@ -3214,7 +3274,10 @@ async function guardarActivarSorteoAdmin() {
       horaSorteoLabel: formatearHora12(horaSorteo),
       horaCierre,
       horaCierreLabel: formatearHora12(horaCierre),
-      premioTotal,
+      premioTotal: isNaN(premioTotal) ? 0 : premioTotal,
+      premioDescripcion,
+      tipoSorteo,
+      rangoRifa,
       tipoPremio
     })
   });
@@ -4246,7 +4309,6 @@ async function cargarHistorialCliente(forzarBajar = false) {
     const box = document.getElementById("clientMessages");
     const msgsServidor = Array.isArray(d.hilo.mensajes) ? d.hilo.mensajes : [];
 
-    // Limpiar pendientes que ya llegaron al servidor
     const ahora = Date.now();
     mensajesPendientesCliente = mensajesPendientesCliente.filter(p => {
       if (p._estadoLocal === "error") return true;
@@ -4260,7 +4322,7 @@ async function cargarHistorialCliente(forzarBajar = false) {
     });
 
     const msgs = fusionarMensajesConPendientes(msgsServidor, mensajesPendientesCliente);
-    const hayNuevos = msgs.length !== ultimoConteoCliente;
+    const hayNuevos = msgsServidor.length !== ultimoConteoCliente;
 
     if (!forzarBajar && ultimoConteoCliente !== -1 && msgsServidor.length > ultimoConteoCliente) {
       const nuevosMsgs = msgsServidor.slice(ultimoConteoCliente);
@@ -4515,7 +4577,7 @@ async function abrirChatAdmin(chatId, forzarBajar = true) {
   mensajesPendientesAdmin[chatId] = pendActuales;
 
   const msgs = fusionarMensajesConPendientes(msgsServidor, pendActuales);
-  const hayNuevos = msgs.length !== ultimoConteoAdmin;
+  const hayNuevos = msgsServidor.length !== ultimoConteoAdmin;
   ultimoConteoAdmin = msgsServidor.length;
   const estabaAbajo = (box.scrollHeight - box.scrollTop - box.clientHeight) < 120;
 
@@ -4757,6 +4819,8 @@ function seleccionarUsuarioDesdeDirectorio(chatId, telefono) {
   document.getElementById("modalUsuariosRegistrados").style.display = "none";
   if (targetChatId) {
     abrirChatAdmin(targetChatId, true);
+  } else {
+    alert("Este usuario no tiene un chatId asignado todavía.");
   }
 }
 
@@ -4764,40 +4828,37 @@ function filtrarDirectorioUsuarios() {
   const q = (document.getElementById("inpBuscarUsuarioDir")?.value || "").toLowerCase().trim();
   const filtrados = q
     ? usuariosRegistradosCache.filter(u =>
-        String(u.nombre).toLowerCase().includes(q) ||
-        String(u.telefono).toLowerCase().includes(q) ||
-        String(u.cedula).toLowerCase().includes(q) ||
-        String(u.chatId).toLowerCase().includes(q)
+        u.nombre.toLowerCase().includes(q) ||
+        u.telefono.toLowerCase().includes(q) ||
+        u.cedula.toLowerCase().includes(q) ||
+        u.chatId.toLowerCase().includes(q)
       )
     : usuariosRegistradosCache;
 
-  const cont = document.getElementById("listaUsuariosRegistrados");
-  if (!cont) return;
+  const box = document.getElementById("listaUsuariosRegistrados");
+  if (!box) return;
 
   if (!filtrados.length) {
-    cont.innerHTML = `<div style="color:var(--muted);font-size:13px;">No se encontraron usuarios con ese criterio de búsqueda.</div>`;
+    box.innerHTML = `<div style="color:var(--muted);font-size:13px;">No se encontraron usuarios que coincidan con tu búsqueda.</div>`;
     return;
   }
 
-  cont.innerHTML = filtrados.map((u, idx) => `
+  box.innerHTML = filtrados.map(u => `
     <div class="user-dir-item">
       <div style="min-width:0;flex:1;">
-        <div style="font-weight:900;font-size:13px;color:#fff;">#${idx + 1} • ${u.nombre}</div>
+        <div style="font-size:13.5px;font-weight:900;color:#fff;">👤 ${u.nombre}</div>
         <div class="user-dir-meta">
           <span>📱 <strong>${u.telefono}</strong></span>
           <span>🪪 <strong>${u.cedula}</strong></span>
           ${u.fechaRegistro ? `<span>📅 ${u.fechaRegistro}</span>` : ""}
         </div>
       </div>
-      ${(u.chatId || (u.telefono && u.telefono !== "No indicado"))
-        ? `<button class="pill green" onclick="seleccionarUsuarioDesdeDirectorio('${String(u.chatId || "").replace(/'/g, "")}', '${String(u.telefono || "").replace(/\D/g, "")}')">💬 Abrir Chat</button>`
-        : ""
-      }
+      <button class="pill green" onclick="seleccionarUsuarioDesdeDirectorio('${u.chatId.replace(/'/g, "")}', '${u.telefono.replace(/\D/g, "")}')">💬 Abrir Chat</button>
     </div>
   `).join("");
 }
 
-window.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", () => {
   const hoyISO = getHoyVenezuelaISO();
   fechaSeleccionadaISO = hoyISO;
   const inpFecha = document.getElementById("inpFechaResultados");
@@ -4805,19 +4866,18 @@ window.addEventListener("DOMContentLoaded", () => {
     inpFecha.value = hoyISO;
     inpFecha.max = hoyISO;
   }
-  const inpBusq = document.getElementById("searchLoteria");
-  if (inpBusq) inpBusq.value = "";
 
-  const btnSound = document.getElementById("btnSound");
-  if (btnSound) btnSound.textContent = soundOn ? "🔔 ON" : "🔕 OFF";
+  const s = document.getElementById("searchLoteria");
+  if (s) s.value = "";
+  setTimeout(() => { if (s && document.activeElement !== s) s.value = ""; }, 400);
 
-  registrarYCargarVisitas(true);
-  setInterval(() => registrarYCargarVisitas(false), 30000);
-
+  document.getElementById("btnSound").textContent = soundOn ? "🔔 ON" : "🔕 OFF";
   cargarResultados();
   cargarEstadoSorteo();
-  setInterval(cargarResultados, 45000);
-  setInterval(cargarEstadoSorteo, 25000);
+  registrarYCargarVisitas(true);
+  setInterval(cargarResultados, 25000);
+  setInterval(cargarEstadoSorteo, 15000);
+  setInterval(() => registrarYCargarVisitas(false), 60000);
   iniciarSesionUI();
 });
 </script>
