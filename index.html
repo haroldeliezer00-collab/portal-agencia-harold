@@ -10,12 +10,12 @@
 <style>
   :root {
     --bg: #0b141a;
-    --panel: rgba(17, 27, 33, 0.94);
-    --panel2: rgba(32, 44, 51, 0.95);
+    --panel: rgba(17, 27, 33, 0.90);
+    --panel2: rgba(32, 44, 51, 0.92);
     --green: #00a884;
     --gold: #f5b942;
     --text: #e9edef;
-    --muted: #8696a0;
+    --muted: #9fb0ba;
     --border: #2a3942;
     --danger: #ef4444;
   }
@@ -23,7 +23,7 @@
   html, body { height: 100%; background: var(--bg); color: var(--text); }
   body { display: flex; flex-direction: column; overflow-x: hidden; position: relative; }
 
-  /* Fondo dinámico aleatorio por visita con capa oscura para máxima lectura */
+  /* Fondo decorativo visible en cada visita (cambia aleatoriamente al entrar) */
   .bg-dynamic-layer {
     position: fixed;
     inset: 0;
@@ -35,37 +35,43 @@
     content: "";
     position: absolute;
     inset: 0;
-    background: linear-gradient(180deg, rgba(11, 20, 26, 0.72) 0%, rgba(11, 20, 26, 0.84) 100%);
+    background: radial-gradient(circle at 50% 20%, rgba(11, 20, 26, 0.14) 0%, rgba(11, 20, 26, 0.42) 100%);
   }
   .bg-theme-casino {
-    background:
-      radial-gradient(circle at 15% 20%, rgba(245, 185, 66, 0.24), transparent 42%),
-      radial-gradient(circle at 85% 30%, rgba(0, 168, 132, 0.22), transparent 45%),
-      repeating-linear-gradient(45deg, rgba(245, 185, 66, 0.04) 0px, rgba(245, 185, 66, 0.04) 2px, transparent 2px, transparent 24px),
-      linear-gradient(135deg, #091815 0%, #10242c 55%, #1c1408 100%);
+    background-color: #10242c;
+    background-image:
+      radial-gradient(circle at 14% 18%, rgba(245, 185, 66, 0.34), transparent 36%),
+      radial-gradient(circle at 86% 24%, rgba(0, 168, 132, 0.32), transparent 38%),
+      radial-gradient(circle at 50% 82%, rgba(234, 179, 8, 0.22), transparent 45%),
+      repeating-linear-gradient(45deg, rgba(245, 185, 66, 0.08) 0px, rgba(245, 185, 66, 0.08) 3px, transparent 3px, transparent 28px),
+      repeating-linear-gradient(-45deg, rgba(0, 168, 132, 0.07) 0px, rgba(0, 168, 132, 0.07) 3px, transparent 3px, transparent 28px);
   }
   .bg-theme-selva {
-    background:
-      radial-gradient(circle at 20% 15%, rgba(34, 197, 94, 0.24), transparent 44%),
-      radial-gradient(circle at 80% 75%, rgba(234, 179, 8, 0.18), transparent 48%),
-      repeating-radial-gradient(circle at 50% 50%, rgba(34, 197, 94, 0.05) 0 18px, transparent 18px 42px),
-      linear-gradient(150deg, #062113 0%, #0d2e1c 55%, #07150e 100%);
+    background-color: #0b2e1b;
+    background-image:
+      radial-gradient(circle at 18% 16%, rgba(74, 222, 128, 0.32), transparent 38%),
+      radial-gradient(circle at 84% 72%, rgba(250, 204, 21, 0.24), transparent 40%),
+      radial-gradient(circle at 75% 18%, rgba(16, 185, 129, 0.26), transparent 35%),
+      repeating-radial-gradient(circle at 12% 20%, rgba(74, 222, 128, 0.11) 0 12px, transparent 12px 34px),
+      repeating-radial-gradient(circle at 88% 80%, rgba(250, 204, 21, 0.09) 0 14px, transparent 14px 38px);
   }
   .bg-theme-cripto {
-    background:
-      radial-gradient(circle at 25% 20%, rgba(56, 189, 248, 0.24), transparent 45%),
-      radial-gradient(circle at 80% 65%, rgba(139, 92, 246, 0.22), transparent 45%),
-      linear-gradient(rgba(56, 189, 248, 0.06) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(56, 189, 248, 0.06) 1px, transparent 1px),
-      linear-gradient(145deg, #071324 0%, #111836 55%, #09121e 100%);
-    background-size: 100% 100%, 100% 100%, 28px 28px, 28px 28px, 100% 100%;
+    background-color: #0d1936;
+    background-image:
+      radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.34), transparent 40%),
+      radial-gradient(circle at 82% 65%, rgba(168, 85, 247, 0.32), transparent 42%),
+      radial-gradient(circle at 55% 15%, rgba(34, 211, 238, 0.22), transparent 35%),
+      linear-gradient(rgba(56, 189, 248, 0.12) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(168, 85, 247, 0.11) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 100% 100%, 30px 30px, 30px 30px;
   }
   .bg-theme-temporada {
-    background:
-      radial-gradient(circle at 18% 22%, rgba(239, 68, 68, 0.22), transparent 45%),
-      radial-gradient(circle at 82% 28%, rgba(251, 191, 36, 0.22), transparent 45%),
-      radial-gradient(circle at 50% 85%, rgba(34, 197, 94, 0.18), transparent 50%),
-      linear-gradient(145deg, #1d0c12 0%, #101d26 55%, #0b1c14 100%);
+    background-color: #26101b;
+    background-image:
+      radial-gradient(circle at 18% 22%, rgba(248, 113, 113, 0.30), transparent 38%),
+      radial-gradient(circle at 82% 26%, rgba(251, 191, 36, 0.30), transparent 38%),
+      radial-gradient(circle at 50% 82%, rgba(74, 222, 128, 0.24), transparent 42%),
+      repeating-linear-gradient(120deg, rgba(251, 191, 36, 0.08) 0px, rgba(251, 191, 36, 0.08) 3px, transparent 3px, transparent 26px);
   }
 
   header, .sub-links-bar, nav.tabs, .sorteo-float-banner, main {
@@ -219,45 +225,68 @@
     box-shadow: 0 0 8px #22c55e;
   }
 
-  /* Banners animados tipo GIF para referidos de RollerCoin */
+  /* Banners estilo Pixel-Arcade / Lootbox para registro en RollerCoin */
   .roller-gif-banner {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    margin: 10px 12px 2px;
-    padding: 9px 12px;
+    margin: 10px 12px 4px;
+    padding: 10px 12px;
     border-radius: 14px;
     text-decoration: none;
     color: #ffffff;
-    border: 1.5px solid rgba(56, 189, 248, 0.65);
-    background: linear-gradient(120deg, #0b1d36 0%, #1a1540 48%, #092c28 100%);
-    background-size: 220% 220%;
-    animation: rollerShift 5s ease-in-out infinite, rollerGlow 2.4s ease-in-out infinite;
+    border: 2px solid #f59e0b;
+    background-color: #14122b;
+    background-image:
+      linear-gradient(125deg, rgba(251, 146, 60, 0.25) 0%, rgba(168, 85, 247, 0.24) 50%, rgba(16, 185, 129, 0.24) 100%),
+      repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.04) 0px, rgba(255, 255, 255, 0.04) 4px, transparent 4px, transparent 12px);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(254, 240, 138, 0.35);
     overflow: hidden;
     position: relative;
+    animation: arcadeBorderPulse 2.5s ease-in-out infinite;
   }
-  .roller-gif-banner::before {
+  .roller-gif-banner::after {
     content: "";
     position: absolute;
     top: 0;
-    left: -120%;
-    width: 65%;
+    left: -130%;
+    width: 55%;
     height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.18), transparent);
-    transform: skewX(-22deg);
-    animation: rollerSweep 3.4s linear infinite;
+    background: linear-gradient(90deg, transparent, rgba(254, 240, 138, 0.24), transparent);
+    transform: skewX(-20deg);
+    animation: arcadeShine 3.2s linear infinite;
   }
-  @keyframes rollerShift {
-    0%, 100% { background-position: 0% 50%; }
-    50% { background-position: 100% 50%; }
+  .roller-gif-banner[data-skin="lootbox"] {
+    border-color: #fb923c;
+    background-image:
+      linear-gradient(105deg, rgba(124, 45, 18, 0.88) 0%, rgba(154, 52, 18, 0.78) 55%, rgba(67, 20, 7, 0.92) 100%),
+      radial-gradient(circle at 85% 50%, rgba(251, 146, 60, 0.38), transparent 45%);
   }
-  @keyframes rollerGlow {
-    0%, 100% { box-shadow: 0 4px 14px rgba(56, 189, 248, 0.22); }
-    50% { box-shadow: 0 4px 20px rgba(245, 185, 66, 0.36); }
+  .roller-gif-banner[data-skin="arcade"] {
+    border-color: #38bdf8;
+    background-image:
+      linear-gradient(105deg, rgba(23, 37, 84, 0.9) 0%, rgba(88, 28, 135, 0.82) 55%, rgba(15, 23, 42, 0.92) 100%),
+      radial-gradient(circle at 85% 50%, rgba(56, 189, 248, 0.32), transparent 45%);
   }
-  @keyframes rollerSweep {
-    0% { left: -120%; }
+  .roller-gif-banner[data-skin="fest"] {
+    border-color: #4ade80;
+    background-image:
+      linear-gradient(105deg, rgba(69, 26, 3, 0.88) 0%, rgba(20, 83, 45, 0.82) 55%, rgba(15, 23, 42, 0.92) 100%),
+      radial-gradient(circle at 85% 50%, rgba(74, 222, 128, 0.3), transparent 45%);
+  }
+  .roller-gif-banner[data-skin="case"] {
+    border-color: #facc15;
+    background-image:
+      linear-gradient(105deg, rgba(30, 27, 75, 0.9) 0%, rgba(113, 63, 18, 0.82) 55%, rgba(15, 23, 42, 0.92) 100%),
+      radial-gradient(circle at 85% 50%, rgba(250, 204, 21, 0.34), transparent 45%);
+  }
+  @keyframes arcadeBorderPulse {
+    0%, 100% { filter: brightness(1); }
+    50% { filter: brightness(1.08); }
+  }
+  @keyframes arcadeShine {
+    0% { left: -130%; }
     100% { left: 180%; }
   }
   .roller-gif-left {
@@ -269,51 +298,57 @@
     z-index: 1;
   }
   .roller-gif-badge {
-    width: 38px;
-    height: 38px;
-    border-radius: 11px;
-    background: rgba(245, 185, 66, 0.18);
-    border: 1.5px solid var(--gold);
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    background: rgba(15, 23, 42, 0.85);
+    border: 2px solid #fde047;
+    box-shadow: 0 3px 0 #92400e;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 20px;
+    font-size: 21px;
     flex-shrink: 0;
-    animation: rollerBounce 1.6s ease-in-out infinite;
+    animation: pixelHop 1.5s steps(2, end) infinite;
   }
-  @keyframes rollerBounce {
-    0%, 100% { transform: translateY(0) scale(1); }
-    50% { transform: translateY(-2px) scale(1.07); }
+  @keyframes pixelHop {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-2px); }
   }
   .roller-gif-tag {
     display: inline-block;
     font-size: 9px;
     font-weight: 900;
-    background: rgba(34, 197, 94, 0.2);
-    border: 1px solid #22c55e;
-    color: #4ade80;
+    background: #ea580c;
+    border: 1px solid #fde047;
+    color: #fff;
     padding: 1px 7px;
-    border-radius: 999px;
+    border-radius: 6px;
     text-transform: uppercase;
+    letter-spacing: .4px;
     margin-bottom: 2px;
   }
   .roller-gif-title {
-    font-size: 12px;
+    font-size: 12.5px;
     font-weight: 900;
     color: #fde047;
+    text-shadow: 1px 2px 0 rgba(0, 0, 0, 0.85);
     line-height: 1.15;
+    letter-spacing: .2px;
   }
   .roller-gif-sub {
     font-size: 10.5px;
-    color: #e2e8f0;
+    color: #f8fafc;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
   .roller-gif-cta {
-    background: linear-gradient(90deg, #f59e0b, #eab308);
-    color: #0b141a;
-    border-radius: 999px;
+    background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
+    color: #111827;
+    border: 2px solid #fef9c3;
+    box-shadow: 0 3px 0 #92400e;
+    border-radius: 9px;
     padding: 6px 11px;
     font-size: 10.5px;
     font-weight: 900;
@@ -382,7 +417,7 @@
   .view.active { display: flex; flex-direction: column; }
 
   .ticker-wrap {
-    background: linear-gradient(90deg, #091318, #142630, #091318);
+    background: linear-gradient(90deg, rgba(9, 19, 24, 0.94), rgba(20, 38, 48, 0.94), rgba(9, 19, 24, 0.94));
     border-bottom: 1px solid var(--border);
     overflow: hidden;
     white-space: nowrap;
@@ -508,7 +543,7 @@
     padding: 9px;
   }
   .sorteo-item {
-    background: #0e181f;
+    background: rgba(14, 24, 31, 0.92);
     border: 1px solid #1f2c34;
     border-radius: 10px;
     padding: 6px 4px;
@@ -542,7 +577,7 @@
   .sorteo-ani.pendiente { color: var(--muted); font-weight: 500; }
 
   .sorteo-hero-card {
-    background: linear-gradient(145deg, #111f28 0%, #162632 100%);
+    background: linear-gradient(145deg, rgba(17, 31, 40, 0.95) 0%, rgba(22, 38, 50, 0.95) 100%);
     border: 1.5px solid rgba(245, 185, 66, 0.45);
     border-radius: 16px;
     padding: 14px;
@@ -1056,12 +1091,13 @@
 
   /* Pestaña 🎮 JUEGA Y GANA + Blog RollerCoin */
   .rc-hero-card {
-    background: linear-gradient(135deg, rgba(16, 33, 52, 0.96) 0%, rgba(28, 22, 58, 0.96) 55%, rgba(12, 41, 36, 0.96) 100%);
-    border: 1.5px solid rgba(245, 185, 66, 0.55);
+    background: linear-gradient(135deg, rgba(23, 37, 84, 0.96) 0%, rgba(88, 28, 135, 0.92) 55%, rgba(124, 45, 18, 0.94) 100%);
+    border: 2px solid #f59e0b;
     border-radius: 16px;
     padding: 15px;
     display: grid;
     gap: 12px;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
   }
   .rc-hero-top {
     display: flex;
@@ -1074,23 +1110,24 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    background: rgba(11, 20, 26, 0.72);
-    border: 1px solid rgba(56, 189, 248, 0.35);
+    background: rgba(11, 20, 26, 0.78);
+    border: 1.5px solid rgba(251, 146, 60, 0.6);
     border-radius: 14px;
     padding: 12px;
   }
   .rc-rig-icon {
-    width: 52px;
-    height: 52px;
-    border-radius: 14px;
-    background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(245, 185, 66, 0.22));
-    border: 1.5px solid var(--gold);
+    width: 54px;
+    height: 54px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, rgba(251, 146, 60, 0.28), rgba(168, 85, 247, 0.28));
+    border: 2px solid #fde047;
+    box-shadow: 0 3px 0 #92400e;
     display: flex;
     align-items: center;
     justify-content: center;
     font-size: 26px;
     flex-shrink: 0;
-    animation: rollerBounce 1.8s ease-in-out infinite;
+    animation: pixelHop 1.5s steps(2, end) infinite;
   }
   .rc-actions-row {
     display: flex;
@@ -1098,11 +1135,12 @@
     flex-wrap: wrap;
   }
   .btn-rc-primary {
-    background: linear-gradient(90deg, #f59e0b, #eab308);
-    color: #0b141a;
-    border: none;
-    border-radius: 12px;
-    padding: 10px 15px;
+    background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
+    color: #111827;
+    border: 2px solid #fef9c3;
+    box-shadow: 0 3px 0 #92400e;
+    border-radius: 10px;
+    padding: 9px 15px;
     font-size: 12px;
     font-weight: 900;
     cursor: pointer;
@@ -1112,21 +1150,22 @@
     gap: 6px;
   }
   .btn-rc-secondary {
-    background: var(--panel2);
-    color: #7dd3fc;
-    border: 1px solid #38bdf8;
-    border-radius: 12px;
-    padding: 10px 14px;
+    background: #172554;
+    color: #fde047;
+    border: 2px solid #38bdf8;
+    border-radius: 10px;
+    padding: 9px 14px;
     font-size: 12px;
-    font-weight: 800;
+    font-weight: 900;
     cursor: pointer;
+    text-decoration: none;
     display: inline-flex;
     align-items: center;
     gap: 6px;
   }
   .rc-blog-article {
     margin-top: 12px;
-    background: rgba(11, 20, 26, 0.85);
+    background: rgba(11, 20, 26, 0.88);
     border: 1px solid var(--border);
     border-radius: 16px;
     padding: 15px;
@@ -1310,13 +1349,13 @@
       <button class="pill green" onclick="cargarResultados()">🔄 Actualizar</button>
     </div>
 
-    <a href="https://rollercoin.com/?r=kqmow2ag" target="_blank" rel="noopener noreferrer" class="roller-gif-banner">
+    <a href="https://rollercoin.com/?r=kqmow2ag" target="_blank" rel="noopener noreferrer" class="roller-gif-banner" data-skin="lootbox">
       <div class="roller-gif-left">
-        <div class="roller-gif-badge">⛏️</div>
+        <div class="roller-gif-badge">🧰</div>
         <div style="min-width:0;">
-          <span class="roller-gif-tag">GIF • TIEMPO Y CONSTANCIA</span>
-          <div class="roller-gif-title">ROLLERCOIN • SIMULADOR DE MINERÍA</div>
-          <div class="roller-gif-sub">Juega, suma poder y arma tu sala gratis desde mi enlace</div>
+          <span class="roller-gif-tag">REGISTRO GRATIS • ROLLERCOIN</span>
+          <div class="roller-gif-title">ABRE TU CUENTA EN ROLLERCOIN Y ARMA TU SALA</div>
+          <div class="roller-gif-sub">Regístrate con mi enlace de referido y empieza a sumar poder jugando</div>
         </div>
       </div>
       <span class="roller-gif-cta">REGISTRARME ➔</span>
@@ -1327,16 +1366,16 @@
 
   <section id="tab-datos" class="view">
     <div class="section-pad">
-      <a href="https://rollercoin.com/?r=kqmow2ag" target="_blank" rel="noopener noreferrer" class="roller-gif-banner" style="margin:0 0 12px;">
+      <a href="https://rollercoin.com/?r=kqmow2ag" target="_blank" rel="noopener noreferrer" class="roller-gif-banner" data-skin="arcade" style="margin:0 0 12px;">
         <div class="roller-gif-left">
-          <div class="roller-gif-badge">⚡</div>
+          <div class="roller-gif-badge">🕹️</div>
           <div style="min-width:0;">
-            <span class="roller-gif-tag">GIF • INGRESOS POR CONSTANCIA</span>
-            <div class="roller-gif-title">¿BUSCAS SUMAR INGRESOS EXTRA CON TIEMPO?</div>
-            <div class="roller-gif-sub">Empieza en RollerCoin con mi referido y arma tu granja de mineros</div>
+            <span class="roller-gif-tag">REGISTRO CON REFERIDO</span>
+            <div class="roller-gif-title">¿QUIERES EMPEZAR EN ROLLERCOIN CON CONSTANCIA?</div>
+            <div class="roller-gif-sub">Crea tu cuenta desde aquí y arma tu granja de mineros paso a paso</div>
           </div>
         </div>
-        <span class="roller-gif-cta">ENTRAR AQUÍ ➔</span>
+        <span class="roller-gif-cta">REGISTRARME ➔</span>
       </a>
 
       <div class="info-card">
@@ -1400,16 +1439,16 @@
 
   <section id="tab-sorteos" class="view">
     <div class="section-pad">
-      <a href="https://rollercoin.com/?r=kqmow2ag" target="_blank" rel="noopener noreferrer" class="roller-gif-banner" style="margin:0 0 12px;">
+      <a href="https://rollercoin.com/?r=kqmow2ag" target="_blank" rel="noopener noreferrer" class="roller-gif-banner" data-skin="case" style="margin:0 0 12px;">
         <div class="roller-gif-left">
           <div class="roller-gif-badge">🎁</div>
           <div style="min-width:0;">
-            <span class="roller-gif-tag">GIF • REFERIDO ROLLERCOIN</span>
-            <div class="roller-gif-title">MIENTRAS ESPERAS EL SORTEO, MINA EN ROLLERCOIN</div>
-            <div class="roller-gif-sub">Crea tu cuenta gratis desde mi enlace y empieza tu sala</div>
+            <span class="roller-gif-tag">REGISTRO GRATIS • ROLLERCOIN</span>
+            <div class="roller-gif-title">CREA TU CUENTA EN ROLLERCOIN DESDE MI ENLACE</div>
+            <div class="roller-gif-sub">Únete con mi referido y empieza a construir tu sala de minería</div>
           </div>
         </div>
-        <span class="roller-gif-cta">CREAR CUENTA ➔</span>
+        <span class="roller-gif-cta">REGISTRARME ➔</span>
       </a>
 
       <div id="adminSorteoBannerBar" style="display:none;margin-bottom:12px;background:#16222c;border:1.5px solid var(--gold);border-radius:14px;padding:10px 12px;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
@@ -1428,16 +1467,16 @@
 
   <section id="tab-promos" class="view">
     <div class="section-pad">
-      <a href="https://rollercoin.com/?r=kqmow2ag" target="_blank" rel="noopener noreferrer" class="roller-gif-banner" style="margin:0 0 12px;">
+      <a href="https://rollercoin.com/?r=kqmow2ag" target="_blank" rel="noopener noreferrer" class="roller-gif-banner" data-skin="fest" style="margin:0 0 12px;">
         <div class="roller-gif-left">
           <div class="roller-gif-badge">🚀</div>
           <div style="min-width:0;">
-            <span class="roller-gif-tag">GIF • PLATAFORMA REAL</span>
-            <div class="roller-gif-title">ROLLERCOIN • CONVIERTE TU TIEMPO EN PODER</div>
-            <div class="roller-gif-sub">Regístrate con mi enlace oficial de referido y comienza hoy</div>
+            <span class="roller-gif-tag">REGISTRO CON REFERIDO</span>
+            <div class="roller-gif-title">REGÍSTRATE EN ROLLERCOIN Y ARMA TU SALA</div>
+            <div class="roller-gif-sub">Empieza gratis desde mi enlace oficial de referido</div>
           </div>
         </div>
-        <span class="roller-gif-cta">UNIRME GRATIS ➔</span>
+        <span class="roller-gif-cta">REGISTRARME ➔</span>
       </a>
 
       <div class="info-card">
@@ -1462,8 +1501,8 @@
           <div class="rc-anim-stage">
             <div class="rc-rig-icon">🖥️⛏️</div>
             <div>
-              <div style="font-size:16px;font-weight:900;color:#fff;">RollerCoin • Simulador de Minería Virtual</div>
-              <div style="font-size:12px;color:#cbd5e1;margin-top:3px;line-height:1.4;">
+              <div style="font-size:16px;font-weight:900;color:#fde047;">RollerCoin • Simulador de Minería Virtual</div>
+              <div style="font-size:12px;color:#e2e8f0;margin-top:3px;line-height:1.4;">
                 Aquí no hay fórmulas mágicas ni dinero fácil de la noche a la mañana: lo principal es <strong>tu tiempo y constancia diaria</strong> jugando, completando tareas y mejorando tu sala.
               </div>
             </div>
@@ -1489,13 +1528,13 @@
             <p>
               RollerCoin es un juego simulador de minería en línea donde administras una sala de racks y mineros virtuales mientras participas en minijuegos y actividades. Funciona con <strong>constancia y estrategia</strong>: cuanto más constante seas y mejor organices tus recursos, más poder de minado acumulas.
             </p>
-            <a href="https://rollercoin.com/?r=kqmow2ag" target="_blank" rel="noopener noreferrer" class="roller-gif-banner" style="margin:10px 0 0;">
+            <a href="https://rollercoin.com/?r=kqmow2ag" target="_blank" rel="noopener noreferrer" class="roller-gif-banner" data-skin="lootbox" style="margin:10px 0 0;">
               <div class="roller-gif-left">
-                <div class="roller-gif-badge">⚡</div>
+                <div class="roller-gif-badge">🧰</div>
                 <div style="min-width:0;">
-                  <span class="roller-gif-tag">BANNER ANIMADO • REFERIDO</span>
-                  <div class="roller-gif-title">EMPIEZA TU CUENTA GRATIS EN ROLLERCOIN</div>
-                  <div class="roller-gif-sub">Regístrate desde este banner con mi enlace de referencia</div>
+                  <span class="roller-gif-tag">REGISTRO GRATIS • ROLLERCOIN</span>
+                  <div class="roller-gif-title">CREA TU CUENTA GRATIS DESDE MI REFERIDO</div>
+                  <div class="roller-gif-sub">Regístrate aquí para comenzar tu sala desde cero</div>
                 </div>
               </div>
               <span class="roller-gif-cta">REGISTRARME ➔</span>
@@ -1510,16 +1549,16 @@
               <li><strong>Mineros y racks en tu sala:</strong> aportan poder base más continuo y pueden sumar bonus según tu colección y configuración.</li>
               <li><strong>Recarga y constancia:</strong> mantener la sala activa y aprovechar eventos o tareas ayuda a crecer paso a paso.</li>
             </ul>
-            <a href="https://rollercoin.com/?r=kqmow2ag" target="_blank" rel="noopener noreferrer" class="roller-gif-banner" style="margin:10px 0 0;">
+            <a href="https://rollercoin.com/?r=kqmow2ag" target="_blank" rel="noopener noreferrer" class="roller-gif-banner" data-skin="arcade" style="margin:10px 0 0;">
               <div class="roller-gif-left">
-                <div class="roller-gif-badge">⛏️</div>
+                <div class="roller-gif-badge">⚡</div>
                 <div style="min-width:0;">
-                  <span class="roller-gif-tag">BANNER ANIMADO • REFERIDO</span>
-                  <div class="roller-gif-title">ARMA TU PRIMER RACK Y JUEGA MINIJUEGOS</div>
-                  <div class="roller-gif-sub">Accede al registro oficial usando mi enlace de referido</div>
+                  <span class="roller-gif-tag">REGISTRO CON REFERIDO</span>
+                  <div class="roller-gif-title">REGÍSTRATE Y EMPIEZA A SUMAR PODER HOY</div>
+                  <div class="roller-gif-sub">Abre tu cuenta desde este enlace de referencia</div>
                 </div>
               </div>
-              <span class="roller-gif-cta">IR A ROLLERCOIN ➔</span>
+              <span class="roller-gif-cta">REGISTRARME ➔</span>
             </a>
           </div>
 
@@ -1531,16 +1570,16 @@
               <li><strong>RST (Roller Season Token):</strong> moneda de temporada vinculada a recompensas o artículos estacionales.</li>
               <li><strong>Criptomonedas de minado:</strong> según cómo configures tu poder y los requisitos de retiro de la plataforma, puedes acumular criptomonedas como BTC, ETH, DOGE, LTC, entre otras.</li>
             </ul>
-            <a href="https://rollercoin.com/?r=kqmow2ag" target="_blank" rel="noopener noreferrer" class="roller-gif-banner" style="margin:10px 0 0;">
+            <a href="https://rollercoin.com/?r=kqmow2ag" target="_blank" rel="noopener noreferrer" class="roller-gif-banner" data-skin="case" style="margin:10px 0 0;">
               <div class="roller-gif-left">
                 <div class="roller-gif-badge">🪙</div>
                 <div style="min-width:0;">
-                  <span class="roller-gif-tag">BANNER ANIMADO • REFERIDO</span>
-                  <div class="roller-gif-title">COMIENZA A ACUMULAR RLT Y CRIPTO CON CONSTANCIA</div>
-                  <div class="roller-gif-sub">Abre tu cuenta gratuita desde mi enlace de referido</div>
+                  <span class="roller-gif-tag">REGISTRO GRATIS • ROLLERCOIN</span>
+                  <div class="roller-gif-title">ABRE TU CUENTA Y PROGRESA CON CONSTANCIA</div>
+                  <div class="roller-gif-sub">Regístrate con mi enlace oficial de referido</div>
                 </div>
               </div>
-              <span class="roller-gif-cta">CREAR CUENTA ➔</span>
+              <span class="roller-gif-cta">REGISTRARME ➔</span>
             </a>
           </div>
 
@@ -1549,16 +1588,16 @@
             <p>
               Además de la sala y los minijuegos, cuenta con sistema de ligas, mercado entre jugadores, tareas/ofertas y referidos. Recuerda siempre llevar un ritmo propio: <strong>es una inversión de tiempo y paciencia</strong>, no un atajo mágico.
             </p>
-            <a href="https://rollercoin.com/?r=kqmow2ag" target="_blank" rel="noopener noreferrer" class="roller-gif-banner" style="margin:10px 0 0;">
+            <a href="https://rollercoin.com/?r=kqmow2ag" target="_blank" rel="noopener noreferrer" class="roller-gif-banner" data-skin="fest" style="margin:10px 0 0;">
               <div class="roller-gif-left">
-                <div class="roller-gif-badge">🎯</div>
+                <div class="roller-gif-badge">🎮</div>
                 <div style="min-width:0;">
-                  <span class="roller-gif-tag">BANNER ANIMADO • REFERIDO</span>
-                  <div class="roller-gif-title">¿LISTO PARA PROBARLO? REGÍSTRATE CON MI ENLACE</div>
+                  <span class="roller-gif-tag">REGISTRO CON REFERIDO</span>
+                  <div class="roller-gif-title">REGÍSTRATE AQUÍ CON MI ENLACE DE REFERIDO</div>
                   <div class="roller-gif-sub">https://rollercoin.com/?r=kqmow2ag</div>
                 </div>
               </div>
-              <span class="roller-gif-cta">REGISTRARME AHORA ➔</span>
+              <span class="roller-gif-cta">REGISTRARME ➔</span>
             </a>
           </div>
         </div>
