@@ -10,8 +10,8 @@
 <style>
   :root {
     --bg: #0b141a;
-    --panel: rgba(17, 27, 33, 0.90);
-    --panel2: rgba(32, 44, 51, 0.92);
+    --panel: rgba(17, 27, 33, 0.88);
+    --panel2: rgba(32, 44, 51, 0.90);
     --green: #00a884;
     --gold: #f5b942;
     --text: #e9edef;
@@ -23,55 +23,22 @@
   html, body { height: 100%; background: var(--bg); color: var(--text); }
   body { display: flex; flex-direction: column; overflow-x: hidden; position: relative; }
 
-  /* Fondo decorativo visible en cada visita (cambia aleatoriamente al entrar) */
-  .bg-dynamic-layer {
+  /* Capa de fondo ilustrada aleatoria (casino, animalitos, lotería) */
+  #bgCanvasLayer {
     position: fixed;
     inset: 0;
+    width: 100%;
+    height: 100%;
     z-index: 0;
     pointer-events: none;
-    overflow: hidden;
+    display: block;
   }
-  .bg-dynamic-layer::after {
-    content: "";
-    position: absolute;
+  .bg-vignette-overlay {
+    position: fixed;
     inset: 0;
-    background: radial-gradient(circle at 50% 20%, rgba(11, 20, 26, 0.14) 0%, rgba(11, 20, 26, 0.42) 100%);
-  }
-  .bg-theme-casino {
-    background-color: #10242c;
-    background-image:
-      radial-gradient(circle at 14% 18%, rgba(245, 185, 66, 0.34), transparent 36%),
-      radial-gradient(circle at 86% 24%, rgba(0, 168, 132, 0.32), transparent 38%),
-      radial-gradient(circle at 50% 82%, rgba(234, 179, 8, 0.22), transparent 45%),
-      repeating-linear-gradient(45deg, rgba(245, 185, 66, 0.08) 0px, rgba(245, 185, 66, 0.08) 3px, transparent 3px, transparent 28px),
-      repeating-linear-gradient(-45deg, rgba(0, 168, 132, 0.07) 0px, rgba(0, 168, 132, 0.07) 3px, transparent 3px, transparent 28px);
-  }
-  .bg-theme-selva {
-    background-color: #0b2e1b;
-    background-image:
-      radial-gradient(circle at 18% 16%, rgba(74, 222, 128, 0.32), transparent 38%),
-      radial-gradient(circle at 84% 72%, rgba(250, 204, 21, 0.24), transparent 40%),
-      radial-gradient(circle at 75% 18%, rgba(16, 185, 129, 0.26), transparent 35%),
-      repeating-radial-gradient(circle at 12% 20%, rgba(74, 222, 128, 0.11) 0 12px, transparent 12px 34px),
-      repeating-radial-gradient(circle at 88% 80%, rgba(250, 204, 21, 0.09) 0 14px, transparent 14px 38px);
-  }
-  .bg-theme-cripto {
-    background-color: #0d1936;
-    background-image:
-      radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.34), transparent 40%),
-      radial-gradient(circle at 82% 65%, rgba(168, 85, 247, 0.32), transparent 42%),
-      radial-gradient(circle at 55% 15%, rgba(34, 211, 238, 0.22), transparent 35%),
-      linear-gradient(rgba(56, 189, 248, 0.12) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(168, 85, 247, 0.11) 1px, transparent 1px);
-    background-size: 100% 100%, 100% 100%, 100% 100%, 30px 30px, 30px 30px;
-  }
-  .bg-theme-temporada {
-    background-color: #26101b;
-    background-image:
-      radial-gradient(circle at 18% 22%, rgba(248, 113, 113, 0.30), transparent 38%),
-      radial-gradient(circle at 82% 26%, rgba(251, 191, 36, 0.30), transparent 38%),
-      radial-gradient(circle at 50% 82%, rgba(74, 222, 128, 0.24), transparent 42%),
-      repeating-linear-gradient(120deg, rgba(251, 191, 36, 0.08) 0px, rgba(251, 191, 36, 0.08) 3px, transparent 3px, transparent 26px);
+    z-index: 1;
+    pointer-events: none;
+    background: radial-gradient(circle at 50% 25%, rgba(11, 20, 26, 0.14) 0%, rgba(11, 20, 26, 0.44) 100%);
   }
 
   header, .sub-links-bar, nav.tabs, .sorteo-float-banner, main {
@@ -148,7 +115,7 @@
   .pill.play-btn { background: linear-gradient(90deg, #f59e0b, #eab308); border-color: #fde047; color: #0b141a; font-weight: 900; }
 
   .sub-links-bar {
-    background: rgba(14, 23, 29, 0.92);
+    background: rgba(14, 23, 29, 0.9);
     border-bottom: 1px solid var(--border);
     padding: 5px 12px;
     display: flex;
@@ -260,25 +227,25 @@
   .roller-gif-banner[data-skin="lootbox"] {
     border-color: #fb923c;
     background-image:
-      linear-gradient(105deg, rgba(124, 45, 18, 0.88) 0%, rgba(154, 52, 18, 0.78) 55%, rgba(67, 20, 7, 0.92) 100%),
+      linear-gradient(105deg, rgba(124, 45, 18, 0.90) 0%, rgba(154, 52, 18, 0.80) 55%, rgba(67, 20, 7, 0.93) 100%),
       radial-gradient(circle at 85% 50%, rgba(251, 146, 60, 0.38), transparent 45%);
   }
   .roller-gif-banner[data-skin="arcade"] {
     border-color: #38bdf8;
     background-image:
-      linear-gradient(105deg, rgba(23, 37, 84, 0.9) 0%, rgba(88, 28, 135, 0.82) 55%, rgba(15, 23, 42, 0.92) 100%),
+      linear-gradient(105deg, rgba(23, 37, 84, 0.91) 0%, rgba(88, 28, 135, 0.84) 55%, rgba(15, 23, 42, 0.93) 100%),
       radial-gradient(circle at 85% 50%, rgba(56, 189, 248, 0.32), transparent 45%);
   }
   .roller-gif-banner[data-skin="fest"] {
     border-color: #4ade80;
     background-image:
-      linear-gradient(105deg, rgba(69, 26, 3, 0.88) 0%, rgba(20, 83, 45, 0.82) 55%, rgba(15, 23, 42, 0.92) 100%),
+      linear-gradient(105deg, rgba(69, 26, 3, 0.90) 0%, rgba(20, 83, 45, 0.84) 55%, rgba(15, 23, 42, 0.93) 100%),
       radial-gradient(circle at 85% 50%, rgba(74, 222, 128, 0.3), transparent 45%);
   }
   .roller-gif-banner[data-skin="case"] {
     border-color: #facc15;
     background-image:
-      linear-gradient(105deg, rgba(30, 27, 75, 0.9) 0%, rgba(113, 63, 18, 0.82) 55%, rgba(15, 23, 42, 0.92) 100%),
+      linear-gradient(105deg, rgba(30, 27, 75, 0.91) 0%, rgba(113, 63, 18, 0.84) 55%, rgba(15, 23, 42, 0.93) 100%),
       radial-gradient(circle at 85% 50%, rgba(250, 204, 21, 0.34), transparent 45%);
   }
   @keyframes arcadeBorderPulse {
@@ -470,7 +437,7 @@
     display: flex;
     gap: 8px;
     flex-wrap: wrap;
-    background: rgba(14, 24, 31, 0.92);
+    background: rgba(14, 24, 31, 0.90);
     border-bottom: 1px solid var(--border);
     align-items: center;
     flex-shrink: 0;
@@ -1266,7 +1233,8 @@
 </style>
 </head>
 <body>
-<div id="bgDynamicLayer" class="bg-dynamic-layer bg-theme-casino"></div>
+<canvas id="bgCanvasLayer"></canvas>
+<div class="bg-vignette-overlay"></div>
 
 <header>
   <div class="brand" onclick="registrarToqueAdmin()" title="Centro de Apuestas Harold José">
@@ -1767,19 +1735,142 @@ const API_BASE = "https://api-resultados-harold.agharoldjose.workers.dev";
 const ROLLERCOIN_REF = "https://rollercoin.com/?r=kqmow2ag";
 const ADMIN_SESSION_STORAGE_KEY = "hj_admin_sorteo_session";
 
-const FONDOS_ALEATORIOS_VISITA = [
-  "bg-theme-casino",
-  "bg-theme-selva",
-  "bg-theme-cripto",
-  "bg-theme-temporada"
+const ESCENAS_FONDO_ALEATORIO = [
+  {
+    gradA: "#0b3b24",
+    gradB: "#166534",
+    gradC: "#051910",
+    glow: "rgba(250, 204, 21, 0.24)",
+    accent: "#fde047",
+    iconos: ["🎰", "🍀", "🎲", "🦁", "🐯", "🐘", "🦅", "🎱", "🃏", "💰", "🏆", "7️⃣"]
+  },
+  {
+    gradA: "#3b0a1c",
+    gradB: "#7f1d1d",
+    gradC: "#19040b",
+    glow: "rgba(251, 191, 36, 0.26)",
+    accent: "#fbbf24",
+    iconos: ["🎰", "🎲", "♠️", "♥️", "♦️", "♣️", "👑", "💎", "🤑", "🎟️", "🍀", "00"]
+  },
+  {
+    gradA: "#092547",
+    gradB: "#1d4ed8",
+    gradC: "#041024",
+    glow: "rgba(56, 189, 248, 0.24)",
+    accent: "#7dd3fc",
+    iconos: ["🎱", "🎲", "🐍", "🐺", "🦌", "🐬", "🦉", "🎯", "🔥", "🍀", "77", "21"]
+  },
+  {
+    gradA: "#3a1c07",
+    gradB: "#9a3412",
+    gradC: "#170a02",
+    glow: "rgba(251, 146, 60, 0.26)",
+    accent: "#fdba74",
+    iconos: ["🍀", "🎰", "🎲", "🐂", "🐓", "🐴", "🐸", "🦇", "💸", "🏆", "13", "33"]
+  }
 ];
 
-function aplicarFondoAleatorioPorVisita() {
-  const layer = document.getElementById("bgDynamicLayer");
-  if (!layer) return;
-  const idx = Math.floor(Math.random() * FONDOS_ALEATORIOS_VISITA.length);
-  layer.className = `bg-dynamic-layer ${FONDOS_ALEATORIOS_VISITA[idx]}`;
+let temaFondoActivoIdx = 0;
+
+function pseudoRandom(seed) {
+  const x = Math.sin(seed * 9301 + 49297) * 233280;
+  return x - Math.floor(x);
 }
+
+function dibujarFondoCasinoAnimalitos(idxTema) {
+  const canvas = document.getElementById("bgCanvasLayer");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+
+  canvas.width = Math.floor(w * dpr);
+  canvas.height = Math.floor(h * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  const tema = ESCENAS_FONDO_ALEATORIO[idxTema % ESCENAS_FONDO_ALEATORIO.length];
+  const grad = ctx.createRadialGradient(w * 0.5, h * 0.28, 60, w * 0.5, h * 0.65, Math.max(w, h) * 0.9);
+  grad.addColorStop(0, tema.gradB);
+  grad.addColorStop(0.55, tema.gradA);
+  grad.addColorStop(1, tema.gradC);
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, w, h);
+
+  const luces = [
+    { x: w * 0.16, y: h * 0.22, r: Math.max(w, h) * 0.34 },
+    { x: w * 0.84, y: h * 0.32, r: Math.max(w, h) * 0.30 },
+    { x: w * 0.50, y: h * 0.78, r: Math.max(w, h) * 0.36 }
+  ];
+  luces.forEach(l => {
+    const g = ctx.createRadialGradient(l.x, l.y, 10, l.x, l.y, l.r);
+    g.addColorStop(0, tema.glow);
+    g.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+  });
+
+  ctx.save();
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.05)";
+  ctx.lineWidth = 1.5;
+  const paso = 90;
+  for (let x = -paso; x < w + paso; x += paso) {
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x + h * 0.35, h);
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  const semillaBase = (idxTema + 1) * 137 + Math.floor(w) + Math.floor(h);
+  const cantidad = Math.min(46, Math.max(22, Math.floor((w * h) / 28000)));
+
+  for (let i = 0; i < cantidad; i++) {
+    const r1 = pseudoRandom(semillaBase + i * 3 + 1);
+    const r2 = pseudoRandom(semillaBase + i * 3 + 2);
+    const r3 = pseudoRandom(semillaBase + i * 3 + 3);
+    const r4 = pseudoRandom(semillaBase + i * 5 + 7);
+
+    const x = r1 * w;
+    const y = r2 * h;
+    const tam = 22 + r3 * 22;
+    const rot = (r4 - 0.5) * 0.65;
+    const sim = tema.iconos[(i + idxTema * 3) % tema.iconos.length];
+
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rot);
+
+    if (i % 3 === 0) {
+      ctx.beginPath();
+      ctx.arc(0, 0, tam * 0.68, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(11, 20, 26, 0.36)";
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = "rgba(253, 224, 71, 0.28)";
+      ctx.setLineDash([5, 4]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    ctx.globalAlpha = 0.26 + r3 * 0.16;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.font = `900 ${Math.round(tam)}px system-ui, "Apple Color Emoji", "Segoe UI Emoji", sans-serif`;
+    ctx.fillStyle = tema.accent;
+    ctx.fillText(sim, 0, 1);
+    ctx.restore();
+  }
+}
+
+function aplicarFondoAleatorioPorVisita() {
+  temaFondoActivoIdx = Math.floor(Math.random() * ESCENAS_FONDO_ALEATORIO.length);
+  dibujarFondoCasinoAnimalitos(temaFondoActivoIdx);
+}
+
+window.addEventListener("resize", () => {
+  dibujarFondoCasinoAnimalitos(temaFondoActivoIdx);
+});
 
 function toggleBlogRollerCoin() {
   const blog = document.getElementById("rcBlogGuia");
