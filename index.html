@@ -479,7 +479,6 @@
     cursor: pointer;
   }
 
-  /* Cuadrícula estilo tablero de resultados completos */
   .grid-loterias {
     padding: 12px;
     display: grid;
@@ -499,6 +498,7 @@
     box-shadow: 0 8px 20px rgba(0, 0, 0, 0.38);
     display: flex;
     flex-direction: column;
+    align-self: start;
   }
   .card-loteria-head {
     background: rgba(23, 38, 53, 0.96);
@@ -1315,7 +1315,7 @@
     <button class="pill" id="btnSound" onclick="toggleSound()">🔔 ON</button>
     <button class="pill gold" id="btnAdminSorteoTop" style="display:none" onclick="abrirModalAdminSorteo()">🎁 Config Sorteo</button>
     <button class="pill red" id="btnSalirAdmin" style="display:none" onclick="salirModoAdmin()">Salir Admin</button>
-    <span class="pill green" id="badgeCount">• 39 LOT</span>
+    <span class="pill green" id="badgeCount">• 0 LOT</span>
   </div>
 </header>
 
@@ -1426,16 +1426,17 @@
           <div class="gaceta-chips-row" id="gacetaChips">
             <button class="gaceta-chip active" onclick="seleccionarGaceta('LOTTO ACTIVO', this)">LOTTO ACTIVO</button>
             <button class="gaceta-chip" onclick="seleccionarGaceta('LA GRANJITA', this)">LA GRANJITA</button>
-            <button class="gaceta-chip" onclick="seleccionarGaceta('GUACA ACTIVA', this)">GUACA ACTIVA</button>
-            <button class="gaceta-chip" onclick="seleccionarGaceta('MEGA GUACA', this)">MEGA GUACA</button>
-            <button class="gaceta-chip" onclick="seleccionarGaceta('GUACHARO ACTIVO', this)">GUACHARO ACTIVO</button>
-            <button class="gaceta-chip" onclick="seleccionarGaceta('EL GUACHARITO MILLONARIO', this)">EL GUACHARITO MILLONARIO</button>
             <button class="gaceta-chip" onclick="seleccionarGaceta('RULETA ROYAL', this)">RULETA ROYAL</button>
+            <button class="gaceta-chip" onclick="seleccionarGaceta('EL GUACHARITO MILLONARIO', this)">EL GUACHARITO MILLONARIO</button>
+            <button class="gaceta-chip" onclick="seleccionarGaceta('GUACHARO ACTIVO', this)">GUACHARO ACTIVO</button>
             <button class="gaceta-chip" onclick="seleccionarGaceta('SELVA PLUS', this)">SELVA PLUS</button>
+            <button class="gaceta-chip" onclick="seleccionarGaceta('LOTTO ACTIVO RD INT', this)">LOTTO ACTIVO RD INT</button>
             <button class="gaceta-chip" onclick="seleccionarGaceta('GRANJA MILLONARIA', this)">GRANJA MILLONARIA</button>
             <button class="gaceta-chip" onclick="seleccionarGaceta('CONDOR GANA', this)">CONDOR GANA</button>
             <button class="gaceta-chip" onclick="seleccionarGaceta('CENTENA ANIMAL', this)">CENTENA ANIMAL</button>
             <button class="gaceta-chip" onclick="seleccionarGaceta('CENTENA PLUS', this)">CENTENA PLUS</button>
+            <button class="gaceta-chip" onclick="seleccionarGaceta('GUACA ACTIVA', this)">GUACA ACTIVA</button>
+            <button class="gaceta-chip" onclick="seleccionarGaceta('MEGA GUACA', this)">MEGA GUACA</button>
             <button class="gaceta-chip" onclick="seleccionarGaceta('RULETA ACTIVA', this)">RULETA ACTIVA</button>
             <button class="gaceta-chip" onclick="seleccionarGaceta('LOTTO CHAIMA', this)">LOTTO CHAIMA</button>
             <button class="gaceta-chip" onclick="seleccionarGaceta('CAZALOTON', this)">CAZALOTON</button>
@@ -1804,35 +1805,23 @@ const ADMIN_SESSION_STORAGE_KEY = "hj_admin_sorteo_session";
 
 const ESCENAS_FONDO_ALEATORIO = [
   {
-    gradA: "#0b3b24",
-    gradB: "#166534",
-    gradC: "#051910",
-    glow: "rgba(250, 204, 21, 0.24)",
-    accent: "#fde047",
+    gradA: "#0b3b24", gradB: "#166534", gradC: "#051910",
+    glow: "rgba(250, 204, 21, 0.24)", accent: "#fde047",
     iconos: ["🎰", "🍀", "🎲", "🦁", "🐯", "🐘", "🦅", "🎱", "🃏", "💰", "🏆", "7️⃣"]
   },
   {
-    gradA: "#3b0a1c",
-    gradB: "#7f1d1d",
-    gradC: "#19040b",
-    glow: "rgba(251, 191, 36, 0.26)",
-    accent: "#fbbf24",
+    gradA: "#3b0a1c", gradB: "#7f1d1d", gradC: "#19040b",
+    glow: "rgba(251, 191, 36, 0.26)", accent: "#fbbf24",
     iconos: ["🎰", "🎲", "♠️", "♥️", "♦️", "♣️", "👑", "💎", "🤑", "🎟️", "🍀", "00"]
   },
   {
-    gradA: "#092547",
-    gradB: "#1d4ed8",
-    gradC: "#041024",
-    glow: "rgba(56, 189, 248, 0.24)",
-    accent: "#7dd3fc",
+    gradA: "#092547", gradB: "#1d4ed8", gradC: "#041024",
+    glow: "rgba(56, 189, 248, 0.24)", accent: "#7dd3fc",
     iconos: ["🎱", "🎲", "🐍", "🐺", "🦌", "🐬", "🦉", "🎯", "🔥", "🍀", "77", "21"]
   },
   {
-    gradA: "#3a1c07",
-    gradB: "#9a3412",
-    gradC: "#170a02",
-    glow: "rgba(251, 146, 60, 0.26)",
-    accent: "#fdba74",
+    gradA: "#3a1c07", gradB: "#9a3412", gradC: "#170a02",
+    glow: "rgba(251, 146, 60, 0.26)", accent: "#fdba74",
     iconos: ["🍀", "🎰", "🎲", "🐂", "🐓", "🐴", "🐸", "🦇", "💸", "🏆", "13", "33"]
   }
 ];
@@ -1952,9 +1941,7 @@ function configurarVideoRollerCoin(urlVideo) {
   if (!slot) return;
   slot.setAttribute("data-video-url", urlVideo || "");
   if (!urlVideo) return;
-  slot.innerHTML = `
-    <video src="${urlVideo}" controls playsinline preload="metadata" style="width:100%;max-height:320px;border-radius:10px;background:#000;"></video>
-  `;
+  slot.innerHTML = `<video src="${urlVideo}" controls playsinline preload="metadata" style="width:100%;max-height:320px;border-radius:10px;background:#000;"></video>`;
 }
 
 const ANIMALITOS_CATALOGO_FALLBACK = [
@@ -1999,17 +1986,9 @@ const ANIMALITOS_CATALOGO_FALLBACK = [
 ];
 
 const LOTERIAS_TRIPLES_TERMINALES = [
-  "Trio Activo",
-  "Triple Fácil",
-  "Triple Chance",
-  "Triple Caliente",
-  "Triple Zulia",
-  "Triple Táchira",
-  "Triple Caracas",
-  "Triple Zamorano",
-  "Ricachona",
-  "Triple Centena",
-  "La Ruca"
+  "Trio Activo", "Triple Fácil", "Triple Chance", "Triple Caliente",
+  "Triple Zulia", "Triple Táchira", "Triple Caracas", "Triple Zamorano",
+  "Ricachona", "Triple Centena", "La Ruca"
 ];
 
 let loteriasData = [];
@@ -2077,9 +2056,7 @@ async function entrarAdminSorteos() {
       headers: { "X-Admin-Key": pass }
     });
     const d = await r.json().catch(() => ({}));
-    if (!r.ok || !d.ok) {
-      return alert(d.error || "Clave incorrecta.");
-    }
+    if (!r.ok || !d.ok) return alert(d.error || "Clave incorrecta.");
     sessionStorage.setItem(ADMIN_SESSION_STORAGE_KEY, JSON.stringify({ adminKey: pass }));
     document.getElementById("modalLoginAdmin").style.display = "none";
     document.getElementById("inpAdminPass").value = "";
@@ -2131,9 +2108,7 @@ function desbloquearAudio() {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     if (!AudioCtx) return;
     if (!audioCtxGlobal) audioCtxGlobal = new AudioCtx();
-    if (audioCtxGlobal.state === "suspended") {
-      audioCtxGlobal.resume().catch(() => {});
-    }
+    if (audioCtxGlobal.state === "suspended") audioCtxGlobal.resume().catch(() => {});
   } catch (e) {}
 }
 
@@ -2184,7 +2159,7 @@ function getHoyVenezuelaISO() {
   }).formatToParts(new Date());
   const y = parts.find(p => p.type === "year")?.value || "2026";
   const m = parts.find(p => p.type === "month")?.value || "12";
-  const d = parts.find(p => p.type === "day")?.value || "17";
+  const d = parts.find(p => p.type === "day")?.value || "26";
   return `${y}-${m}-${d}`;
 }
 
@@ -2194,10 +2169,7 @@ function formatearFechaLargaES(iso) {
     const dt = new Date(Date.UTC(y, m - 1, d, 12, 0, 0));
     return dt.toLocaleDateString("es-VE", {
       timeZone: "America/Caracas",
-      weekday: "long",
-      day: "numeric",
-      month: "long",
-      year: "numeric"
+      weekday: "long", day: "numeric", month: "long", year: "numeric"
     });
   } catch (e) {
     return iso;
@@ -2248,26 +2220,72 @@ function irAFecha() {
   }
 }
 
-function normalizarHorariosLoterias(lista) {
-  const horasSelvaExt = ["07:15 PM", "08:15 PM"];
-  return (lista || []).map(lot => {
-    if (String(lot.nombre || "").toUpperCase() === "SELVA PLUS" && Array.isArray(lot.sorteos)) {
-      const existentes = new Set(lot.sorteos.map(s => String(s.hora || "").toUpperCase()));
-      const sorteosExt = [...lot.sorteos];
-      horasSelvaExt.forEach(hr => {
-        if (!existentes.has(hr)) {
-          sorteosExt.push({
-            hora: hr,
-            numero: "--",
-            animal: "PENDIENTE",
-            img: "logo.png"
-          });
-        }
-      });
-      return { ...lot, sorteos: sorteosExt };
+function esSorteoSalidoValido(s) {
+  if (!s) return false;
+  const num = String(s.numero || "").trim();
+  const ani = String(s.animal || "").trim().toUpperCase();
+  if (!num || num === "--" || num === "-" || num === "??") return false;
+  if (!ani || ani === "PENDIENTE" || ani === "POR SALIR" || ani === "POR ABRIR" || ani === "---") return false;
+  return true;
+}
+
+function limpiarSorteosDeLoteria(rawSorteos) {
+  if (!Array.isArray(rawSorteos)) return [];
+  const limpios = [];
+  const vistos = new Set();
+
+  for (const item of rawSorteos) {
+    if (!item || typeof item !== "object") continue;
+    const hora = String(item.hora || "").trim();
+    const numero = String(item.numero || "").trim();
+    const animal = String(item.animal || "").trim();
+    const salido = esSorteoSalidoValido(item);
+
+    // Ignorar huecos sin hora y sin resultado real
+    if (!hora && !salido) continue;
+
+    const clave = salido
+      ? `${hora.toUpperCase()}|${numero.toUpperCase()}|${animal.toUpperCase()}`
+      : `${hora.toUpperCase()}|PENDIENTE`;
+
+    if (vistos.has(clave)) continue;
+    vistos.add(clave);
+
+    limpios.push({
+      ...item,
+      hora,
+      numero: salido ? numero : "--",
+      animal: salido ? animal.toUpperCase() : "PENDIENTE",
+      _salido: salido
+    });
+  }
+
+  return limpios;
+}
+
+function normalizarLoteriasData(lista) {
+  if (!Array.isArray(lista)) return [];
+  const porNombre = new Map();
+
+  for (const lot of lista) {
+    if (!lot || !lot.nombre) continue;
+    const nombre = String(lot.nombre).trim();
+    const key = nombre.toUpperCase();
+    const sorteosLimpiados = limpiarSorteosDeLoteria(lot.sorteos);
+
+    // Omitir loterías sin sorteos útiles ni resultados
+    if (sorteosLimpiados.length === 0) continue;
+
+    if (!porNombre.has(key)) {
+      porNombre.set(key, { ...lot, nombre, sorteos: sorteosLimpiados });
+    } else {
+      const actual = porNombre.get(key);
+      const combinados = limpiarSorteosDeLoteria([...actual.sorteos, ...sorteosLimpiados]);
+      porNombre.set(key, { ...actual, sorteos: combinados });
     }
-    return lot;
-  });
+  }
+
+  return Array.from(porNombre.values());
 }
 
 async function cargarResultados() {
@@ -2280,7 +2298,7 @@ async function cargarResultados() {
     const r = await fetch(url);
     const d = await r.json();
     if (d.ok && Array.isArray(d.loterias)) {
-      loteriasData = normalizarHorariosLoterias(d.loterias);
+      loteriasData = normalizarLoteriasData(d.loterias);
       const tagHist = d.desdeHistorial ? ` (${fechaUse})` : "";
       document.getElementById("badgeCount").textContent = `• ${loteriasData.length} LOT${tagHist}`;
       renderTicker();
@@ -2295,7 +2313,7 @@ function renderTicker() {
   if (!track) return;
   const ultimos = [];
   for (const lot of loteriasData) {
-    const salidos = (lot.sorteos || []).filter(s => s.animal && s.animal !== "PENDIENTE" && s.numero !== "--");
+    const salidos = (lot.sorteos || []).filter(s => s._salido || esSorteoSalidoValido(s));
     if (salidos.length > 0) {
       const ultimo = salidos[salidos.length - 1];
       ultimos.push({
@@ -2336,7 +2354,7 @@ function renderLoterias() {
   grid.innerHTML = filtradas.map(lot => {
     const listaSorteos = Array.isArray(lot.sorteos) ? lot.sorteos : [];
     const totalSlots = listaSorteos.length;
-    const salidosCount = listaSorteos.filter(s => s.animal && s.animal !== "PENDIENTE" && s.numero && s.numero !== "--").length;
+    const salidosCount = listaSorteos.filter(s => s._salido || esSorteoSalidoValido(s)).length;
     const estaCompleta = totalSlots > 0 && salidosCount >= totalSlots;
 
     return `
@@ -2350,14 +2368,14 @@ function renderLoterias() {
         </div>
         <div class="sorteos-grid">
           ${listaSorteos.map(s => {
-            const pend = !s.numero || s.numero === "--" || !s.animal || s.animal === "PENDIENTE";
-            const imgSrc = pend ? (s.img || "logo.png") : resolverImgFicha(s, lot.nombre);
+            const salido = s._salido || esSorteoSalidoValido(s);
+            const imgSrc = !salido ? (s.img || "logo.png") : resolverImgFicha(s, lot.nombre);
             return `
-              <div class="sorteo-item ${pend ? "pendiente-box" : "salido"}">
-                ${!pend ? `<span class="sorteo-num-badge">${s.numero}</span>` : ""}
+              <div class="sorteo-item ${!salido ? "pendiente-box" : "salido"}">
+                ${salido ? `<span class="sorteo-num-badge">${s.numero}</span>` : ""}
                 <img src="${imgSrc}" crossorigin="anonymous" onerror="this.onerror=null;this.src='logo.png';" alt="${s.animal || "Por salir"}" />
                 <div class="sorteo-hora">${s.hora || ""}</div>
-                <div class="sorteo-ani ${pend ? "pendiente" : ""}">${pend ? "POR SALIR" : s.animal}</div>
+                <div class="sorteo-ani ${!salido ? "pendiente" : ""}">${!salido ? "POR SALIR" : s.animal}</div>
               </div>
             `;
           }).join("")}
@@ -2460,7 +2478,7 @@ function renderVistaSorteoCliente() {
   const lotLocal = loteriasData.find(l => l.nombre.toUpperCase() === String(s.loteria).toUpperCase());
   if (!esRifa && lotLocal && Array.isArray(lotLocal.sorteos)) {
     lotLocal.sorteos.forEach(item => {
-      if (item.numero && item.numero !== "--" && item.animal !== "PENDIENTE") {
+      if (s._salido || esSorteoSalidoValido(item)) {
         salidosSet.add(String(item.numero).trim());
       }
     });
@@ -2599,7 +2617,7 @@ function abrirModalParticiparSorteo(numPreseleccionado = "") {
     const lotLocal = loteriasData.find(l => l.nombre.toUpperCase() === String(s.loteria).toUpperCase());
     if (lotLocal && Array.isArray(lotLocal.sorteos)) {
       lotLocal.sorteos.forEach(item => {
-        if (item.numero && item.numero !== "--" && item.animal !== "PENDIENTE") {
+        if (s._salido || esSorteoSalidoValido(item)) {
           salidosSet.add(String(item.numero).trim());
         }
       });
@@ -2627,12 +2645,8 @@ async function enviarVotoSorteo() {
   if (!/^0(412|422|414|424|416|426)\d{7}$/.test(telefono)) {
     return alert("Ingresa un número de teléfono venezolano válido de 11 dígitos (ej: 04121234567).");
   }
-  if (nombre.length < 2) {
-    return alert("Escribe tu nombre.");
-  }
-  if (!valSel) {
-    return alert("Selecciona tu número o animalito para participar.");
-  }
+  if (nombre.length < 2) return alert("Escribe tu nombre.");
+  if (!valSel) return alert("Selecciona tu número o animalito para participar.");
 
   const [numero, animal] = valSel.split("|");
   try {
@@ -2642,9 +2656,7 @@ async function enviarVotoSorteo() {
       body: JSON.stringify({ telefono, nombre, numero, animal })
     });
     const d = await r.json();
-    if (!d.ok) {
-      return alert(d.error || "No se pudo registrar tu participación.");
-    }
+    if (!d.ok) return alert(d.error || "No se pudo registrar tu participación.");
 
     alert(d.mensaje || "¡Participación registrada con éxito!");
     document.getElementById("modalParticiparSorteo").style.display = "none";
@@ -2766,18 +2778,11 @@ async function guardarActivarSorteoAdmin() {
     method: "POST",
     headers: { "Content-Type": "application/json", "X-Admin-Key": adminKey },
     body: JSON.stringify({
-      accion: "activar",
-      titulo,
-      loteria,
-      horaSorteo,
+      accion: "activar", titulo, loteria, horaSorteo,
       horaSorteoLabel: formatearHora12(horaSorteo),
-      horaCierre,
-      horaCierreLabel: formatearHora12(horaCierre),
+      horaCierre, horaCierreLabel: formatearHora12(horaCierre),
       premioTotal: isNaN(premioTotal) ? 0 : premioTotal,
-      premioDescripcion,
-      tipoSorteo,
-      rangoRifa,
-      tipoPremio
+      premioDescripcion, tipoSorteo, rangoRifa, tipoPremio
     })
   });
   const d = await r.json();
