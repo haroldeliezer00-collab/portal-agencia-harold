@@ -11,8 +11,8 @@
 <style>
   :root {
     --bg: #071218;
-    --panel: rgba(15, 27, 34, 0.88);
-    --panel2: rgba(21, 37, 46, 0.92);
+    --panel: rgba(15, 27, 34, 0.90);
+    --panel2: rgba(21, 37, 46, 0.94);
     --text: #eef6fa;
     --muted: #93b0be;
     --gold: #f5b942;
@@ -20,7 +20,7 @@
     --green2: #22c55e;
     --red: #dc2626;
     --blue: #0ea5e9;
-    --border: rgba(255, 255, 255, 0.14);
+    --border: rgba(255, 255, 255, 0.15);
   }
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
   body {
@@ -206,24 +206,24 @@
   .search-row input[type="date"] { color-scheme: dark; }
 
   .grid-loterias {
-    padding: 10px 14px 28px;
-    display: grid; grid-template-columns: repeat(auto-fill, minmax(295px, 1fr)); gap: 12px;
+    padding: 12px 14px 32px;
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 14px;
     align-items: start;
   }
   .card-loteria {
-    background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 12px;
-    backdrop-filter: blur(6px);
+    background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 14px;
+    backdrop-filter: blur(8px); box-shadow: 0 8px 22px rgba(0, 0, 0, 0.25);
   }
   .card-loteria-head {
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border);
+    margin-bottom: 12px; padding-bottom: 9px; border-bottom: 1px solid var(--border);
   }
   .card-loteria-title-wrap { min-width: 0; }
-  .card-loteria-head h3 { font-size: 14px; color: var(--gold); font-weight: 800; line-height: 1.2; }
-  .card-loteria-count { font-size: 10.5px; color: var(--muted); font-weight: 700; margin-top: 2px; }
+  .card-loteria-head h3 { font-size: 15px; color: var(--gold); font-weight: 900; line-height: 1.2; letter-spacing: 0.2px; }
+  .card-loteria-count { font-size: 11px; color: var(--muted); font-weight: 700; margin-top: 3px; }
   .badge-activa {
     background: rgba(34, 197, 94, .16); color: #4ade80; border: 1px solid rgba(34, 197, 94, .35);
-    font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 999px; white-space: nowrap;
+    font-size: 10.5px; font-weight: 800; padding: 3px 9px; border-radius: 999px; white-space: nowrap;
   }
   .badge-activa.completa {
     background: rgba(56, 189, 248, .16); color: #7dd3fc; border-color: rgba(56, 189, 248, .38);
@@ -232,30 +232,33 @@
   .sorteos-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 6px;
+    gap: 8px;
   }
   .sorteo-item {
     position: relative; background: var(--panel2); border: 1px solid var(--border);
-    border-radius: 10px; padding: 6px 4px; text-align: center; min-width: 0;
+    border-radius: 12px; padding: 8px 6px; text-align: center; min-width: 0;
   }
   .sorteo-item.salido {
-    border-color: rgba(245, 185, 66, .35);
+    border-color: rgba(245, 185, 66, .42);
+    background: linear-gradient(180deg, rgba(28, 46, 58, 0.96), rgba(16, 28, 36, 0.96));
   }
   .sorteo-item.pendiente-box {
-    opacity: 0.72;
+    opacity: 0.68;
     border-style: dashed;
+    background: rgba(15, 26, 33, 0.78);
   }
   .sorteo-num-badge {
-    position: absolute; top: 3px; right: 3px; background: var(--gold); color: #111;
-    font-size: 9.5px; font-weight: 900; padding: 1px 4px; border-radius: 6px; line-height: 1.1;
+    position: absolute; top: 4px; right: 4px; background: var(--gold); color: #111;
+    font-size: 10.5px; font-weight: 900; padding: 1px 5px; border-radius: 7px; line-height: 1.15;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.35);
   }
   .sorteo-item img {
-    width: 38px; height: 38px; border-radius: 50%; object-fit: cover;
-    margin: 0 auto 3px; display: block; border: 1.5px solid rgba(245, 185, 66, .55); background: #0c1820;
+    width: 44px; height: 44px; border-radius: 50%; object-fit: cover;
+    margin: 2px auto 5px; display: block; border: 2px solid rgba(245, 185, 66, .65); background: #0c1820;
   }
-  .sorteo-hora { font-size: 9px; color: var(--muted); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .sorteo-ani { font-size: 9.5px; font-weight: 800; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
-  .sorteo-ani.pendiente { color: var(--muted); font-weight: 600; font-size: 8.5px; }
+  .sorteo-hora { font-size: 10px; color: var(--muted); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sorteo-ani { font-size: 10.5px; font-weight: 800; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+  .sorteo-ani.pendiente { color: var(--muted); font-weight: 700; font-size: 9.5px; }
 
   .view { display: none; }
   .view.active { display: block; }
@@ -505,11 +508,12 @@
     .gaceta-mid-row { grid-template-columns: 1fr; }
     .datos-grid-3, .datos-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .tripleta-cards { grid-template-columns: 1fr; }
+    .grid-loterias { grid-template-columns: 1fr; gap: 12px; }
   }
   @media (max-width: 520px) {
-    .sorteos-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
-    .sorteo-item { padding: 5px 3px; }
-    .sorteo-item img { width: 32px; height: 32px; }
+    .sorteos-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
+    .sorteo-item { padding: 7px 4px; }
+    .sorteo-item img { width: 38px; height: 38px; }
     .roller-gif-banner { padding: 10px 11px; gap: 8px; }
     .roller-gif-cta { padding: 7px 10px; font-size: 10.5px; }
   }
@@ -1001,6 +1005,47 @@ const ESCENAS_FONDO_ALEATORIO = [
   }
 ];
 
+const HORARIOS_ESTANDAR_POR_LOTERIA = {
+  "LOTTO ACTIVO": ["08:00 AM", "09:00 AM", "10:00 AM", "11:00 AM", "12:00 PM", "01:00 PM", "02:00 PM", "03:00 PM", "04:00 PM", "05:00 PM", "06:00 PM", "07:00 PM"],
+  "LA GRANJITA": ["08:00 AM", "09:00 AM", "10:00 AM", "11:00 AM", "12:00 PM", "01:00 PM", "02:00 PM", "03:00 PM", "04:00 PM", "05:00 PM", "06:00 PM", "07:00 PM"],
+  "GUACA ACTIVA": ["08:30 AM", "09:30 AM", "10:30 AM", "11:30 AM", "12:30 PM", "01:30 PM", "02:30 PM", "03:30 PM", "04:30 PM", "05:30 PM", "06:30 PM", "07:30 PM"],
+  "MEGA GUACA": ["07:30 AM", "08:30 AM", "09:30 AM", "10:30 AM", "11:30 AM", "12:30 PM", "01:30 PM", "02:30 PM", "03:30 PM", "04:30 PM", "05:30 PM", "06:30 PM", "07:30 PM"],
+  "GUACHARO ACTIVO": ["08:00 AM", "09:00 AM", "10:00 AM", "11:00 AM", "12:00 PM", "01:00 PM", "02:00 PM", "03:00 PM", "04:00 PM", "05:00 PM", "06:00 PM", "07:00 PM"],
+  "EL GUACHARITO MILLONARIO": ["08:30 AM", "09:30 AM", "10:30 AM", "11:30 AM", "12:30 PM", "01:30 PM", "02:30 PM", "03:30 PM", "04:30 PM", "05:30 PM", "06:30 PM", "07:30 PM"],
+  "RULETA ROYAL": ["08:30 AM", "09:30 AM", "10:30 AM", "11:30 AM", "12:30 PM", "01:30 PM", "02:30 PM", "03:30 PM", "04:30 PM", "05:30 PM", "06:30 PM", "07:30 PM", "08:30 PM"],
+  "SELVA PLUS": ["08:15 AM", "09:15 AM", "10:15 AM", "11:15 AM", "12:15 PM", "01:15 PM", "02:15 PM", "03:15 PM", "04:15 PM", "05:15 PM", "06:15 PM", "07:15 PM", "08:15 PM"],
+  "LOTTO ACTIVO RD INT": ["08:30 AM", "09:30 AM", "10:30 AM", "11:30 AM", "12:30 PM", "01:30 PM", "02:30 PM", "03:30 PM", "04:30 PM", "05:30 PM", "06:30 PM", "07:30 PM"],
+  "GRANJA MILLONARIA": ["09:00 AM", "10:00 AM", "11:00 AM", "12:00 PM", "01:00 PM", "02:00 PM", "03:00 PM", "04:00 PM", "05:00 PM", "06:00 PM", "07:00 PM"],
+  "CONDOR GANA": ["09:00 AM", "10:00 AM", "11:00 AM", "12:00 PM", "01:00 PM", "02:00 PM", "03:00 PM", "04:00 PM", "05:00 PM", "06:00 PM", "07:00 PM"],
+  "CENTENA ANIMAL": ["08:00 AM", "09:00 AM", "10:00 AM", "11:00 AM", "12:00 PM", "01:00 PM", "02:00 PM", "03:00 PM", "04:00 PM", "05:00 PM", "06:00 PM", "07:00 PM"],
+  "CENTENA PLUS": ["08:15 AM", "09:15 AM", "10:15 AM", "11:15 AM", "12:15 PM", "01:15 PM", "02:15 PM", "03:15 PM", "04:15 PM", "05:15 PM", "06:15 PM", "07:15 PM"],
+  "LOTTO ACTIVO RDOMINICANA": ["08:00 AM", "09:00 AM", "10:00 AM", "11:00 AM", "12:00 PM", "01:00 PM", "02:00 PM", "03:00 PM", "04:00 PM", "05:00 PM", "06:00 PM", "07:00 PM"],
+  "RULETA ACTIVA": ["09:00 AM", "10:00 AM", "11:00 AM", "12:00 PM", "01:00 PM", "02:00 PM", "03:00 PM", "04:00 PM", "05:00 PM", "06:00 PM", "07:00 PM"],
+  "RULETA ACTIVA ESP": ["09:00 AM", "10:00 AM", "11:00 AM", "12:00 PM", "01:00 PM", "02:00 PM", "03:00 PM", "04:00 PM", "05:00 PM", "06:00 PM", "07:00 PM"],
+  "LOTTO CHAIMA": ["08:00 AM", "09:00 AM", "10:00 AM", "11:00 AM", "12:00 PM", "01:00 PM", "02:00 PM", "03:00 PM", "04:00 PM", "05:00 PM", "06:00 PM", "07:00 PM"],
+  "CHANCE ANIMAL": ["09:00 AM", "10:00 AM", "11:00 AM", "12:00 PM", "01:00 PM", "02:00 PM", "03:00 PM", "04:00 PM", "05:00 PM", "06:00 PM", "07:00 PM"],
+  "LA RICACHONA": ["08:10 AM", "09:10 AM", "10:10 AM", "11:10 AM", "12:10 PM", "01:10 PM", "02:10 PM", "03:10 PM", "04:10 PM", "05:10 PM", "06:10 PM", "07:10 PM"],
+  "TROPIGANA": ["09:00 AM", "10:00 AM", "11:00 AM", "12:00 PM", "01:00 PM", "02:00 PM", "03:00 PM", "04:00 PM", "05:00 PM", "06:00 PM", "07:00 PM"],
+  "FRUITAGANA": ["09:00 AM", "10:00 AM", "11:00 AM", "12:00 PM", "01:00 PM", "02:00 PM", "03:00 PM", "04:00 PM", "05:00 PM", "06:00 PM", "07:00 PM"],
+  "GRANJITA PLUS": ["08:10 AM", "09:10 AM", "10:10 AM", "11:10 AM", "12:10 PM", "01:10 PM", "02:10 PM", "03:10 PM", "04:10 PM", "05:10 PM", "06:10 PM", "07:10 PM"],
+  "GRANJAZO": ["09:30 AM", "10:30 AM", "11:30 AM", "12:30 PM", "01:30 PM", "02:30 PM", "03:30 PM", "04:30 PM", "05:30 PM", "06:30 PM", "07:30 PM"],
+  "PANDA PLUS": ["09:30 AM", "10:30 AM", "11:30 AM", "12:30 PM", "01:30 PM", "02:30 PM", "03:30 PM", "04:30 PM", "05:30 PM", "06:30 PM", "07:30 PM"],
+  "MONJE MILLONARIO": ["08:05 AM", "09:05 AM", "10:05 AM", "11:05 AM", "12:05 PM", "01:05 PM", "02:05 PM", "03:05 PM", "04:05 PM", "05:05 PM", "06:05 PM", "07:05 PM"],
+  "LOTTO GATO": ["09:10 AM", "10:10 AM", "11:10 AM", "12:10 PM", "01:10 PM", "02:10 PM", "03:10 PM", "04:10 PM", "05:10 PM", "06:10 PM", "07:10 PM"],
+  "GATAZO": ["09:40 AM", "10:40 AM", "11:40 AM", "12:40 PM", "01:40 PM", "02:40 PM", "03:40 PM", "04:40 PM", "05:40 PM", "06:40 PM", "07:40 PM"],
+  "ZOOLOGICO ACTIVO": ["09:00 AM", "10:00 AM", "11:00 AM", "12:00 PM", "01:00 PM", "02:00 PM", "03:00 PM", "04:00 PM", "05:00 PM", "06:00 PM", "07:00 PM"],
+  "LOTOANIMALITO": ["08:00 AM", "09:00 AM", "10:00 AM", "11:00 AM", "12:00 PM", "01:00 PM", "02:00 PM", "03:00 PM", "04:00 PM", "05:00 PM", "06:00 PM", "07:00 PM"],
+  "LOTTO PANTERA": ["08:00 AM", "09:00 AM", "10:00 AM", "11:00 AM", "12:00 PM", "01:00 PM", "02:00 PM", "03:00 PM", "04:00 PM", "05:00 PM", "06:00 PM", "07:00 PM"],
+  "LOTTO REAL": ["08:00 AM", "09:00 AM", "10:00 AM", "11:00 AM", "12:00 PM", "01:00 PM", "02:00 PM", "03:00 PM", "04:00 PM", "05:00 PM", "06:00 PM", "07:00 PM"],
+  "LOTTO LA QUINTA": ["09:00 AM", "10:00 AM", "11:00 AM", "12:00 PM", "01:00 PM", "02:00 PM", "03:00 PM", "04:00 PM", "05:00 PM", "06:00 PM", "07:00 PM"],
+  "RULETON PERU": ["09:00 AM", "10:00 AM", "11:00 AM", "12:00 PM", "01:00 PM", "02:00 PM", "03:00 PM", "04:00 PM", "05:00 PM", "06:00 PM", "07:00 PM"],
+  "LOTTOMAX": ["09:00 AM", "10:00 AM", "11:00 AM", "12:00 PM", "01:00 PM", "02:00 PM", "03:00 PM", "04:00 PM", "05:00 PM", "06:00 PM", "07:00 PM"],
+  "RULETON COLOMBIA": ["09:00 AM", "10:00 AM", "11:00 AM", "12:00 PM", "01:00 PM", "02:00 PM", "03:00 PM", "04:00 PM", "05:00 PM", "06:00 PM", "07:00 PM"],
+  "RULETON VENEZUELA": ["09:00 AM", "10:00 AM", "11:00 AM", "12:00 PM", "01:00 PM", "02:00 PM", "03:00 PM", "04:00 PM", "05:00 PM", "06:00 PM", "07:00 PM"],
+  "CALAMAR A": ["08:00 AM", "09:00 AM", "10:00 AM", "11:00 AM", "12:00 PM", "01:00 PM", "02:00 PM", "03:00 PM", "04:00 PM", "05:00 PM", "06:00 PM", "07:00 PM"],
+  "CALAMAR B": ["08:00 AM", "09:00 AM", "10:00 AM", "11:00 AM", "12:00 PM", "01:00 PM", "02:00 PM", "03:00 PM", "04:00 PM", "05:00 PM", "06:00 PM", "07:00 PM"]
+};
+
 let temaFondoActivoIdx = 0;
 
 function pseudoRandom(seed) {
@@ -1420,7 +1465,46 @@ function esSorteoSalidoValido(s) {
   return true;
 }
 
-function limpiarSorteosDeLoteria(rawSorteos) {
+function normalizarHoraClave(h) {
+  return String(h || "").trim().toUpperCase().replace(/^(\d):/, "0$1:");
+}
+
+function completarSlotsHorarioLoteria(nombreLoteria, sorteosSalidos) {
+  const baseHoras = HORARIOS_ESTANDAR_POR_LOTERIA[String(nombreLoteria || "").toUpperCase()];
+  if (!Array.isArray(baseHoras) || baseHoras.length === 0) {
+    return sorteosSalidos;
+  }
+
+  const mapaSalidos = new Map();
+  for (const s of sorteosSalidos) {
+    mapaSalidos.set(normalizarHoraClave(s.hora), s);
+  }
+
+  const combinados = baseHoras.map(hr => {
+    const clave = normalizarHoraClave(hr);
+    if (mapaSalidos.has(clave)) {
+      const item = mapaSalidos.get(clave);
+      mapaSalidos.delete(clave);
+      return item;
+    }
+    return {
+      hora: hr,
+      numero: "--",
+      animal: "POR SALIR",
+      img: "logo.png",
+      _salido: false
+    };
+  });
+
+  // Si llegó alguna hora extra fuera del horario base, agregarla también
+  for (const extra of mapaSalidos.values()) {
+    combinados.push(extra);
+  }
+
+  return combinados;
+}
+
+function limpiarSorteosDeLoteria(rawSorteos, nombreLoteria = "") {
   if (!Array.isArray(rawSorteos)) return [];
   const limpios = [];
   const vistos = new Set();
@@ -1435,8 +1519,8 @@ function limpiarSorteosDeLoteria(rawSorteos) {
     if (!hora && !salido) continue;
 
     const clave = salido
-      ? `${hora.toUpperCase()}|${numero.toUpperCase()}|${animal.toUpperCase()}`
-      : `${hora.toUpperCase()}|PENDIENTE`;
+      ? `${normalizarHoraClave(hora)}|${numero.toUpperCase()}|${animal.toUpperCase()}`
+      : `${normalizarHoraClave(hora)}|PENDIENTE`;
 
     if (vistos.has(clave)) continue;
     vistos.add(clave);
@@ -1445,12 +1529,12 @@ function limpiarSorteosDeLoteria(rawSorteos) {
       ...item,
       hora,
       numero: salido ? numero : "--",
-      animal: salido ? animal.toUpperCase() : "PENDIENTE",
+      animal: salido ? animal.toUpperCase() : "POR SALIR",
       _salido: salido
     });
   }
 
-  return limpios;
+  return completarSlotsHorarioLoteria(nombreLoteria, limpios);
 }
 
 function normalizarLoteriasData(lista) {
@@ -1461,7 +1545,7 @@ function normalizarLoteriasData(lista) {
     if (!lot || !lot.nombre) continue;
     const nombre = String(lot.nombre).trim();
     const key = nombre.toUpperCase();
-    const sorteosLimpiados = limpiarSorteosDeLoteria(lot.sorteos);
+    const sorteosLimpiados = limpiarSorteosDeLoteria(lot.sorteos, nombre);
 
     if (sorteosLimpiados.length === 0) continue;
 
@@ -1698,7 +1782,7 @@ function renderVistaSorteoCliente() {
   const lotLocal = loteriasData.find(l => l.nombre.toUpperCase() === String(s.loteria).toUpperCase());
   if (!esRifa && lotLocal && Array.isArray(lotLocal.sorteos)) {
     lotLocal.sorteos.forEach(item => {
-      if (s._salido || esSorteoSalidoValido(item)) {
+      if (item._salido || esSorteoSalidoValido(item)) {
         salidosSet.add(String(item.numero).trim());
       }
     });
@@ -1837,7 +1921,7 @@ function abrirModalParticiparSorteo(numPreseleccionado = "") {
     const lotLocal = loteriasData.find(l => l.nombre.toUpperCase() === String(s.loteria).toUpperCase());
     if (lotLocal && Array.isArray(lotLocal.sorteos)) {
       lotLocal.sorteos.forEach(item => {
-        if (s._salido || esSorteoSalidoValido(item)) {
+        if (item._salido || esSorteoSalidoValido(item)) {
           salidosSet.add(String(item.numero).trim());
         }
       });
