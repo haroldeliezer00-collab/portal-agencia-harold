@@ -430,6 +430,22 @@
   .ticker-res { color: #25d366; font-weight: 900; }
   .ticker-hr { color: var(--muted); font-size: 10px; }
 
+  .aviso-fecha-bar {
+    display: none;
+    margin: 8px 12px 0;
+    padding: 8px 12px;
+    border-radius: 10px;
+    background: rgba(245, 158, 11, 0.14);
+    border: 1px solid rgba(245, 185, 66, 0.5);
+    color: #fde047;
+    font-size: 11.5px;
+    font-weight: 700;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
   .toolbar {
     padding: 9px 12px;
     display: flex;
@@ -1363,6 +1379,11 @@
       </div>
     </div>
 
+    <div id="avisoFechaRespaldo" class="aviso-fecha-bar">
+      <span id="avisoFechaRespaldoTxt"></span>
+      <button class="btn-ir" onclick="volverAHoyForzar()">VER HOY</button>
+    </div>
+
     <div class="toolbar">
       <input
         type="search"
@@ -1381,7 +1402,7 @@
         <input type="date" id="inpFechaResultados" onchange="irAFecha()" />
         <button class="btn-ir" onclick="irAFecha()">IR</button>
       </div>
-      <button class="pill green" onclick="cargarResultados()">🔄 Actualizar</button>
+      <button class="pill green" onclick="cargarResultados(true)">🔄 Actualizar</button>
     </div>
 
     <a href="https://rollercoin.com/?r=kqmow2ag" target="_blank" rel="noopener noreferrer" class="roller-gif-banner" data-skin="lootbox">
@@ -1936,14 +1957,6 @@ function toggleBlogRollerCoin() {
   if (oculto) blog.scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
 
-function configurarVideoRollerCoin(urlVideo) {
-  const slot = document.getElementById("rcVideoSlot");
-  if (!slot) return;
-  slot.setAttribute("data-video-url", urlVideo || "");
-  if (!urlVideo) return;
-  slot.innerHTML = `<video src="${urlVideo}" controls playsinline preload="metadata" style="width:100%;max-height:320px;border-radius:10px;background:#000;"></video>`;
-}
-
 const ANIMALITOS_CATALOGO_FALLBACK = [
   { numero: "0", animal: "DELFÍN", slug: "0-delfin" },
   { numero: "00", animal: "BALLENA", slug: "00-ballena" },
@@ -1996,6 +2009,8 @@ let sorteoActivoData = null;
 let gacetaActualLoteria = "LOTTO ACTIVO";
 let gacetaActualData = null;
 let fechaSeleccionadaISO = "";
+let fechaMostradaEfectivaISO = "";
+let modoRespaldoActivo = false;
 let soundOn = localStorage.getItem("hj_sound_on") !== "0";
 let toquesLogoAdmin = 0;
 let timerToquesAdmin = null;
@@ -2159,8 +2174,14 @@ function getHoyVenezuelaISO() {
   }).formatToParts(new Date());
   const y = parts.find(p => p.type === "year")?.value || "2026";
   const m = parts.find(p => p.type === "month")?.value || "12";
-  const d = parts.find(p => p.type === "day")?.value || "26";
+  const d = parts.find(p => p.type === "day")?.value || "27";
   return `${y}-${m}-${d}`;
+}
+
+function restarDiasISO(iso, dias) {
+  const [y, m, d] = iso.split("-").map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d - dias, 12, 0, 0));
+  return dt.toISOString().slice(0, 10);
 }
 
 function formatearFechaLargaES(iso) {
@@ -2214,9 +2235,31 @@ function irAFecha() {
   const inp = document.getElementById("inpFechaResultados");
   if (!inp || !inp.value) return;
   fechaSeleccionadaISO = inp.value;
-  cargarResultados();
+  modoRespaldoActivo = false;
+  cargarResultados(true);
   if (document.getElementById("tab-datos")?.classList.contains("active")) {
     cargarGacetaWinbig(gacetaActualLoteria);
+  }
+}
+
+function volverAHoyForzar() {
+  const hoyISO = getHoyVenezuelaISO();
+  fechaSeleccionadaISO = hoyISO;
+  modoRespaldoActivo = false;
+  const inp = document.getElementById("inpFechaResultados");
+  if (inp) inp.value = hoyISO;
+  cargarResultados(true);
+}
+
+function actualizarAvisoRespaldo(hoyISO, fechaEfectiva, esRespaldo) {
+  const bar = document.getElementById("avisoFechaRespaldo");
+  const txt = document.getElementById("avisoFechaRespaldoTxt");
+  if (!bar || !txt) return;
+  if (esRespaldo && fechaEfectiva && fechaEfectiva !== hoyISO) {
+    txt.textContent = `⚠️ Hoy (${hoyISO}) el servidor aún no publicó resultados; mostrando última fecha disponible: ${fechaEfectiva}.`;
+    bar.style.display = "flex";
+  } else {
+    bar.style.display = "none";
   }
 }
 
@@ -2241,7 +2284,6 @@ function limpiarSorteosDeLoteria(rawSorteos) {
     const animal = String(item.animal || "").trim();
     const salido = esSorteoSalidoValido(item);
 
-    // Ignorar huecos sin hora y sin resultado real
     if (!hora && !salido) continue;
 
     const clave = salido
@@ -2273,7 +2315,6 @@ function normalizarLoteriasData(lista) {
     const key = nombre.toUpperCase();
     const sorteosLimpiados = limpiarSorteosDeLoteria(lot.sorteos);
 
-    // Omitir loterías sin sorteos útiles ni resultados
     if (sorteosLimpiados.length === 0) continue;
 
     if (!porNombre.has(key)) {
@@ -2288,23 +2329,63 @@ function normalizarLoteriasData(lista) {
   return Array.from(porNombre.values());
 }
 
-async function cargarResultados() {
+async function fetchLoteriasPorFecha(fechaISO) {
   const hoyISO = getHoyVenezuelaISO();
-  const fechaUse = fechaSeleccionadaISO || hoyISO;
+  const url = fechaISO && fechaISO !== hoyISO
+    ? `${API_BASE}/?fecha=${encodeURIComponent(fechaISO)}`
+    : `${API_BASE}/`;
+  const r = await fetch(url);
+  const d = await r.json();
+  if (d && d.ok && Array.isArray(d.loterias)) {
+    return {
+      loterias: normalizarLoteriasData(d.loterias),
+      desdeHistorial: Boolean(d.desdeHistorial)
+    };
+  }
+  return { loterias: [], desdeHistorial: false };
+}
+
+async function cargarResultados(forzarHoy = false) {
+  const hoyISO = getHoyVenezuelaISO();
+  const fechaSolicitada = fechaSeleccionadaISO || hoyISO;
+
   try {
-    const url = fechaUse && fechaUse !== hoyISO
-      ? `${API_BASE}/?fecha=${encodeURIComponent(fechaUse)}`
-      : `${API_BASE}/`;
-    const r = await fetch(url);
-    const d = await r.json();
-    if (d.ok && Array.isArray(d.loterias)) {
-      loteriasData = normalizarLoteriasData(d.loterias);
-      const tagHist = d.desdeHistorial ? ` (${fechaUse})` : "";
-      document.getElementById("badgeCount").textContent = `• ${loteriasData.length} LOT${tagHist}`;
-      renderTicker();
-      renderLoterias();
-      if (sorteoActivoData) renderVistaSorteoCliente();
+    let res = await fetchLoteriasPorFecha(fechaSolicitada);
+    let fechaEfectiva = fechaSolicitada;
+    let esRespaldo = false;
+
+    // Si hoy no tiene loterías cargadas aún en el Worker, buscar en días recientes hasta 7 días atrás
+    if (res.loterias.length === 0 && fechaSolicitada === hoyISO && !forzarHoy) {
+      for (let i = 1; i <= 7; i++) {
+        const candidata = restarDiasISO(hoyISO, i);
+        const intento = await fetchLoteriasPorFecha(candidata);
+        if (intento.loterias.length > 0) {
+          res = intento;
+          fechaEfectiva = candidata;
+          esRespaldo = true;
+          break;
+        }
+      }
     }
+
+    loteriasData = res.loterias;
+    fechaMostradaEfectivaISO = fechaEfectiva;
+    modoRespaldoActivo = esRespaldo;
+
+    actualizarAvisoRespaldo(hoyISO, fechaEfectiva, esRespaldo);
+
+    const badge = document.getElementById("badgeCount");
+    if (loteriasData.length === 0) {
+      badge.textContent = `• 0 LOT (${fechaSolicitada})`;
+    } else if (esRespaldo || res.desdeHistorial || fechaEfectiva !== hoyISO) {
+      badge.textContent = `• ${loteriasData.length} LOT (${fechaEfectiva})`;
+    } else {
+      badge.textContent = `• ${loteriasData.length} LOT`;
+    }
+
+    renderTicker();
+    renderLoterias();
+    if (sorteoActivoData) renderVistaSorteoCliente();
   } catch (e) {}
 }
 
@@ -2347,7 +2428,15 @@ function renderLoterias() {
   const filtradas = q ? loteriasData.filter(l => l.nombre.toLowerCase().includes(q)) : loteriasData;
 
   if (!filtradas.length) {
-    grid.innerHTML = `<div class="info-card" style="grid-column:1/-1;text-align:center;color:var(--muted);">No hay resultados disponibles para mostrar en este momento.</div>`;
+    const fechaTxt = fechaSeleccionadaISO || getHoyVenezuelaISO();
+    grid.innerHTML = `
+      <div class="info-card" style="grid-column:1/-1;text-align:center;color:var(--muted);">
+        No hay resultados disponibles para <strong>${fechaTxt}</strong> en este momento.
+        <div style="margin-top:10px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+          <button class="pill green" onclick="cargarResultados(false)">Reintentar / Buscar último día</button>
+          <button class="pill gold" onclick="fechaSeleccionadaISO='2026-12-23';document.getElementById('inpFechaResultados').value='2026-12-23';cargarResultados(true);">Ver 23/12/2026</button>
+        </div>
+      </div>`;
     return;
   }
 
@@ -2853,7 +2942,7 @@ function renderCruzNodo(item, esCentro = false) {
 
 async function cargarGacetaWinbig(loteria) {
   const cont = document.getElementById("gacetaContenido");
-  const fechaUse = fechaSeleccionadaISO || getHoyVenezuelaISO();
+  const fechaUse = fechaMostradaEfectivaISO || fechaSeleccionadaISO || getHoyVenezuelaISO();
   cont.innerHTML = `<p style="font-size:12px;color:var(--muted);">Cargando Gaceta Oficial de ${loteria} (${fechaUse})...</p>`;
   try {
     const r = await fetch(`${API_BASE}/gaceta?loteria=${encodeURIComponent(loteria)}&fecha=${encodeURIComponent(fechaUse)}`);
@@ -3218,7 +3307,7 @@ async function descargarImagenGaceta() {
   btn.innerHTML = "⏳ Diseñando Afiche...";
 
   try {
-    const fechaUse = fechaSeleccionadaISO || getHoyVenezuelaISO();
+    const fechaUse = fechaMostradaEfectivaISO || fechaSeleccionadaISO || getHoyVenezuelaISO();
     const fechaLarga = formatearFechaLargaES(fechaUse);
     const tema = obtenerTemaVisualLoteria(gacetaActualLoteria);
 
@@ -3521,6 +3610,7 @@ async function cargarFlyers() {
   document.getElementById("btnSound").textContent = soundOn ? "🔔 ON" : "🔕 OFF";
   const hoyISO = getHoyVenezuelaISO();
   fechaSeleccionadaISO = hoyISO;
+  fechaMostradaEfectivaISO = hoyISO;
   const inpFecha = document.getElementById("inpFechaResultados");
   if (inpFecha) {
     inpFecha.value = hoyISO;
@@ -3531,9 +3621,9 @@ async function cargarFlyers() {
 
   actualizarVisibilidadAdminUI();
   registrarYCargarVisitas(true);
-  cargarResultados();
+  cargarResultados(false);
   cargarEstadoSorteo();
-  setInterval(cargarResultados, 60000);
+  setInterval(() => cargarResultados(false), 60000);
   setInterval(cargarEstadoSorteo, 45000);
   setInterval(() => registrarYCargarVisitas(false), 60000);
 })();
