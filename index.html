@@ -205,10 +205,28 @@
   .search-row input[type="text"] { flex: 1; min-width: 190px; }
   .search-row input[type="date"] { color-scheme: dark; }
 
+  .filter-bar {
+    padding: 6px 14px 2px;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; flex-wrap: wrap;
+  }
+  .filter-pills { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .filter-chip {
+    background: var(--panel); border: 1px solid var(--border); color: var(--muted);
+    padding: 5px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 800; cursor: pointer;
+  }
+  .filter-chip.active {
+    background: rgba(245, 185, 66, 0.2); border-color: var(--gold); color: #fde047;
+  }
+  .filter-summary { font-size: 11.5px; color: var(--muted); font-weight: 700; }
+
   .grid-loterias {
     padding: 12px 14px 32px;
-    display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 14px;
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 14px;
     align-items: start;
+  }
+  @media (min-width: 1750px) {
+    .grid-loterias { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   }
   .card-loteria {
     background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 14px;
@@ -219,7 +237,10 @@
     margin-bottom: 12px; padding-bottom: 9px; border-bottom: 1px solid var(--border);
   }
   .card-loteria-title-wrap { min-width: 0; }
-  .card-loteria-head h3 { font-size: 15px; color: var(--gold); font-weight: 900; line-height: 1.2; letter-spacing: 0.2px; }
+  .card-loteria-head h3 {
+    font-size: 14.5px; color: var(--gold); font-weight: 900; line-height: 1.25; letter-spacing: 0.2px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
   .card-loteria-count { font-size: 11px; color: var(--muted); font-weight: 700; margin-top: 3px; }
   .badge-activa {
     background: rgba(34, 197, 94, .16); color: #4ade80; border: 1px solid rgba(34, 197, 94, .35);
@@ -239,13 +260,14 @@
     border-radius: 12px; padding: 8px 6px; text-align: center; min-width: 0;
   }
   .sorteo-item.salido {
-    border-color: rgba(245, 185, 66, .42);
-    background: linear-gradient(180deg, rgba(28, 46, 58, 0.96), rgba(16, 28, 36, 0.96));
+    border-color: rgba(245, 185, 66, .48);
+    background: linear-gradient(180deg, rgba(29, 49, 62, 0.96), rgba(15, 27, 35, 0.96));
   }
   .sorteo-item.pendiente-box {
-    opacity: 0.68;
+    opacity: 0.62;
     border-style: dashed;
-    background: rgba(15, 26, 33, 0.78);
+    border-color: rgba(255, 255, 255, 0.12);
+    background: rgba(12, 22, 28, 0.72);
   }
   .sorteo-num-badge {
     position: absolute; top: 4px; right: 4px; background: var(--gold); color: #111;
@@ -256,9 +278,13 @@
     width: 44px; height: 44px; border-radius: 50%; object-fit: cover;
     margin: 2px auto 5px; display: block; border: 2px solid rgba(245, 185, 66, .65); background: #0c1820;
   }
+  .sorteo-item.pendiente-box img {
+    border-color: rgba(255, 255, 255, 0.18);
+    filter: grayscale(0.45);
+  }
   .sorteo-hora { font-size: 10px; color: var(--muted); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .sorteo-ani { font-size: 10.5px; font-weight: 800; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
-  .sorteo-ani.pendiente { color: var(--muted); font-weight: 700; font-size: 9.5px; }
+  .sorteo-ani.pendiente { color: var(--muted); font-weight: 700; font-size: 9.5px; letter-spacing: 0.2px; }
 
   .view { display: none; }
   .view.active { display: block; }
@@ -596,6 +622,14 @@
       <input type="text" id="searchLoteria" placeholder="Buscar lotería (ej: Lotto Activo, Guácharo, Selva)..." oninput="renderLoterias()" />
       <input type="date" id="inpFechaResultados" onchange="irAFecha()" />
       <button class="pill green" onclick="cargarResultados(true)">🔄 Actualizar</button>
+    </div>
+    <div class="filter-bar">
+      <div class="filter-pills">
+        <button type="button" id="fltTodas" class="filter-chip active" onclick="setFiltroLoterias('todas', this)">TODAS</button>
+        <button type="button" id="fltSalidos" class="filter-chip" onclick="setFiltroLoterias('salidos', this)">CON SALIDOS</button>
+        <button type="button" id="fltPendientes" class="filter-chip" onclick="setFiltroLoterias('pendientes', this)">PENDIENTES</button>
+      </div>
+      <div class="filter-summary" id="resumenFiltroLoterias">Mostrando 0 loterías</div>
     </div>
     <div class="grid-loterias" id="gridLoterias"></div>
   </section>
@@ -1204,6 +1238,7 @@ const LOTERIAS_TRIPLES_TERMINALES = [
 ];
 
 let loteriasData = [];
+let filtroLoteriasActual = "todas";
 let sorteoActivoData = null;
 let gacetaActualLoteria = "LOTTO ACTIVO";
 let gacetaActualData = null;
@@ -1373,7 +1408,7 @@ function getHoyVenezuelaISO() {
   }).formatToParts(new Date());
   const y = parts.find(p => p.type === "year")?.value || "2026";
   const m = parts.find(p => p.type === "month")?.value || "12";
-  const d = parts.find(p => p.type === "day")?.value || "27";
+  const d = parts.find(p => p.type === "day")?.value || "28";
   return `${y}-${m}-${d}`;
 }
 
@@ -1496,7 +1531,6 @@ function completarSlotsHorarioLoteria(nombreLoteria, sorteosSalidos) {
     };
   });
 
-  // Si llegó alguna hora extra fuera del horario base, agregarla también
   for (const extra of mapaSalidos.values()) {
     combinados.push(extra);
   }
@@ -1636,20 +1670,47 @@ function renderTicker() {
   track.innerHTML = itemsHtml + itemsHtml;
 }
 
+function setFiltroLoterias(filtro, btn) {
+  filtroLoteriasActual = filtro || "todas";
+  document.querySelectorAll(".filter-chip").forEach(c => c.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+  renderLoterias();
+}
+
+function contarSalidosLoteria(lot) {
+  const lista = Array.isArray(lot?.sorteos) ? lot.sorteos : [];
+  return lista.filter(s => s._salido || esSorteoSalidoValido(s)).length;
+}
+
 function renderLoterias() {
   const inp = document.getElementById("searchLoteria");
   const q = (inp ? inp.value : "").toLowerCase().trim();
   const grid = document.getElementById("gridLoterias");
-  const filtradas = q ? loteriasData.filter(l => l.nombre.toLowerCase().includes(q)) : loteriasData;
+  const resumenEl = document.getElementById("resumenFiltroLoterias");
+
+  let filtradas = q ? loteriasData.filter(l => l.nombre.toLowerCase().includes(q)) : loteriasData.slice();
+  if (filtroLoteriasActual === "salidos") {
+    filtradas = filtradas.filter(l => contarSalidosLoteria(l) > 0);
+  } else if (filtroLoteriasActual === "pendientes") {
+    filtradas = filtradas.filter(l => {
+      const lista = Array.isArray(l.sorteos) ? l.sorteos : [];
+      return lista.length > 0 && contarSalidosLoteria(l) < lista.length;
+    });
+  }
+
+  if (resumenEl) {
+    const totalSalidos = filtradas.reduce((acc, l) => acc + contarSalidosLoteria(l), 0);
+    resumenEl.textContent = `${filtradas.length} lotería(s) • ${totalSalidos} sorteo(s) salido(s)`;
+  }
 
   if (!filtradas.length) {
     const fechaTxt = fechaSeleccionadaISO || getHoyVenezuelaISO();
     grid.innerHTML = `
       <div class="info-card" style="grid-column:1/-1;text-align:center;color:var(--muted);">
-        No hay resultados disponibles para <strong>${fechaTxt}</strong> en este momento.
+        No hay resultados disponibles para <strong>${fechaTxt}</strong> con este filtro.
         <div style="margin-top:10px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
           <button class="pill green" onclick="cargarResultados(true)">Reintentar hoy</button>
-          <button class="pill gold" onclick="fechaSeleccionadaISO='2026-12-23';document.getElementById('inpFechaResultados').value='2026-12-23';cargarResultados(true);">Ver 23/12/2026</button>
+          <button class="pill gold" onclick="setFiltroLoterias('todas', document.getElementById('fltTodas'));if(document.getElementById('searchLoteria'))document.getElementById('searchLoteria').value='';renderLoterias();">Limpiar filtro</button>
         </div>
       </div>`;
     return;
@@ -1658,14 +1719,14 @@ function renderLoterias() {
   grid.innerHTML = filtradas.map(lot => {
     const listaSorteos = Array.isArray(lot.sorteos) ? lot.sorteos : [];
     const totalSlots = listaSorteos.length;
-    const salidosCount = listaSorteos.filter(s => s._salido || esSorteoSalidoValido(s)).length;
+    const salidosCount = contarSalidosLoteria(lot);
     const estaCompleta = totalSlots > 0 && salidosCount >= totalSlots;
 
     return `
       <div class="card-loteria">
         <div class="card-loteria-head">
           <div class="card-loteria-title-wrap">
-            <h3>${lot.nombre}</h3>
+            <h3 title="${lot.nombre}">${lot.nombre}</h3>
             <div class="card-loteria-count">${salidosCount}/${totalSlots} SORTEOS</div>
           </div>
           <span class="badge-activa ${estaCompleta ? "completa" : ""}">${estaCompleta ? "• COMPLETA" : "• ACTIVA"}</span>
