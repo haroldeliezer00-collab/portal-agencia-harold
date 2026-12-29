@@ -593,7 +593,7 @@
 
 <div id="avisoFechaRespaldo" class="aviso-respaldo-bar">
   <span id="avisoFechaRespaldoTxt"></span>
-  <button class="pill gold" style="padding:4px 10px;font-size:11px;" onclick="volverAHoyForzar()">VER HOY</button>
+  <button class="pill gold" style="padding:4px 10px;font-size:11px;" onclick="volverAHoyForzar()">ACTUALIZAR HOY</button>
 </div>
 
 <div id="sorteoFloatBanner" class="sorteo-float-banner">
@@ -1250,6 +1250,19 @@ let toquesLogoAdmin = 0;
 let timerToquesAdmin = null;
 let audioCtxGlobal = null;
 
+function construirLoteriasVaciasHoy() {
+  return Object.keys(HORARIOS_ESTANDAR_POR_LOTERIA).map(nombre => ({
+    nombre,
+    sorteos: HORARIOS_ESTANDAR_POR_LOTERIA[nombre].map(hora => ({
+      hora,
+      numero: "--",
+      animal: "POR SALIR",
+      img: "logo.png",
+      _salido: false
+    }))
+  }));
+}
+
 function obtenerAdminKeyGuardada() {
   try {
     const ses = JSON.parse(sessionStorage.getItem(ADMIN_SESSION_STORAGE_KEY) || "null");
@@ -1482,12 +1495,12 @@ function volverAHoyForzar() {
   }
 }
 
-function actualizarAvisoRespaldo(hoyISO, fechaEfectiva, esRespaldo) {
+function actualizarAvisoRespaldo(hoyISO, fechaEfectiva, sinResultadosHoy) {
   const bar = document.getElementById("avisoFechaRespaldo");
   const txt = document.getElementById("avisoFechaRespaldoTxt");
   if (!bar || !txt) return;
-  if (esRespaldo && fechaEfectiva && fechaEfectiva !== hoyISO) {
-    txt.textContent = `⚠️ Hoy (${hoyISO}) el servidor aún no publicó resultados; mostrando última fecha disponible: ${fechaEfectiva}.`;
+  if (sinResultadosHoy) {
+    txt.textContent = `⏳ Hoy (${hoyISO}) aún no han salido sorteos oficiales. Todas las loterías están en POR SALIR.`;
     bar.style.display = "flex";
   } else {
     bar.style.display = "none";
@@ -1613,26 +1626,34 @@ async function fetchLoteriasPorFecha(fechaISO) {
 
 async function cargarResultados(forzarHoy = false) {
   const hoyISO = getHoyVenezuelaISO();
-  const fechaSolicitada = fechaSeleccionadaISO || hoyISO;
+  const fechaSolicitada = forzarHoy ? (fechaSeleccionadaISO || hoyISO) : (fechaSeleccionadaISO || hoyISO);
 
   try {
     const res = await fetchLoteriasPorFecha(fechaSolicitada);
     const fechaEfectiva = res.fechaDevuelta || fechaSolicitada;
-    const esRespaldo = Boolean(res.desdeHistorial) || (fechaSolicitada === hoyISO && fechaEfectiva !== hoyISO && res.loterias.length > 0);
+    const esHoy = fechaSolicitada === hoyISO;
+    const devolvioAyer = esHoy && (res.desdeHistorial || fechaEfectiva !== hoyISO);
 
-    loteriasData = res.loterias;
-    fechaMostradaEfectivaISO = fechaEfectiva;
-    modoRespaldoActivo = esRespaldo;
-
-    actualizarAvisoRespaldo(hoyISO, fechaEfectiva, esRespaldo);
+    if (devolvioAyer || (esHoy && res.loterias.length === 0)) {
+      loteriasData = construirLoteriasVaciasHoy();
+      fechaMostradaEfectivaISO = hoyISO;
+      modoRespaldoActivo = true;
+      actualizarAvisoRespaldo(hoyISO, hoyISO, true);
+    } else {
+      loteriasData = res.loterias;
+      fechaMostradaEfectivaISO = fechaEfectiva;
+      modoRespaldoActivo = false;
+      actualizarAvisoRespaldo(hoyISO, fechaEfectiva, false);
+    }
 
     const badge = document.getElementById("badgeCount");
-    if (loteriasData.length === 0) {
-      badge.textContent = `• 0 LOT (${fechaSolicitada})`;
-    } else if (esRespaldo || fechaEfectiva !== hoyISO) {
+    const totalConSalidos = loteriasData.filter(l => contarSalidosLoteria(l) > 0).length;
+    if (devolvioAyer) {
+      badge.textContent = `• ${loteriasData.length} LOT (0/${loteriasData.length} HOY)`;
+    } else if (fechaEfectiva !== hoyISO) {
       badge.textContent = `• ${loteriasData.length} LOT (${fechaEfectiva})`;
     } else {
-      badge.textContent = `• ${loteriasData.length} LOT`;
+      badge.textContent = `• ${totalConSalidos}/${loteriasData.length} LOT`;
     }
 
     renderTicker();
@@ -1659,7 +1680,7 @@ function renderTicker() {
     }
   }
   if (ultimos.length === 0) {
-    track.innerHTML = `<span style="font-size:12px;color:var(--muted);">Esperando primeros resultados oficiales del día...</span>`;
+    track.innerHTML = `<span style="font-size:12px;color:var(--muted);">⏳ Esperando primeros resultados oficiales de hoy (${fechaMostradaEfectivaISO || getHoyVenezuelaISO()})...</span>`;
     return;
   }
   const itemsHtml = ultimos.slice(0, 18).map(u => `
