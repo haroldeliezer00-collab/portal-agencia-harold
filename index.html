@@ -1477,6 +1477,9 @@ function volverAHoyForzar() {
   const inp = document.getElementById("inpFechaResultados");
   if (inp) inp.value = hoyISO;
   cargarResultados(true);
+  if (document.getElementById("tab-datos")?.classList.contains("active")) {
+    cargarGacetaWinbig(gacetaActualLoteria);
+  }
 }
 
 function actualizarAvisoRespaldo(hoyISO, fechaEfectiva, esRespaldo) {
@@ -2218,11 +2221,16 @@ function renderCruzNodo(item, esCentro = false) {
 
 async function cargarGacetaWinbig(loteria) {
   const cont = document.getElementById("gacetaContenido");
-  const fechaUse = fechaMostradaEfectivaISO || fechaSeleccionadaISO || getHoyVenezuelaISO();
+  const fechaUse = fechaSeleccionadaISO || getHoyVenezuelaISO();
   cont.innerHTML = `<p style="font-size:12px;color:var(--muted);">Cargando Gaceta Oficial de ${loteria} (${fechaUse})...</p>`;
   try {
     const r = await fetch(`${API_BASE}/gaceta?loteria=${encodeURIComponent(loteria)}&fecha=${encodeURIComponent(fechaUse)}`);
     const d = await r.json();
+    if (!r.ok || !d || !d.ok) {
+      gacetaActualData = null;
+      cont.innerHTML = `<div class="dato-item"><div>${d?.error || `No hay datos disponibles en la Gaceta para ${loteria} (${fechaUse}).`}</div></div>`;
+      return;
+    }
     gacetaActualData = d;
 
     const u = d.ultimoSorteo || {};
@@ -2235,9 +2243,9 @@ async function cargarGacetaWinbig(loteria) {
             <span class="hero-ultimo-num">${u.numero || "--"}</span>
           </div>
           <div>
-            <span class="hero-tag">🕒 ÚLTIMO SORTEO (${u.hora || "HOY"})</span>
+            <span class="hero-tag">🕒 ÚLTIMO SORTEO (${u.hora || fechaUse})</span>
             <div class="hero-title">${u.numero || "--"} - ${u.animal || "POR ABRIR"}</div>
-            <div class="hero-sub">En vivo • ${loteria}</div>
+            <div class="hero-sub">En vivo • ${loteria} (${d.fecha || fechaUse})</div>
           </div>
         </div>
         <div class="hero-divider"></div>
